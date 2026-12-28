@@ -1978,50 +1978,68 @@ const panels = { bookings: ['adminBookingsPanel', 'tabBookingsBtn'], rooms: ['ad
     let lastCreatedBooking = null;
 
     function printGuestSummary() {
-      if (!lastCreatedBooking) return;
-      const b = lastCreatedBooking;
-      const branch = BRANCHES.find(x => x.id === b.branch_id) || { name: b.branch_id };
-      const room = roomsState.find(x => x.id === b.room_id) || { title: b.room_title || 'وحدة فندقية' };
-      const logoUrl = photosState['site_logo']?.[0]?.url || '';
-      const total = Number(b.total || 0);
-      const subtotal = taxConfig.enabled ? total / 1.175 : total;
-      const vat = taxConfig.enabled ? subtotal * 0.15 : 0;
-      const cityTax = taxConfig.enabled ? subtotal * 0.025 : 0;
+  if (!lastCreatedBooking) return;
+  const b = lastCreatedBooking;
+  const branch = BRANCHES.find(x => x.id === b.branch_id) || { name: b.branch_id || '-' };
+  const room = roomsState.find(x => x.id === b.room_id) || { title: b.room_title || 'وحدة فندقية' };
+  const logoUrl = photosState['site_logo']?.[0]?.url || '';
+  const total = Number(b.total || 0);
+  const subtotal = taxConfig.enabled ? total / 1.175 : total;
+  const vat = taxConfig.enabled ? subtotal * 0.15 : 0;
+  const cityTax = taxConfig.enabled ? subtotal * 0.025 : 0;
+  const statusLabel = b.status === 'confirmed' ? 'مؤكد' : 'بانتظار التأكيد';
 
-      const w = window.open('', '_blank', 'width=800,height=900');
-      if (!w) return showToast('يرجى السماح بالنوافذ المنبثقة للطباعة', true);
-      w.document.write(`
-        <html dir="rtl" lang="ar"><head><title>ملخص حجز ${esc(b.id)}</title>
-        <style>
-          body{font-family:Cairo,sans-serif;padding:28px;color:#0B132B;background:#fff}
-          .box{border:2px solid #C59B43;border-radius:16px;padding:24px;max-width:650px;margin:auto}
-          .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:13px}
-          .total{font-size:17px;font-weight:900;color:#A8802E;border-bottom:0;margin-top:10px}
-        </style></head><body><div class="box">
-          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #C59B43;padding-bottom:14px;margin-bottom:18px">
-            <div>
-              <h2 style="margin:0">فنادق بيست تريب للضيافة</h2>
-              <div style="font-size:12px;color:#666">ملخص تأكيد الحجز (الدفع عند الوصول)</div>
-            </div>
-            ${logoUrl ? `<img src="${logoUrl}" style="height:54px;border-radius:8px"/>` : `<div style="font-weight:900;font-size:22px;color:#C59B43">BT</div>`}
+  const w = window.open('', '_blank', 'width=820,height=920');
+  if (!w) return showToast('يرجى السماح بالنوافذ المنبثقة للطباعة', true);
+  w.document.write(`
+    <html dir="rtl" lang="ar"><head><title>ملخص حجز ${esc(b.id)}</title>
+    <style>
+      @page { size: A4; margin: 14mm; }
+      body { font-family: 'Cairo', Tahoma, Arial, sans-serif; color: #0B132B; background: #fff; margin: 0; }
+      .box { border: 1.5px solid #C59B43; border-radius: 16px; padding: 24px 28px; max-width: 720px; margin: auto; }
+      .hdr { display: flex; justify-content: space-between; align-items: center; gap: 16px; border-bottom: 2px solid #C59B43; padding-bottom: 14px; margin-bottom: 16px; }
+      .logo { height: 56px; max-width: 150px; object-fit: contain; border-radius: 8px; }
+      .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #F7F3E8; color: #8A651E; font-size: 11px; font-weight: 700; margin-top: 6px; }
+      .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid #EFECE6; font-size: 13px; }
+      .lbl { color: #526071; }
+      .val { font-weight: 700; text-align: left; }
+      .total { display: flex; justify-content: space-between; align-items: center; font-size: 17px; font-weight: 900; color: #9A7224; padding-top: 14px; margin-top: 6px; }
+      .foot { text-align: center; font-size: 11px; color: #6B7280; margin-top: 20px; line-height: 1.8; }
+      bdi { unicode-bidi: isolate; }
+    </style></head><body>
+      <div class="box">
+        <div class="hdr">
+          <div>
+            <h2 style="margin:0;font-size:20px">فنادق بيست تريب للضيافة</h2>
+            <div style="font-size:12px;color:#6B7280;margin-top:2px">ملخص تأكيد الحجز • الدفع عند الوصول</div>
+            <span class="badge">الحالة: ${esc(statusLabel)}</span>
           </div>
-          <div class="row"><span>رقم الحجز المرجعي</span><strong>${esc(b.id)}</strong></div>
-          <div class="row"><span>اسم الضيف</span><strong>${esc(b.name)} (${esc(b.phone)})</strong></div>
-          <div class="row"><span>الفرع</span><strong>${esc(branch.name)}</strong></div>
-          <div class="row"><span>الوحدة</span><strong>${esc(room.title)}</strong></div>
-          <div class="row"><span>عدد الضيوف</span><strong>${b.adults} بالغين • ${b.children} أطفال</strong></div>
-          <div class="row"><span>تاريخ الدخول / الخروج</span><strong>${b.check_in} ← ${b.check_out} (${b.nights} ليلة)</strong></div>
-          ${taxConfig.enabled ? `
-            <div class="row"><span>المبلغ قبل الضريبة</span><strong>${subtotal.toFixed(2)} ر.س</strong></div>
-            <div class="row"><span>ضريبة القيمة المضافة (15%)</span><strong>${vat.toFixed(2)} ر.س</strong></div>
-            <div class="row"><span>رسوم الإيواء (2.5%)</span><strong>${cityTax.toFixed(2)} ر.س</strong></div>
-          ` : ''}
-          <div class="row total"><span>الإجمالي المستحق عند الوصول</span><span>${total.toFixed(2)} ر.س</span></div>
-          ${b.notes ? `<div class="row"><span>ملاحظات</span><span>${esc(b.notes)}</span></div>` : ''}
-          <p style="text-align:center;font-size:11px;color:#777;margin-top:22px">احتفظ برقم الحجز لتعديله أو إلغائه من الموقع • للاستفسار: 0547010115</p>
-        </div><script>window.onload=()=>window.print();<\/script></body></html>`);
-      w.document.close();
-    }
+          ${logoUrl ? `<img src="${esc(logoUrl)}" class="logo" alt="Logo"/>` : `<div style="font-weight:900;font-size:22px;color:#C59B43">BT</div>`}
+        </div>
+
+        <div class="row"><span class="lbl">رقم الحجز المرجعي</span><span class="val"><bdi>${esc(b.id)}</bdi></span></div>
+        <div class="row"><span class="lbl">اسم الضيف</span><span class="val">${esc(b.name)} <span style="color:#6B7280;font-weight:600">(<bdi>${esc(b.phone)}</bdi>)</span></span></div>
+        <div class="row"><span class="lbl">الفرع</span><span class="val">${esc(branch.name)}</span></div>
+        <div class="row"><span class="lbl">الوحدة</span><span class="val">${esc(room.title)}</span></div>
+        <div class="row"><span class="lbl">عدد الضيوف</span><span class="val">${Number(b.adults || 0)} بالغين • ${Number(b.children || 0)} أطفال</span></div>
+        <div class="row"><span class="lbl">الدخول / الخروج</span><span class="val"><bdi>${esc(b.check_in)}</bdi> ← <bdi>${esc(b.check_out)}</bdi> (${Number(b.nights || 1)} ليلة)</span></div>
+        ${taxConfig.enabled ? `
+          <div class="row"><span class="lbl">المبلغ قبل الضريبة</span><span class="val"><bdi>${subtotal.toFixed(2)}</bdi> ر.س</span></div>
+          <div class="row"><span class="lbl">ضريبة القيمة المضافة (15%)</span><span class="val"><bdi>${vat.toFixed(2)}</bdi> ر.س</span></div>
+          <div class="row"><span class="lbl">رسوم الإيواء (2.5%)</span><span class="val"><bdi>${cityTax.toFixed(2)}</bdi> ر.س</span></div>
+        ` : ''}
+        <div class="total"><span>الإجمالي المستحق عند الوصول</span><span><bdi>${total.toFixed(2)}</bdi> ر.س</span></div>
+        ${b.notes ? `<div class="row" style="border-bottom:0;margin-top:8px"><span class="lbl">ملاحظات</span><span class="val">${esc(b.notes)}</span></div>` : ''}
+
+        <div class="foot">
+          احتفظ برقم الحجز لتعديله أو إلغائه من قسم «إدارة حجزي»<br>
+          للاستفسار والحجوزات: <bdi>0547010115</bdi>
+        </div>
+      </div>
+      <script>window.onload = () => { setTimeout(() => window.print(), 250); };<\/script>
+    </body></html>`);
+  w.document.close();
+}
     
     (async function initApp() {
       initPwaAssets();
