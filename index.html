@@ -1611,7 +1611,7 @@
 
     async function logoutAdmin() { await sb.auth.signOut(); currentUser = null; bookingsState = []; updatePendingBadge(); closeAdminDashboard(); }
     function closeAdminDashboard() { document.getElementById('adminDashboard').classList.add('hidden'); syncFloatingWa(); }
-function fillStaffBranches() {
+function () {
   const target = document.getElementById('staffBranch');
   if (!target) return;
 
@@ -1632,8 +1632,6 @@ function fillStaffBranches() {
     optionsHtml += list
       .map((b) => `<option value="${b.id}">${b.name}</option>`)
       .join('');
-  }
-
   target.innerHTML = optionsHtml;
 }
     function switchAdminTab(tab) {
@@ -1651,8 +1649,6 @@ const panels = { bookings: ['adminBookingsPanel', 'tabBookingsBtn'], rooms: ['ad
   if (typeof fillStaffBranches === 'function') fillStaffBranches();
   if (typeof loadAdminOps === 'function') loadAdminOps();
 }
-    }
-
     function updateNewRoomPriceLabel() {
       const bId = document.getElementById('newRoomBranch').value;
       document.getElementById('newRoomPriceLbl').textContent = isMonthlyBranch(bId) ? 'السعر / شهر (ر.س)' : 'السعر / ليلة (ر.س)';
