@@ -699,21 +699,7 @@
   </div>
   <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-right text-xs"><thead class="bg-navy-900 text-white"><tr><th class="p-3">الوقت</th><th class="p-3">الموظف</th><th class="p-3">الإجراء</th><th class="p-3">الهدف</th><th class="p-3">التفاصيل</th></tr></thead><tbody id="auditTableBody" class="divide-y divide-gray-100"></tbody></table></div></div>
 </div>
-
-    <!-- تبويب 4: أكواد الخصم + الموظفين والصلاحيات + سجل المراقبة + التنبيهات -->
-    <div id="adminOpsPanel" class="hidden max-w-6xl mx-auto px-4 sm:px-8 py-6 space-y-6">
-      <!-- أكواد الخصم -->
-      <div class="bg-white p-5 rounded-2xl border border-gray-200 space-y-4">
-        <div><h3 class="font-extrabold text-base text-navy-900">أكواد الخصم والعروض (Promo Codes)</h3><p class="text-xs text-gray-500 mt-0.5">أنشئ كود خصم ليدخله العميل عند الحجز (مثل RAMADAN15).</p></div>
-        <form onsubmit="addPromoCode(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-          <div><label class="block text-[11px] font-bold text-gray-500 mb-1">الكود</label><input type="text" id="newPromoCode" required placeholder="VIP15" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold uppercase" dir="ltr" /></div>
-          <div><label class="block text-[11px] font-bold text-gray-500 mb-1">نسبة الخصم (%)</label><input type="number" id="newPromoPct" required min="1" max="80" value="10" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold" /></div>
-          <div><label class="block text-[11px] font-bold text-gray-500 mb-1">تاريخ الانتهاء (اختياري)</label><input type="date" id="newPromoExp" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" /></div>
-          <button type="submit" class="py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 text-xs font-extrabold">+ إضافة كود خصم</button>
-        </form>
-        <div id="promoCodesList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-      </div>
-
+</div>
       <!-- تنبيهات الجوال الخارجية الآمنة -->
       <div class="bg-navy-950 text-white p-5 rounded-2xl space-y-2 text-xs">
         <div class="font-extrabold text-gold-400 text-sm">📱 إشعارات الجوال التلقائية (تيليجرام / إيميل عند كل حجز جديد)</div>
