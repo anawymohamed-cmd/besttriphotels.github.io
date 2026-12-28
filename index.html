@@ -1580,21 +1580,35 @@
 
     async function logoutAdmin() { await sb.auth.signOut(); currentUser = null; bookingsState = []; updatePendingBadge(); closeAdminDashboard(); }
     function closeAdminDashboard() { document.getElementById('adminDashboard').classList.add('hidden'); syncFloatingWa(); }
-    function switchAdminTab(tab) {
-const panels = { bookings: ['adminBookingsPanel', 'tabBookingsBtn'], rooms: ['adminRoomsPanel', 'tabRoomsBtn'], photos: ['adminPhotosPanel', 'tabPhotosBtn'], promos: ['adminPromosPanel', 'tabPromosBtn'], audit: ['adminAuditPanel', 'tabAuditBtn'], ops: ['adminOpsPanel', 'tabOpsBtn'] };      Object.entries(panels).forEach(([key, [panelId, btnId]]) => {
+        function switchAdminTab(tab) {
+      const panels = {
+        bookings: ['adminBookingsPanel', 'tabBookingsBtn'],
+        rooms: ['adminRoomsPanel', 'tabRoomsBtn'],
+        photos: ['adminPhotosPanel', 'tabPhotosBtn'],
+        promos: ['adminPromosPanel', 'tabPromosBtn'],
+        audit: ['adminAuditPanel', 'tabAuditBtn'],
+        ops: ['adminOpsPanel', 'tabOpsBtn']
+      };
+      Object.entries(panels).forEach(([key, [panelId, btnId]]) => {
         const active = key === tab;
-        document.getElementById(panelId).classList.toggle('hidden', !active);
-        document.getElementById(btnId).className = active ? 'px-3 py-2 rounded-lg bg-gold-500 text-navy-950 text-xs font-bold' : 'px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold';
+        const panelEl = document.getElementById(panelId);
+        const btnEl = document.getElementById(btnId);
+        if (panelEl) panelEl.classList.toggle('hidden', !active);
+        if (btnEl) {
+          btnEl.className = active
+            ? 'px-3 py-2 rounded-lg bg-gold-500 text-navy-950 text-xs font-bold'
+            : 'px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold';
+        }
       });
       if (tab === 'bookings') loadBookingsFromDB();
       if (tab === 'rooms') { syncTaxAdminInputs(); renderAdminRooms(); }
       if (tab === 'photos') renderPhotosManager();
-        if (tab === 'promos' && typeof loadAdminPromos === 'function') loadAdminPromos();
-  if (tab === 'audit' && typeof loadAuditLogs === 'function') loadAuditLogs();
-  if (tab === 'ops') {
-  if (typeof fillStaffBranches === 'function') fillStaffBranches();
-  if (typeof loadAdminOps === 'function') loadAdminOps();
-}
+      if (tab === 'promos' && typeof loadAdminPromos === 'function') loadAdminPromos();
+      if (tab === 'audit' && typeof loadAuditLogs === 'function') loadAuditLogs();
+      if (tab === 'ops') {
+        if (typeof fillStaffBranches === 'function') fillStaffBranches();
+        if (typeof loadAdminOps === 'function') loadAdminOps();
+      }
     function updateNewRoomPriceLabel() {
       const bId = document.getElementById('newRoomBranch').value;
       document.getElementById('newRoomPriceLbl').textContent = isMonthlyBranch(bId) ? 'السعر / شهر (ر.س)' : 'السعر / ليلة (ر.س)';
