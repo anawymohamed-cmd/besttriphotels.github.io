@@ -40,9 +40,9 @@
       background-image: radial-gradient(rgba(197, 155, 67, 0.08) 1px, transparent 1px);
       background-size: 26px 26px;
     }
-.hero-overlay {
-   background: linear-gradient(135deg, rgba(6, 11, 26, 0.62) 0%, rgba(11, 19, 43, 0.42) 55%, rgba(168, 128, 46, 0.22) 100%);
- }    }
+    .hero-overlay {
+      background: linear-gradient(135deg, rgba(6, 11, 26, 0.62) 0%, rgba(11, 19, 43, 0.42) 55%, rgba(168, 128, 46, 0.22) 100%);
+    }
     .card-fallback {
       background: linear-gradient(135deg, #0B132B 0%, #1C2541 60%, #9E7828 100%);
     }
@@ -122,7 +122,7 @@
 
   <!-- ==================== الواجهة الرئيسية ==================== -->
   <section id="home" class="relative overflow-hidden bg-navy-950 text-white pt-10 pb-14 lg:pt-20 lg:pb-24">
-    <img id="heroBgImg" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-50" />
+    <img id="heroBgImg" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-90" />
     <div class="hero-overlay absolute inset-0"></div>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -131,22 +131,18 @@
           <span data-i18n="heroBadge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-100 text-xs font-bold mb-5">
             ٧ فروع في جدة وجازان • استقبال ٢٤ ساعة • الدفع عند الوصول
           </span>
-          <h1 data-i18n="heroTitle" class="text-3xl sm:text-5xl font-black leading-tight mb-5">
+          <h1 data-i18n="heroTitle" class="text-3xl sm:text-5xl font-black leading-tight mb-5 drop-shadow">
             ضيافة فندقية فاخرة تجمع بين <span class="text-gold-400">رحابة المنزل</span> وفخامة الإقامة
           </h1>
-          <p data-i18n="heroDesc" class="text-gray-200 text-sm sm:text-lg leading-relaxed mb-7">
+          <p data-i18n="heroDesc" class="text-gray-100 text-sm sm:text-lg leading-relaxed mb-7 drop-shadow">
             من الاستوديوهات الأنيقة إلى الشقق العائلية بـ ٣ غرف نوم حتى ١٢٠ م²، لإقاماتكم اليومية والشهرية في جدة وجازان مع مواقف مجانية ومطبخ مجهز وتأكيد فوري بدون بطاقة ائتمان.
           </p>
           <div class="flex flex-wrap gap-3 mb-6">
             <button onclick="openBookingModal()" data-i18n="heroCta" class="px-6 py-3 rounded-xl bg-gradient-to-l from-gold-500 to-gold-400 hover:from-gold-600 hover:to-gold-500 text-navy-950 font-extrabold text-sm shadow-xl transition">
               احجز شقتك الآن
             </button>
-            <button onclick="openManageBookingModal()" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-gold-400/40 text-gold-400 font-bold text-sm backdrop-blur transition">
+            <button onclick="openManageBookingModal()" class="px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 border border-gold-400/50 text-gold-400 font-bold text-sm backdrop-blur transition">
               <span data-i18n="navManageBooking">إدارة حجزي</span>
-            </button>
-            <button onclick="openBrochureModal()" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold text-sm backdrop-blur transition flex items-center gap-2">
-              <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-              <span data-i18n="heroBrochure">تصفح البروشور التعريفي</span>
             </button>
           </div>
         </div>
@@ -186,10 +182,10 @@
       </div>
 
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-10">
-        <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 text-center"><div class="text-2xl sm:text-3xl font-black text-gold-400">7</div><div data-i18n="statBranches" class="text-xs sm:text-sm text-gray-200 mt-1">فروع في جدة وجازان</div></div>
-        <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 text-center"><div class="text-2xl sm:text-3xl font-black text-gold-400">24/7</div><div data-i18n="statReception" class="text-xs sm:text-sm text-gray-200 mt-1">مكتب استقبال وخدمة ضيوف</div></div>
-        <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 text-center"><div data-i18n="statAreaVal" class="text-2xl sm:text-3xl font-black text-gold-400">120 م²</div><div data-i18n="statAreaLbl" class="text-xs sm:text-sm text-gray-200 mt-1">شقق عائلية حتى 3 غرف نوم</div></div>
-        <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 text-center"><div data-i18n="statPayVal" class="text-2xl sm:text-3xl font-black text-gold-400">0 ر.س</div><div data-i18n="statPayLbl" class="text-xs sm:text-sm text-gray-200 mt-1">دفع مسبق (الدفع عند الوصول)</div></div>
+        <div class="bg-navy-950/60 backdrop-blur border border-white/15 rounded-2xl p-4 text-center"><div class="text-2xl sm:text-3xl font-black text-gold-400">7</div><div data-i18n="statBranches" class="text-xs sm:text-sm text-gray-200 mt-1">فروع في جدة وجازان</div></div>
+        <div class="bg-navy-950/60 backdrop-blur border border-white/15 rounded-2xl p-4 text-center"><div class="text-2xl sm:text-3xl font-black text-gold-400">24/7</div><div data-i18n="statReception" class="text-xs sm:text-sm text-gray-200 mt-1">مكتب استقبال وخدمة ضيوف</div></div>
+        <div class="bg-navy-950/60 backdrop-blur border border-white/15 rounded-2xl p-4 text-center"><div data-i18n="statAreaVal" class="text-2xl sm:text-3xl font-black text-gold-400">120 م²</div><div data-i18n="statAreaLbl" class="text-xs sm:text-sm text-gray-200 mt-1">شقق عائلية حتى 3 غرف نوم</div></div>
+        <div class="bg-navy-950/60 backdrop-blur border border-white/15 rounded-2xl p-4 text-center"><div data-i18n="statPayVal" class="text-2xl sm:text-3xl font-black text-gold-400">0 ر.س</div><div data-i18n="statPayLbl" class="text-xs sm:text-sm text-gray-200 mt-1">دفع مسبق (الدفع عند الوصول)</div></div>
       </div>
     </div>
   </section>
@@ -210,7 +206,7 @@
         <div class="p-5 rounded-2xl bg-sand border border-gold-500/15 hover:shadow-md transition"><div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-bold mb-3">2</div><h3 data-i18n="w2Title" class="font-bold text-navy-900 mb-2">ركن مطبخ متكامل</h3><p data-i18n="w2Desc" class="text-xs text-gray-600 leading-relaxed">ثلاجة وميكروويف وغلاية وموقد في معظم الوحدات، لراحة إقامتك.</p></div>
         <div class="p-5 rounded-2xl bg-sand border border-gold-500/15 hover:shadow-md transition"><div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-bold mb-3">3</div><h3 data-i18n="w3Title" class="font-bold text-navy-900 mb-2">مواقف مجانية</h3><p data-i18n="w3Desc" class="text-xs text-gray-600 leading-relaxed">مواقف خاصة مجانية في كل الفروع، بما فيها المواقف السفلية في فرع باريس.</p></div>
         <div class="p-5 rounded-2xl bg-sand border border-gold-500/15 hover:shadow-md transition"><div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-bold mb-3">4</div><h3 data-i18n="w4Title" class="font-bold text-navy-900 mb-2">استقبال ٢٤ ساعة</h3><p data-i18n="w4Desc" class="text-xs text-gray-600 leading-relaxed">استقبال دائم للرحلات المتأخرة. الدخول ٣ مساءً والمغادرة ١٢ ظهراً.</p></div>
-        <div class="p-5 rounded-2xl bg-sand border border-gold-500/15 hover:shadow-md transition"><div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-bold mb-3">5</div><h3 data-i18n="w5Title" class="font-bold text-navy-900 mb-2">شفافية تامة في السعر</h3><p data-i18n="w5Desc" class="text-xs text-gray-600 leading-relaxed">توضيح ضريبة القيمة المضافة ١٥٪ والبلدية ٢.٥٪ قبل التأكيد.</p></div>
+        <div class="p-5 rounded-2xl bg-sand border border-gold-500/15 hover:shadow-md transition"><div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-bold mb-3">5</div><h3 data-i18n="w5Title" class="font-bold text-navy-900 mb-2">شفافية تامة في السعر</h3><p data-i18n="w5Desc" class="text-xs text-gray-600 leading-relaxed">توضيح الأسعار والضرائب بكل شفافية ووضوح قبل تأكيد الحجز.</p></div>
       </div>
     </div>
   </section>
@@ -553,7 +549,7 @@
             <div class="flex justify-between"><span><span data-i18n="bkDurationLbl">المدة:</span> <strong id="bkNightsLabel">1</strong></span><span class="font-bold" id="bkSubtotalLabel">0.00</span></div>
             <div id="bkTaxRows" class="space-y-1.5">
               <div class="flex justify-between text-gray-500"><span data-i18n="bkVatLbl">ضريبة القيمة المضافة (15%)</span><span id="bkVatLabel">0.00</span></div>
-              <div class="flex justify-between text-gray-500"><span data-i18n="bkCityTaxLbl">الضريبة البلدية (2.5%)</span><span id="bkCityTaxLabel">0.00</span></div>
+              <div class="flex justify-between text-gray-500"><span data-i18n="bkCityTaxLbl">رسوم الإيواء (2.5%)</span><span id="bkCityTaxLabel">0.00</span></div>
             </div>
             <div class="border-t border-gray-300 pt-2 flex justify-between items-center text-sm font-extrabold text-navy-900">
               <div><span data-i18n="bkTotalLbl">الإجمالي المستحق عند الوصول</span> <span id="bkTaxStatusTag" class="text-[10px] font-bold text-gold-600"></span></div>
@@ -645,12 +641,11 @@
     </div>
 
     <div id="adminRoomsPanel" class="hidden max-w-6xl mx-auto px-4 sm:px-8 py-6 space-y-6">
-      <!-- جزء مخصص للضريبة: تفعيل أو إلغاء + شاملة أو غير شاملة -->
       <div class="bg-white p-5 rounded-2xl border-2 border-gold-500/35 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="font-extrabold text-base text-navy-900">إعدادات الضريبة وعرض الأسعار في الموقع</h3>
-            <p class="text-xs text-gray-500 mt-0.5">تحكم في تفعيل أو إلغاء الضريبة (15% قيمة مضافة + 2.5% بلدية) وهل تُعرض الأسعار شاملة أم غير شاملة للضريبة.</p>
+            <p class="text-xs text-gray-500 mt-0.5">تحكم في تفعيل أو إلغاء الضريبة (15% قيمة مضافة + 2.5% رسوم الإيواء) وهل تُعرض الأسعار شاملة أم غير شاملة للضريبة.</p>
           </div>
           <button onclick="saveTaxSettings()" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-extrabold text-xs shadow">حفظ إعدادات الضريبة</button>
         </div>
@@ -718,7 +713,7 @@
         heroBadge: '٧ فروع في جدة وجازان • استقبال ٢٤ ساعة • الدفع عند الوصول',
         heroTitle: 'ضيافة فندقية فاخرة تجمع بين <span class="text-gold-400">رحابة المنزل</span> وفخامة الإقامة',
         heroDesc: 'من الاستوديوهات الأنيقة إلى الشقق العائلية بـ ٣ غرف نوم حتى ١٢٠ م²، لإقاماتكم اليومية والشهرية في جدة وجازان مع مواقف مجانية ومطبخ مجهز وتأكيد فوري بدون بطاقة ائتمان.',
-        heroCta: 'احجز شقتك الآن', heroBrochure: 'تصفح البروشور التعريفي',
+        heroCta: 'احجز شقتك الآن',
         lblChooseBranch: 'اختر الفرع', lblCheckIn: 'تاريخ الوصول', lblCheckOut: 'تاريخ المغادرة', lblGuests: 'الضيوف', btnSearch: 'عرض الشقق المتاحة',
         statBranches: 'فروع في جدة وجازان', statReception: 'مكتب استقبال وخدمة ضيوف', statAreaVal: '120 م²', statAreaLbl: 'شقق عائلية حتى 3 غرف نوم', statPayVal: '0 ر.س', statPayLbl: 'دفع مسبق (الدفع عند الوصول)',
         whyEyebrow: 'نظرة عامة على الفنادق', whyTitle: 'لماذا تحجز شقة فندقية في بيست تريب؟',
@@ -754,7 +749,7 @@
         bkTag: 'تأكيد فوري • الدفع عند الوصول', bkTitle: 'إتمام طلب الحجز', bkBranchLbl: 'الفرع', bkRoomLbl: 'نوع الشقة',
         bkMonthsLbl: 'عدد الأشهر', bkMonthlyNote: 'إقامة شهرية بدون عقد سنوي (الشهر = 30 ليلة)',
         bkAdultsLbl: 'عدد البالغين', bkChildrenLbl: 'عدد الأطفال', bkNameLbl: 'الاسم الكامل للضيف', bkPhoneLbl: 'رقم الجوال (واتساب)', bkNotesLbl: 'ملاحظات الوصول (اختياري)',
-        bkDurationLbl: 'المدة:', bkVatLbl: 'ضريبة القيمة المضافة (15%)', bkCityTaxLbl: 'الضريبة البلدية (2.5%)', bkTotalLbl: 'الإجمالي المستحق عند الوصول',
+        bkDurationLbl: 'المدة:', bkVatLbl: 'ضريبة القيمة المضافة (15%)', bkCityTaxLbl: 'رسوم الإيواء (2.5%)', bkTotalLbl: 'الإجمالي المستحق عند الوصول',
         bkSubmit: 'تأكيد الحجز الآن (الدفع في الفرع)', bkSucTitle: 'تم تأكيد حجزك بنجاح!', bkSucRef: 'رقم الحجز المرجعي:',
         bkSucHint: 'احتفظ برقم الحجز أعلاه؛ يمكنك تعديل أو إلغاء حجزك من زر "إدارة حجزي" في أي وقت.', bkSucWa: 'إرسال نسخة للواتساب', bkClose: 'إغلاق'
       },
@@ -765,7 +760,7 @@
         heroBadge: '7 Branches in Jeddah & Jazan • 24/7 Reception • Pay at Property',
         heroTitle: 'Serviced Hotel Apartments Blending <span class="text-gold-400">Home Space</span> with Hotel Luxury',
         heroDesc: 'From smart studios to spacious 3-bedroom family apartments up to 120 m² for daily and monthly stays in Jeddah & Jazan, with free parking, kitchenettes, and instant booking with no credit card required.',
-        heroCta: 'Book Your Stay', heroBrochure: 'View Hotel Brochure',
+        heroCta: 'Book Your Stay',
         lblChooseBranch: 'Select Branch', lblCheckIn: 'Check-in Date', lblCheckOut: 'Check-out Date', lblGuests: 'Guests', btnSearch: 'View Available Units',
         statBranches: 'Branches in Jeddah & Jazan', statReception: 'Front Desk & Guest Care', statAreaVal: '120 m²', statAreaLbl: 'Family Suites up to 3 BR', statPayVal: '0 SAR', statPayLbl: 'Prepayment (Pay on Arrival)',
         whyEyebrow: 'Hospitality Overview', whyTitle: 'Why Book a Serviced Apartment at Best Trip?',
@@ -774,7 +769,7 @@
         w2Title: 'Equipped Kitchenette', w2Desc: 'Refrigerator, microwave, kettle, and stovetop in most units for total comfort.',
         w3Title: 'Free Private Parking', w3Desc: 'Complimentary parking at every branch, including underground parking at Paris.',
         w4Title: '24/7 Reception', w4Desc: 'Always open for late flights. Check-in 3:00 PM, Check-out 12:00 PM.',
-        w5Title: 'Full Price Transparency', w5Desc: 'Clear pricing and tax details shown upfront before booking confirmation.',
+        w5Title: 'Full Price Transparency', w5Desc: 'Clear pricing and fee details shown upfront before booking confirmation.',
         brEyebrow: 'Strategic Locations', brTitle: 'Our Branches in Jeddah & Jazan', tabAll: 'All (7)', tabDaily: 'Daily Stay (5)', tabMonthly: 'Monthly Stay (2)',
         rmEyebrow: 'Clear & Transparent', rmTitle: 'Hotel Rooms & Apartments', lmEyebrow: 'Close to Everything', lmTitle: 'Nearby Landmarks by Branch',
         facEyebrow: 'Saudi Hospitality', facTitle: 'Facilities & Services at Every Branch',
@@ -801,7 +796,7 @@
         bkTag: 'Instant Confirmation • Pay on Arrival', bkTitle: 'Complete Your Reservation', bkBranchLbl: 'Branch', bkRoomLbl: 'Apartment Type',
         bkMonthsLbl: 'Number of Months', bkMonthlyNote: 'Monthly stay with no annual lease (1 Month = 30 Nights)',
         bkAdultsLbl: 'Adults', bkChildrenLbl: 'Children', bkNameLbl: 'Guest Full Name', bkPhoneLbl: 'Mobile (WhatsApp)', bkNotesLbl: 'Arrival Notes (Optional)',
-        bkDurationLbl: 'Duration:', bkVatLbl: 'VAT (15%)', bkCityTaxLbl: 'Municipality Tax (2.5%)', bkTotalLbl: 'Total Payable on Arrival',
+        bkDurationLbl: 'Duration:', bkVatLbl: 'VAT (15%)', bkCityTaxLbl: 'Accommodation Fee (2.5%)', bkTotalLbl: 'Total Payable on Arrival',
         bkSubmit: 'Confirm Booking (Pay at Hotel)', bkSucTitle: 'Booking Confirmed!', bkSucRef: 'Reference Number:',
         bkSucHint: 'Save your booking reference above; you can modify or cancel anytime via "My Booking".', bkSucWa: 'Send Copy to WhatsApp', bkClose: 'Close'
       }
@@ -911,8 +906,8 @@
       const en = currentLang === 'en';
       if (taxConfig.enabled) {
         return taxConfig.inclusiveDisplay
-          ? (en ? 'Includes 15% VAT & 2.5% City Tax' : 'شامل الضريبة (15% قيمة مضافة + 2.5% بلدية)')
-          : (en ? '+ 15% VAT + 2.5% City Tax' : '+ 15% ضريبة قيمة مضافة + 2.5% بلدية');
+          ? (en ? 'Includes 15% VAT & 2.5% Accommodation Fee' : 'شامل الضريبة (15% قيمة مضافة + 2.5% رسوم إيواء)')
+          : (en ? '+ 15% VAT + 2.5% Accommodation Fee' : '+ 15% ضريبة قيمة مضافة + 2.5% رسوم إيواء');
       }
       return taxConfig.offLabel === 'inclusive'
         ? (en ? 'Price includes tax' : 'السعر شامل الضريبة')
@@ -1010,7 +1005,6 @@
     }
     function closeBrochureModal() { document.getElementById('brochureModal').classList.add('hidden'); syncFloatingWa(); }
 
-    // ==================== إعدادات الضريبة من Supabase ====================
     async function loadTaxSettingsFromDB() {
       const { data, error } = await sb.from('site_settings').select('value').eq('key', 'tax_config').maybeSingle();
       if (!error && data?.value) {
@@ -1020,14 +1014,11 @@
           offLabel: data.value.offLabel === 'exclusive' ? 'exclusive' : 'inclusive'
         };
       }
-      syncTaxAdminInputs();
-      renderRooms();
-      recalculateBooking();
+      syncTaxAdminInputs(); renderRooms(); recalculateBooking();
     }
 
     function syncTaxAdminInputs() {
-      const chk = document.getElementById('taxEnabledChk');
-      if (!chk) return;
+      const chk = document.getElementById('taxEnabledChk'); if (!chk) return;
       chk.checked = taxConfig.enabled;
       document.getElementById('taxInclusiveSel').value = String(taxConfig.inclusiveDisplay);
       document.getElementById('taxOffLabelSel').value = taxConfig.offLabel;
@@ -1048,9 +1039,7 @@
       };
       const { error } = await sb.from('site_settings').upsert({ key: 'tax_config', value: newVal, updated_at: new Date().toISOString() });
       if (error) { showToast(error.message, true); return; }
-      taxConfig = newVal;
-      renderRooms();
-      recalculateBooking();
+      taxConfig = newVal; renderRooms(); recalculateBooking();
       showToast('تم حفظ وتطبيق إعدادات الضريبة على الموقع ✓');
     }
 
@@ -1403,7 +1392,6 @@
     }
     function closeBookingModal() { document.getElementById('bookingModal').classList.add('hidden'); syncFloatingWa(); }
 
-    // ==================== إدارة الحجز الذاتية للعملاء ====================
     function openManageBookingModal() {
       resetManageSearch();
       try {
@@ -1539,7 +1527,6 @@
       if (currentUser) await loadBookingsFromDB();
     }
 
-    // ==================== مصادقة وإدارة المشرف ====================
     async function checkAdminSession() {
       const { data: { session } } = await sb.auth.getSession();
       currentUser = session?.user || null;
