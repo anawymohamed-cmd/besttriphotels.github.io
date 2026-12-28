@@ -727,6 +727,20 @@
           <div><label class="block text-[11px] font-bold text-gray-500 mb-1">الفرع المخصص</label><select id="staffBranch" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold bg-gray-50"></select></div>
           <button type="submit" class="py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">+ حفظ الموظف</button>
         </form>
+        function fillStaffBranches() {
+  const select = document.getElementById('staffBranch');
+  if (!select) return;
+
+  const source = window.BRANCHES || window.branches || window.ROOMS_BY_BRANCH || {};
+  const branches = Array.isArray(source)
+    ? source
+    : Object.keys(source).map((id) => ({ id, name: source[id]?.name || id }));
+
+  select.innerHTML =
+    '<option value="">اختر الفرع</option>' +
+    '<option value="all">كل الفروع</option>' +
+    branches.map((b) => `<option value="${b.id}">${b.name}</option>`).join('');
+}
         <div id="staffList" class="divide-y divide-gray-100 border border-gray-100 rounded-xl"></div>
       </div>
 
