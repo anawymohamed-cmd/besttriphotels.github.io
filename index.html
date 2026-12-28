@@ -515,9 +515,18 @@
             </div>
             <div id="bkPromoMsg" class="hidden text-[11px] font-bold mt-1.5"></div>
           </div>
-
+<!-- حقل كود الخصم (Promo Code) -->
+<div class="flex gap-2 items-center">
+  <input type="text" id="bkPromoInput" placeholder="كود الخصم (اختياري) مثال: VIP10" class="flex-1 rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold uppercase bg-gray-50" dir="ltr" />
+  <button type="button" onclick="applyPromoCode()" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-bold shrink-0">تطبيق</button>
+</div>
+<div id="bkPromoMsg" class="hidden text-[11px] font-bold"></div>
           <div class="bg-sand rounded-2xl p-4 border border-gray-200 space-y-1.5 text-xs">
             <div class="flex justify-between"><span><span data-i18n="bkDurationLbl">المدة:</span> <strong id="bkNightsLabel">1</strong></span><span class="font-bold" id="bkSubtotalLabel">0.00</span></div>
+            <div id="bkDiscountRow" class="hidden flex justify-between text-green-700 font-bold">
+  <span>الخصم (<span id="bkDiscountCodeLbl"></span>)</span>
+  <span id="bkDiscountLabel">-0.00</span>
+</div>
             <div id="bkDiscountRow" class="hidden flex justify-between text-green-700 font-bold"><span data-i18n="bkDiscountLbl">الخصم</span><span id="bkDiscountLabel">-0.00</span></div>
             <div id="bkTaxRows" class="space-y-1.5">
               <div class="flex justify-between text-gray-500"><span data-i18n="bkVatLbl">ضريبة القيمة المضافة (15%)</span><span id="bkVatLabel">0.00</span></div>
@@ -577,6 +586,8 @@
         <button onclick="switchAdminTab('bookings')" id="tabBookingsBtn" class="px-3 py-2 rounded-lg bg-gold-500 text-navy-950 text-xs font-bold">الحجوزات</button>
         <button onclick="switchAdminTab('rooms')" id="tabRoomsBtn" class="px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold">الشقق والضريبة</button>
         <button onclick="switchAdminTab('photos')" id="tabPhotosBtn" class="px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold">الهوية والصور</button>
+        <button onclick="switchAdminTab('promos')" id="tabPromosBtn" class="admin-super-only px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold">أكواد الخصم</button>
+<button onclick="switchAdminTab('audit')" id="tabAuditBtn" class="admin-super-only px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold">سجل المراقبة</button>
         <button onclick="switchAdminTab('ops')" id="tabOpsBtn" class="px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold">الخصومات والموظفين</button>
         <button onclick="logoutAdmin()" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-amber-300 text-xs font-bold">خروج</button>
         <button onclick="closeAdminDashboard()" class="px-3 py-2 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-200 text-xs font-bold">الموقع</button>
@@ -605,6 +616,13 @@
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm"><div class="text-xs text-gray-500 font-semibold">إجمالي الحجوزات</div><div id="kpiTotal" class="text-2xl font-extrabold text-navy-900 mt-1">0</div></div>
+        <!-- أزرار فلترة الاستقبال الفورية -->
+<div class="flex flex-wrap gap-2">
+  <button onclick="setQuickFilter('all', this)" class="qf-btn px-4 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold shadow">الكل</button>
+  <button onclick="setQuickFilter('arriving', this)" class="qf-btn px-4 py-2 rounded-xl bg-white border border-gray-200 text-navy-900 text-xs font-bold hover:border-gold-500">وصول اليوم</button>
+  <button onclick="setQuickFilter('departing', this)" class="qf-btn px-4 py-2 rounded-xl bg-white border border-gray-200 text-navy-900 text-xs font-bold hover:border-gold-500">مغادرة اليوم</button>
+  <button onclick="setQuickFilter('in_house', this)" class="qf-btn px-4 py-2 rounded-xl bg-white border border-gray-200 text-navy-900 text-xs font-bold hover:border-gold-500">المقيمون حالياً</button>
+</div>
         <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm"><div class="text-xs text-gray-500 font-semibold">بانتظار التأكيد</div><div id="kpiPending" class="text-2xl font-extrabold text-amber-600 mt-1">0</div></div>
         <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm"><div class="text-xs text-gray-500 font-semibold">مؤكد / تم الدخول</div><div id="kpiConfirmed" class="text-2xl font-extrabold text-green-600 mt-1">0</div></div>
         <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm"><div class="text-xs text-gray-500 font-semibold">الإيرادات المتوقعة</div><div id="kpiRevenue" class="text-xl sm:text-2xl font-extrabold text-gold-600 mt-1">0 ر.س</div></div>
@@ -664,6 +682,29 @@
       <div class="bg-white p-5 rounded-2xl border border-gray-200"><h3 class="font-extrabold text-base text-navy-900 mb-1">معرض صور الفروع والشقق</h3><p class="text-xs text-gray-600">ارفع عدة صور لكل فرع وشقة، أو أضف روابط صور مباشرة.</p></div>
       <div id="photosManagerList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </div>
+    <!-- لوحة أكواد الخصم -->
+<div id="adminPromosPanel" class="hidden max-w-5xl mx-auto px-4 sm:px-8 py-6 space-y-6">
+  <div class="bg-white p-5 rounded-2xl border border-gray-200">
+    <h3 class="font-extrabold text-base text-navy-900 mb-3">إنشاء كود خصم جديد</h3>
+    <form onsubmit="createPromoCode(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+      <div><label class="block text-[11px] font-bold text-gray-500 mb-1">الكود (إنجليزي)</label><input type="text" id="promoCodeInput" required placeholder="VIP10" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold uppercase" dir="ltr" /></div>
+      <div><label class="block text-[11px] font-bold text-gray-500 mb-1">النوع</label><select id="promoTypeInput" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold"><option value="percent">نسبة مئوية (%)</option><option value="fixed">مبلغ ثابت (ر.س)</option></select></div>
+      <div><label class="block text-[11px] font-bold text-gray-500 mb-1">القيمة</label><input type="number" id="promoValInput" required min="1" step="0.5" placeholder="10" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold" /></div>
+      <div><label class="block text-[11px] font-bold text-gray-500 mb-1">الفرع</label><select id="promoBranchInput" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold"><option value="all">كل الفروع</option><option value="andalus">الأندلس</option><option value="paris">باريس</option><option value="milano">ميلانو</option><option value="marsilia">مارسيليا</option><option value="valencia">فالنسيا</option><option value="cityzone">سيتي زون</option><option value="istanbul">إسطنبول</option></select></div>
+      <button type="submit" class="py-2.5 px-4 rounded-xl bg-navy-900 text-gold-400 text-xs font-bold">+ إنشاء الكود</button>
+    </form>
+  </div>
+  <div id="adminPromosList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+</div>
+
+<!-- لوحة سجل المراقبة (Audit Log) -->
+<div id="adminAuditPanel" class="hidden max-w-6xl mx-auto px-4 sm:px-8 py-6 space-y-4">
+  <div class="bg-white p-5 rounded-2xl border border-gray-200 flex justify-between items-center">
+    <div><h3 class="font-extrabold text-base text-navy-900">سجل المراقبة والتعديلات (Audit Log)</h3><p class="text-xs text-gray-500">يسجل تلقائياً كل تغيير حالة أو سعر أو حذف مع اسم الموظف والوقت.</p></div>
+    <button onclick="loadAuditLogs()" class="px-3.5 py-2 rounded-lg bg-sand border text-xs font-bold">↻ تحديث</button>
+  </div>
+  <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-right text-xs"><thead class="bg-navy-900 text-white"><tr><th class="p-3">الوقت</th><th class="p-3">الموظف</th><th class="p-3">الإجراء</th><th class="p-3">الهدف</th><th class="p-3">التفاصيل</th></tr></thead><tbody id="auditTableBody" class="divide-y divide-gray-100"></tbody></table></div></div>
+</div>
 
     <!-- تبويب 4: أكواد الخصم + الموظفين والصلاحيات + سجل المراقبة + التنبيهات -->
     <div id="adminOpsPanel" class="hidden max-w-6xl mx-auto px-4 sm:px-8 py-6 space-y-6">
@@ -1786,7 +1827,166 @@
       a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }));
       a.download = 'besttrip-bookings.csv'; a.click();
     }
+    let staffProfile = { role: 'super_admin', branch_id: null };
+    let appliedPromo = null;
+    let currentQuickFilter = 'all';
+    let realtimeChannel = null;
 
+    // صوت جرس لطيف عند وصول حجز جديد (بدون ملفات خارجية)
+    function playNewBookingBell() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.7);
+      } catch {}
+    }
+
+    // تسجيل أي تعديل في سجل المراقبة
+    async function logAudit(action, targetType, targetId, details = '') {
+      if (!currentUser) return;
+      await sb.from('audit_logs').insert([{
+        actor_email: currentUser.email,
+        action, target_type: targetType, target_id: String(targetId), details
+      }]);
+    }
+
+    // تحميل صلاحية الموظف الحالي وتطبيق القيود
+    async function loadStaffProfile() {
+      if (!currentUser) return;
+      const { data } = await sb.rpc('get_my_staff_profile');
+      const row = Array.isArray(data) ? data[0] : data;
+      staffProfile = row || { role: 'super_admin', branch_id: null }; // افتراضي آمن إذا لم يُضاف في الجدول بعد
+      const isSuper = staffProfile.role === 'super_admin';
+      document.querySelectorAll('.admin-super-only').forEach(el => el.classList.toggle('hidden', !isSuper));
+      const bf = document.getElementById('adminBranchFilter');
+      if (bf && !isSuper && staffProfile.branch_id) {
+        bf.value = staffProfile.branch_id;
+        bf.disabled = true;
+      } else if (bf) { bf.disabled = false; }
+      subscribeRealtimeBookings();
+    }
+
+    // الاستماع اللحظي (Realtime) للحجوزات الجديدة
+    function subscribeRealtimeBookings() {
+      if (realtimeChannel) sb.removeChannel(realtimeChannel);
+      realtimeChannel = sb.channel('bookings-live')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'bookings' }, payload => {
+          const nb = payload.new;
+          if (staffProfile.role !== 'super_admin' && staffProfile.branch_id && nb.branch_id !== staffProfile.branch_id) return;
+          playNewBookingBell();
+          showToast(`🔔 حجز جديد وصل الآن: ${nb.name} (${nb.id})`);
+          loadBookingsFromDB();
+        })
+        .subscribe();
+    }
+
+    // الفلترة الذكية للاستقبال
+    function setQuickFilter(type, btn) {
+      currentQuickFilter = type;
+      document.querySelectorAll('.qf-btn').forEach(b => {
+        b.classList.remove('bg-navy-900', 'text-white', 'shadow');
+        b.classList.add('bg-white', 'text-navy-900', 'border', 'border-gray-200');
+      });
+      btn.classList.add('bg-navy-900', 'text-white', 'shadow');
+      btn.classList.remove('bg-white', 'text-navy-900');
+      renderAdminTable();
+    }
+
+    // طباعة فاتورة / سند حجز رسمي أنيق
+    function printBookingInvoice(id) {
+      const b = bookingsState.find(x => x.id === id); if (!b) return;
+      const branch = BRANCHES.find(x => x.id === b.branchId) || { name: b.branchId };
+      const room = roomsState.find(x => x.id === b.roomId) || { title: b.roomTitle || 'وحدة فندقية' };
+      const total = Number(b.total || 0), subtotal = total / 1.175, vat = subtotal * 0.15, cityTax = subtotal * 0.025;
+      const logoUrl = photosState['site_logo']?.[0]?.url || '';
+      const w = window.open('', '_blank', 'width=800,height=900');
+      w.document.write(`
+        <html dir="rtl" lang="ar"><head><title>فاتورة حجز ${b.id}</title>
+        <style>body{font-family:Cairo,sans-serif;padding:30px;color:#0B132B} .box{border:2px solid #C59B43;border-radius:16px;padding:24px;max-width:680px;margin:auto} .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:13px} .total{font-size:18px;font-weight:900;color:#A8802E;border-bottom:0;margin-top:10px}</style>
+        </head><body><div class="box">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #C59B43;padding-bottom:14px;margin-bottom:18px">
+          <div><h2 style="margin:0">فنادق بيست تريب للضيافة</h2><div style="font-size:12px;color:#666">سند حجز / فاتورة إقامة رسمية</div></div>
+          ${logoUrl ? `<img src="${logoUrl}" style="height:56px;border-radius:8px"/>` : `<div style="font-weight:900;font-size:22px;color:#C59B43">BT</div>`}
+        </div>
+        <div class="row"><span>رقم الحجز</span><strong>${esc(b.id)}</strong></div>
+        <div class="row"><span>اسم الضيف</span><strong>${esc(b.name)} (${esc(b.phone)})</strong></div>
+        <div class="row"><span>الفرع</span><strong>${esc(branch.name)}</strong></div>
+        <div class="row"><span>الوحدة الفندقية</span><strong>${esc(room.title)}</strong></div>
+        <div class="row"><span>تاريخ الدخول / الخروج</span><strong>${b.checkIn} ← ${b.checkOut} (${b.nights} ليلة)</strong></div>
+        <div class="row"><span>الإجمالي قبل الضريبة</span><strong>${subtotal.toFixed(2)} ر.س</strong></div>
+        <div class="row"><span>ضريبة القيمة المضافة (15%)</span><strong>${vat.toFixed(2)} ر.س</strong></div>
+        <div class="row"><span>رسوم الإيواء (2.5%)</span><strong>${cityTax.toFixed(2)} ر.س</strong></div>
+        <div class="row total"><span>الإجمالي النهائي</span><span>${total.toFixed(2)} ر.س</span></div>
+        <p style="text-align:center;font-size:11px;color:#777;margin-top:24px">شكراً لاختياركم فنادق بيست تريب • للاستفسار: 0547010115</p>
+        </div><script>window.onload=()=>window.print();<\/script></body></html>`);
+      w.document.close();
+    }
+
+    // أكواد الخصم (العميل)
+    async function applyPromoCode() {
+      const code = document.getElementById('bkPromoInput').value.trim();
+      const msgEl = document.getElementById('bkPromoMsg');
+      if (!code) { appliedPromo = null; msgEl.classList.add('hidden'); recalculateBooking(); return; }
+      const bId = document.getElementById('bkBranch').value;
+      const nights = isMonthlyBranch(bId) ? Number(document.getElementById('bkMonths').value || 1) * 30 : Math.max(1, Math.ceil((new Date(document.getElementById('bkCheckOut').value) - new Date(document.getElementById('bkCheckIn').value)) / 86400000) || 1);
+      const { data } = await sb.rpc('validate_promo_code', { p_code: code, p_branch_id: bId, p_nights: nights });
+      msgEl.classList.remove('hidden');
+      if (!data?.valid) {
+        appliedPromo = null; msgEl.className = 'text-[11px] font-bold text-red-600'; msgEl.textContent = data?.msg || 'كود غير صالح';
+      } else {
+        appliedPromo = data; msgEl.className = 'text-[11px] font-bold text-green-700';
+        msgEl.textContent = `✓ تم تطبيق الكود (${data.code}): خصم ${data.discount_value}${data.discount_type === 'percent' ? '%' : ' ر.س'}`;
+      }
+      recalculateBooking();
+    }
+
+    // أكواد الخصم (الإدارة)
+    async function loadAdminPromos() {
+      const { data } = await sb.from('promo_codes').select('*').order('created_at', { ascending: false });
+      document.getElementById('adminPromosList').innerHTML = (data || []).map(p => `
+        <div class="bg-white p-4 rounded-2xl border flex items-center justify-between text-xs">
+          <div><strong class="text-navy-900 text-sm">${esc(p.code)}</strong> • <span class="text-gold-600 font-bold">${p.discount_value}${p.discount_type === 'percent' ? '%' : ' ر.س'}</span><div class="text-[11px] text-gray-500">الفرع: ${p.branch_id === 'all' ? 'الكل' : p.branch_id}</div></div>
+          <button onclick="deletePromoCode(${p.id}, '${esc(p.code)}')" class="text-red-600 font-bold hover:underline">حذف</button>
+        </div>`).join('') || '<div class="text-xs text-gray-400">لا توجد أكواد خصم بعد</div>';
+    }
+    async function createPromoCode(e) {
+      e.preventDefault();
+      const row = {
+        code: document.getElementById('promoCodeInput').value.trim().toUpperCase(),
+        discount_type: document.getElementById('promoTypeInput').value,
+        discount_value: Number(document.getElementById('promoValInput').value),
+        branch_id: document.getElementById('promoBranchInput').value, active: true
+      };
+      const { error } = await sb.from('promo_codes').insert([row]);
+      if (error) return showToast(error.message, true);
+      await logAudit('CREATE_PROMO', 'promo', row.code, `خصم ${row.discount_value} (${row.discount_type})`);
+      e.target.reset(); loadAdminPromos(); showToast('تم إنشاء كود الخصم ✓');
+    }
+    async function deletePromoCode(id, code) {
+      if (!confirm(`حذف الكود ${code}؟`)) return;
+      await sb.from('promo_codes').delete().eq('id', id);
+      await logAudit('DELETE_PROMO', 'promo', code, 'حذف كود الخصم');
+      loadAdminPromos();
+    }
+
+    // سجل المراقبة
+    async function loadAuditLogs() {
+      const { data } = await sb.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(100);
+      document.getElementById('auditTableBody').innerHTML = (data || []).map(l => `
+        <tr class="hover:bg-sand/50">
+          <td class="p-3 text-gray-500" dir="ltr">${new Date(l.created_at).toLocaleString('ar-SA')}</td>
+          <td class="p-3 font-bold">${esc(l.actor_email)}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded bg-navy-900 text-gold-400 font-bold text-[10px]">${esc(l.action)}</span></td>
+          <td class="p-3">${esc(l.target_type)}: <strong>${esc(l.target_id)}</strong></td>
+          <td class="p-3 text-gray-600">${esc(l.details || '')}</td>
+        </tr>`).join('') || '<tr><td colspan="5" class="p-6 text-center text-gray-400">لا توجد سجلات بعد</td></tr>';
+    }
+    
     (async function initApp() {
       initPwaAssets();
       setDefaultDates();
