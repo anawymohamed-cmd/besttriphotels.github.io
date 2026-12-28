@@ -1,1 +1,1363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فنادق بيست تريب | شقق فندقية ومخدومة في جدة وجازان</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Cairo', 'sans-serif'] },
+          colors: {
+            navy: { 950: '#060B1A', 900: '#0B132B', 800: '#1C2541', 700: '#2A365B' },
+            gold: { 400: '#DFB75E', 500: '#C59B43', 600: '#A8802E', 100: '#FBF6EA' },
+            sand: '#F7F5F0'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #F7F5F0;
+      color: #1C2541;
+      background-image: radial-gradient(rgba(197, 155, 67, 0.08) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+    .hero-overlay {
+      background: linear-gradient(135deg, rgba(6, 11, 26, 0.92) 0%, rgba(11, 19, 43, 0.84) 55%, rgba(168, 128, 46, 0.45) 100%);
+    }
+    .card-fallback {
+      background: linear-gradient(135deg, #0B132B 0%, #1C2541 60%, #9E7828 100%);
+    }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #F1EFEA; }
+    ::-webkit-scrollbar-thumb { background: #C59B43; border-radius: 4px; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #brochurePrintArea, #brochurePrintArea * { visibility: visible !important; }
+      #brochurePrintArea { position: fixed; inset: 0; width: 100%; background: white; padding: 20px; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="antialiased relative">
 
+  <!-- ==================== الشريط العلوي ==================== -->
+  <header class="sticky top-0 z-40 bg-navy-950/95 backdrop-blur-md text-white border-b border-gold-500/20 shadow-xl">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-2">
+        <!-- شعار الشركة (النقر 5 مرات يفتح الإدارة سراً) -->
+        <div onclick="handleSecretLogoTap()" class="flex items-center gap-3 min-w-0 cursor-pointer select-none" title="فنادق بيست تريب">
+          <div class="w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 p-0.5 shadow-lg overflow-hidden flex items-center justify-center">
+            <img id="headerLogoImg" src="" alt="شعار بيست تريب" class="hidden w-full h-full object-contain bg-white rounded-[10px]" />
+            <span id="headerLogoFallback" class="font-black text-navy-950 text-sm sm:text-lg tracking-tight">BT</span>
+          </div>
+          <div class="truncate">
+            <div class="font-extrabold text-sm sm:text-lg leading-tight text-white truncate">فنادق بيست تريب</div>
+            <div class="hidden sm:block text-[11px] text-gold-400 font-semibold">Best Trip Hospitality • جدة وجازان</div>
+          </div>
+        </div>
+
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-gray-200">
+          <a href="#branches" class="hover:text-gold-400 transition">فروعنا</a>
+          <a href="#rooms" class="hover:text-gold-400 transition">الشقق والأسعار</a>
+          <a href="#landmarks" class="hover:text-gold-400 transition">المعالم القريبة</a>
+          <a href="#facilities" class="hover:text-gold-400 transition">المرافق</a>
+          <button onclick="openBrochureModal()" class="text-gold-400 hover:text-gold-300 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>البروشور</span>
+          </button>
+          <a href="#faq" class="hover:text-gold-400 transition">الأسئلة الشائعة</a>
+        </nav>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- يظهر فقط إذا كنت مسجل دخول كمشرف، ومخفي تماماً عن العملاء -->
+          <button id="adminLoggedInPill" onclick="openAdminAuth()" class="hidden items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-gold-400 border border-gold-500/30 transition">
+            <span>لوحة المشرف</span>
+            <span id="navPendingBadge" class="bg-gold-500 text-navy-950 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+
+          <button onclick="openBrochureModal()" class="lg:hidden px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-gold-400 font-bold text-xs transition">
+            البروشور
+          </button>
+          <button onclick="openBookingModal()" class="px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-gradient-to-l from-gold-500 to-gold-400 hover:from-gold-600 hover:to-gold-500 text-navy-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-gold-500/20 transition">
+            احجز الآن
+          </button>
+          <button onclick="toggleMobileMenu()" aria-label="القائمة" class="lg:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mobileMenu" class="hidden lg:hidden bg-navy-900 border-t border-white/10 px-4 py-3 space-y-1 text-sm font-semibold">
+      <a href="#branches" onclick="toggleMobileMenu(false)" class="block py-2.5 px-3 rounded-lg hover:bg-white/10 hover:text-gold-400 transition">فروعنا (7 فروع)</a>
+      <a href="#rooms" onclick="toggleMobileMenu(false)" class="block py-2.5 px-3 rounded-lg hover:bg-white/10 hover:text-gold-400 transition">الشقق والأسعار</a>
+      <a href="#landmarks" onclick="toggleMobileMenu(false)" class="block py-2.5 px-3 rounded-lg hover:bg-white/10 hover:text-gold-400 transition">المعالم القريبة</a>
+      <a href="#facilities" onclick="toggleMobileMenu(false)" class="block py-2.5 px-3 rounded-lg hover:bg-white/10 hover:text-gold-400 transition">المرافق والخدمات</a>
+      <button onclick="toggleMobileMenu(false); openBrochureModal();" class="w-full text-right py-2.5 px-3 rounded-lg hover:bg-white/10 text-gold-400 transition">بروشور الفنادق (PDF)</button>
+      <a href="#faq" onclick="toggleMobileMenu(false)" class="block py-2.5 px-3 rounded-lg hover:bg-white/10 hover:text-gold-400 transition">الأسئلة الشائعة</a>
+    </div>
+  </header>
+
+  <!-- ==================== الواجهة الرئيسية مع الخلفية والشعار ==================== -->
+  <section id="home" class="relative overflow-hidden bg-navy-950 text-white pt-12 pb-16 lg:pt-20 lg:pb-28">
+    <!-- صورة خلفية الموقع القابلة للتغيير من الإدارة -->
+    <img id="heroBgImg" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-45" />
+    <!-- علامة مائية خفيفة للشعار في الخلفية -->
+    <img id="heroWatermarkImg" src="" alt="" class="hidden absolute left-8 top-8 w-56 h-56 object-contain opacity-10 pointer-events-none select-none" />
+    <div class="hero-overlay absolute inset-0"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <div class="max-w-3xl">
+          <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-100 text-xs font-bold mb-5">
+            ٧ فروع في جدة وجازان • استقبال ٢٤ ساعة • الدفع عند الوصول
+          </span>
+          <h1 class="text-3xl sm:text-5xl font-black leading-tight mb-5">
+            ضيافة فندقية فاخرة تجمع بين <span class="text-gold-400">رحابة المنزل</span> وفخامة الإقامة
+          </h1>
+          <p class="text-gray-200 text-sm sm:text-lg leading-relaxed mb-7">
+            من الاستوديوهات الأنيقة إلى الشقق العائلية بـ ٣ غرف نوم حتى ١٢٠ م²، لإقاماتكم اليومية والشهرية في جدة وجازان مع مواقف مجانية ومطبخ مجهز وتأكيد فوري بدون بطاقة ائتمان.
+          </p>
+          <div class="flex flex-wrap gap-3 mb-6">
+            <button onclick="openBookingModal()" class="px-6 py-3 rounded-xl bg-gradient-to-l from-gold-500 to-gold-400 hover:from-gold-600 hover:to-gold-500 text-navy-950 font-extrabold text-sm shadow-xl transition">
+              احجز شقتك الآن
+            </button>
+            <button onclick="openBrochureModal()" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold text-sm backdrop-blur transition flex items-center gap-2">
+              <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <span>تصفح البروشور التعريفي</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- بطاقة الشعار البارز على سطح المكتب إذا تم رفعه -->
+        <div id="heroLogoCard" class="hidden lg:flex w-44 h-44 rounded-3xl bg-white/10 backdrop-blur-md border border-gold-400/30 p-4 items-center justify-center shadow-2xl shrink-0">
+          <img id="heroLogoImg" src="" alt="شعار الشركة" class="w-full h-full object-contain rounded-2xl" />
+        </div>
+      </div>
+
+      <!-- شريط البحث الذكي -->
+      <div class="bg-white/95 backdrop-blur text-navy-900 rounded-2xl shadow-2xl p-4 sm:p-6 border border-gold-500/20 mt-4">
+        <form onsubmit="handleHeroSearch(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-1.5">اختر الفرع</label>
+            <select id="heroBranch" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-3 text-sm font-semibold focus:border-gold-500 focus:outline-none">
+              <option value="all">جميع الفروع (7 فروع)</option>
+              <option value="andalus">الأندلس تولين – البغدادية، جدة (يومي)</option>
+              <option value="paris">بيست تريب باريس – النزهة، جدة (يومي)</option>
+              <option value="milano">بيست تريب ميلانو – الأجاويد، جدة (يومي)</option>
+              <option value="marsilia">بيست تريب مارسيليا – الأمير فواز، جدة (يومي)</option>
+              <option value="valencia">بيست تريب فالنسيا – الشاطئ، جازان (يومي)</option>
+              <option value="cityzone">بيست تريب سيتي زون – النزهة، جدة (شهري)</option>
+              <option value="istanbul">بيست تريب إسطنبول – الروابي، جدة (شهري)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-1.5">تاريخ الوصول</label>
+            <input type="date" id="heroCheckIn" onchange="syncDatePair('heroCheckIn','heroCheckOut')" required class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-3 text-sm font-semibold focus:border-gold-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-1.5">تاريخ المغادرة</label>
+            <input type="date" id="heroCheckOut" onchange="ensureValidCheckout('heroCheckIn','heroCheckOut')" required class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-3 text-sm font-semibold focus:border-gold-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-1.5">الضيوف</label>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="heroAdults" class="rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-3 text-xs font-semibold">
+                <option value="1">1 بالغ</option><option value="2" selected>2 بالغين</option><option value="3">3 بالغين</option><option value="4">4 بالغين</option><option value="5">5 بالغين</option><option value="6">6 بالغين</option>
+              </select>
+              <select id="heroChildren" class="rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-3 text-xs font-semibold">
+                <option value="0">0 أطفال</option><option value="1">1 طفل</option><option value="2">2 أطفال</option><option value="3">3 أطفال</option><option value="4">4 أطفال</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2">
+            <span>عرض الشقق المتاحة</span>
+            <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </button>
+        </form>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-10">
+        <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 text-center">
+          <div class="text-2xl sm:text-3xl font-black text-gold-400">7</div>
+          <div class="text-xs sm:text-sm text-gray-200 mt-1">فروع في جدة وجازان</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 text-center">
+          <div class="text-2xl sm:text-3xl font-black text-gold-400">24/7</div>
+          <div class="text-xs sm:text-sm text-gray-200 mt-1">مكتب استقبال وخدمة ضيوف</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 text-center">
+          <div class="text-2xl sm:text-3xl font-black text-gold-400">120 م²</div>
+          <div class="text-xs sm:text-sm text-gray-200 mt-1">شقق عائلية حتى 3 غرف نوم</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 text-center">
+          <div class="text-2xl sm:text-3xl font-black text-gold-400">0 ر.س</div>
+          <div class="text-xs sm:text-sm text-gray-200 mt-1">دفع مسبق (الدفع عند الوصول)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== لماذا بيست تريب؟ ==================== -->
+  <section class="py-14 bg-white/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-4">
+        <div>
+          <span class="text-gold-600 font-bold text-sm">نظرة عامة على الفنادق</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1">لماذا تحجز شقة فندقية في بيست تريب؟</h2>
+        </div>
+        <p class="text-sm text-gray-500 max-w-xl">
+          بقيادة المؤسس والمدير الإداري <strong class="text-navy-900">السيد إياد العباسي</strong>، نصمم إقامتك لتناسب رحلات العائلات، الأعمال، العمرة، والإقامات الشهرية بدون عقود سنوية.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5">
+        <div class="p-5 rounded-2xl bg-sand border border-gold-500/15 hover:shadow-md transition">
+          <div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-bold mb-3">١</div>
+          <h3 class="font-bold text-navy-900 mb-2">مساحة عائلية رحبة</h3>
+          <p class="text-xs text-gray-600 leading-relaxed">شقق من ٤٠ إلى ١٢٠ م² بغرفة معيشة منفصلة وسرير أريكة للعائلات.</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-sand border border-gold-500/15 hover:shadow-md transition">
+          <div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-bold mb-3">٢</div>
+          <h3 class="font-bold text-navy-900 mb-2">ركن مطبخ متكامل</h3>
+          <p class="text-xs text-gray-600 leading-relaxed">ثلاجة وميكروويف وغلاية وموقد في معظم الوحدات، لراحة إقامتك.</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-sand border border-gold-500/15 hover:shadow-md transition">
+          <div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-bold mb-3">٣</div>
+          <h3 class="font-bold text-navy-900 mb-2">مواقف مجانية</h3>
+          <p class="text-xs text-gray-600 leading-relaxed">مواقف خاصة مجانية في كل الفروع، بما فيها المواقف السفلية في فرع باريس.</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-sand border border-gold-500/15 hover:shadow-md transition">
+          <div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-bold mb-3">٤</div>
+          <h3 class="font-bold text-navy-900 mb-2">استقبال ٢٤ ساعة</h3>
+          <p class="text-xs text-gray-600 leading-relaxed">استقبال دائم للرحلات المتأخرة. الدخول ٣ مساءً والمغادرة ١٢ ظهراً.</p>
+        </div>
+        <div class="p-5 rounded-2xl bg-sand border border-gold-500/15 hover:shadow-md transition">
+          <div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-bold mb-3">٥</div>
+          <h3 class="font-bold text-navy-900 mb-2">شفافية تامة في السعر</h3>
+          <p class="text-xs text-gray-600 leading-relaxed">توضيح ضريبة القيمة المضافة ١٥٪ والبلدية ٢.٥٪ قبل التأكيد.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== فروعنا السبعة ==================== -->
+  <section id="branches" class="py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-8 gap-4">
+        <div>
+          <span class="text-gold-600 font-bold text-sm">انتشار استراتيجي</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1">فروعنا في جدة وجازان</h2>
+        </div>
+        <div class="flex bg-white p-1 rounded-xl border border-gray-200 self-start shadow-sm">
+          <button onclick="filterBranches('all', this)" class="branch-tab px-4 py-2 rounded-lg text-xs font-bold bg-navy-900 text-white transition">الكل (7)</button>
+          <button onclick="filterBranches('daily', this)" class="branch-tab px-4 py-2 rounded-lg text-xs font-bold text-gray-600 hover:text-navy-900 transition">حجز يومي (5)</button>
+          <button onclick="filterBranches('monthly', this)" class="branch-tab px-4 py-2 rounded-lg text-xs font-bold text-gray-600 hover:text-navy-900 transition">إيجار شهري (2)</button>
+        </div>
+      </div>
+
+      <div id="branchesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- ==================== الشقق والأسعار ==================== -->
+  <section id="rooms" class="py-14 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+        <div>
+          <span class="text-gold-600 font-bold text-sm">الشفافية والوضوح</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1">غرفنا وشققنا الفندقية</h2>
+          <p id="searchSelectionBanner" class="hidden text-xs text-gold-600 font-bold mt-1"></p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <select id="roomBranchFilter" onchange="renderRooms()" class="rounded-xl border border-gray-200 bg-sand px-4 py-2.5 text-xs font-bold text-navy-900 focus:outline-none focus:border-gold-500">
+            <option value="all">كل الفروع</option>
+            <option value="andalus">الأندلس تولين (البغدادية)</option>
+            <option value="paris">بيست تريب باريس (النزهة)</option>
+            <option value="milano">بيست تريب ميلانو (الأجاويد)</option>
+            <option value="marsilia">بيست تريب مارسيليا (الأمير فواز)</option>
+            <option value="valencia">بيست تريب فالنسيا (جازان)</option>
+            <option value="cityzone">سيتي زون (النزهة - شهري)</option>
+            <option value="istanbul">إسطنبول (الروابي - شهري)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="roomsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- ==================== المعالم القريبة ==================== -->
+  <section id="landmarks" class="py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-8">
+        <span class="text-gold-600 font-bold text-sm">بالقرب من كل ما تحتاجه</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1">المعالم القريبة من فروعنا</h2>
+      </div>
+      <div id="landmarkTabs" class="flex flex-wrap justify-center gap-2 mb-6"></div>
+      <div id="landmarkContent" class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden max-w-4xl mx-auto"></div>
+    </div>
+  </section>
+
+  <!-- ==================== المرافق وتقييمات الضيوف ==================== -->
+  <section id="facilities" class="py-14 bg-navy-950 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <div>
+          <span class="text-gold-400 font-bold text-sm">ضيافة سعودية متكاملة</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold mt-1 mb-4">المرافق والخدمات في كل فرع</h2>
+          <p class="text-gray-300 text-sm leading-relaxed mb-6">
+            جميع الفروع مجهزة بالدخول بالمفتاح الذكي، واي فاي عالي السرعة، تلفاز ذكي، تنظيف يومي، تخزين الأمتعة، ومواقف مجانية. ويتميز فرع <strong class="text-gold-400">بيست تريب باريس</strong> بمسبح على السطح.
+          </p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-white/10 rounded-xl p-3 text-center border border-white/10">
+              <div class="text-gold-400 font-bold text-sm">المفتاح الذكي</div>
+              <div class="text-[11px] text-gray-300 mt-1">دخول آمن</div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3 text-center border border-white/10">
+              <div class="text-gold-400 font-bold text-sm">تدبير منزلي</div>
+              <div class="text-[11px] text-gray-300 mt-1">تنظيف يومي</div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3 text-center border border-white/10">
+              <div class="text-gold-400 font-bold text-sm">تخزين أمتعة</div>
+              <div class="text-[11px] text-gray-300 mt-1">مجاني للضيوف</div>
+            </div>
+            <div class="bg-white/10 rounded-xl p-3 text-center border border-white/10">
+              <div class="text-gold-400 font-bold text-sm">مواقف مجانية</div>
+              <div class="text-[11px] text-gray-300 mt-1">آمنة ومظللة</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <h3 class="text-lg font-bold text-gold-400">ماذا يقول ضيوفنا؟</h3>
+          <div class="bg-white/10 backdrop-blur border border-white/10 rounded-2xl p-5">
+            <div class="text-gold-400 text-sm mb-1">★★★★★</div>
+            <p class="text-sm text-gray-200 leading-relaxed">"وصلنا الساعة ٢ فجراً من مطار جدة وكان الاستقبال في بيست تريب باريس سريعاً جداً. الشقة نظيفة وواسعة وموقعها قريب من مول العرب."</p>
+            <div class="text-xs text-gray-400 mt-2 font-semibold">— فهد القحطاني • إقامة عائلية</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur border border-white/10 rounded-2xl p-5">
+            <div class="text-gold-400 text-sm mb-1">★★★★★</div>
+            <p class="text-sm text-gray-200 leading-relaxed">"سكنت شهرين في سيتي زون لظروف عملي. وجود ركن المطبخ والغسالة والمواقف بدون تعقيد العقود السنوية كان ممتازاً."</p>
+            <div class="text-xs text-gray-400 mt-2 font-semibold">— م. طارق الغامدي • إقامة شهرية</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== الأسئلة الشائعة ==================== -->
+  <section id="faq" class="py-14 bg-white">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-10">
+        <span class="text-gold-600 font-bold text-sm">إجابات واضحة</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1">الأسئلة الشائعة</h2>
+      </div>
+      <div id="faqList" class="space-y-3"></div>
+    </div>
+  </section>
+
+  <!-- ==================== الفوتر الموحد (بدون أي رابط للإدارة) ==================== -->
+  <footer class="bg-navy-950 text-gray-300 border-t border-gold-500/20 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div>
+          <div class="flex items-center gap-3 mb-3">
+            <img id="footerLogoImg" src="" alt="شعار بيست تريب" class="hidden w-11 h-11 object-contain rounded-xl bg-white p-1" />
+            <div id="footerLogoFallback" class="w-10 h-10 rounded-xl bg-gold-500 text-navy-950 font-black flex items-center justify-center">BT</div>
+            <div class="text-xl font-extrabold text-white">فنادق بيست تريب</div>
+          </div>
+          <p class="text-xs text-gray-400 leading-relaxed">
+            ضيافة سعودية أصيلة عبر ٧ فروع في جدة وجازان. احجز مباشرة للحصول على أفضل سعر متاح وتأكيد فوري والدفع عند الوصول.
+          </p>
+        </div>
+        <div>
+          <div class="font-bold text-white mb-3 text-sm">تواصل معنا (24 ساعة)</div>
+          <ul class="space-y-2 text-xs">
+            <li>الهاتف والواتساب: <a href="https://wa.me/966547010115" target="_blank" class="text-gold-400 font-bold" dir="ltr">+966 54 701 0115</a></li>
+            <li>البريد الإلكتروني: <a href="mailto:afdelfortrips@gmail.com" class="hover:text-gold-400">afdelfortrips@gmail.com</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="font-bold text-white mb-3 text-sm">روابط سريعة</div>
+          <div class="flex flex-wrap gap-4 text-xs">
+            <a href="#branches" class="hover:text-gold-400">الفروع</a>
+            <a href="#rooms" class="hover:text-gold-400">الشقق</a>
+            <a href="#landmarks" class="hover:text-gold-400">المعالم القريبة</a>
+            <button onclick="openBrochureModal()" class="text-gold-400 hover:underline font-bold">بروشور الفنادق</button>
+            <a href="#faq" class="hover:text-gold-400">الأسئلة الشائعة</a>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-white/10 mt-8 pt-6 text-center text-xs text-gray-500">
+        © 2026 فنادق بيست تريب (Best Trip Hotels). جميع الحقوق محفوظة.
+      </div>
+    </div>
+  </footer>
+
+  <!-- زر واتساب عائم للعملاء -->
+  <a href="https://wa.me/966547010115" target="_blank" aria-label="تواصل واتساب" class="fixed bottom-5 left-5 z-30 w-13 h-13 px-4 py-3 rounded-full bg-green-600 hover:bg-green-700 text-white shadow-2xl flex items-center gap-2 font-bold text-xs transition hover:scale-105 no-print">
+    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.46 0 .1 5.36.1 11.96c0 2.11.55 4.17 1.6 5.98L0 24l6.23-1.63a11.9 11.9 0 005.83 1.49h.01c6.6 0 11.96-5.36 11.96-11.96 0-3.19-1.24-6.19-3.51-8.42zm-8.46 18.36h-.01a9.9 9.9 0 01-5.05-1.38l-.36-.22-3.7.97.99-3.61-.24-.37a9.91 9.91 0 01-1.52-5.27c0-5.47 4.45-9.92 9.93-9.92 2.65 0 5.14 1.03 7.01 2.9a9.84 9.84 0 012.91 7.02c0 5.47-4.46 9.92-9.96 9.92zm5.44-7.43c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49 0 1.47 1.07 2.89 1.22 3.09.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>
+    <span class="hidden sm:inline">تواصل معنا</span>
+  </<!-- ==================== نافذة البروشور التعريفي القابل للطباعة والـ PDF ==================== -->
+  <div id="brochureModal" class="fixed inset-0 z-50 hidden bg-navy-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto" onclick="if(event.target===this) closeBrochureModal()">
+    <div id="brochurePrintArea" class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl overflow-hidden my-6 border border-gold-500/30">
+      <!-- شريط أزرار البروشور -->
+      <div class="bg-navy-950 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="font-extrabold text-sm text-gold-400">البروشور التعريفي — فنادق بيست تريب</div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a id="brochurePdfDownloadBtn" href="#" target="_blank" class="hidden px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 text-xs font-extrabold">تحميل ملف PDF الجاهز</a>
+          <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">طباعة / حفظ كـ PDF</button>
+          <button onclick="closeBrochureModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center justify-center">✕</button>
+        </div>
+      </div>
+
+      <!-- محتوى البروشور -->
+      <div class="p-6 sm:p-8 space-y-6 text-navy-900">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-gold-500/30 pb-5">
+          <div class="flex items-center gap-3">
+            <img id="brochureLogoImg" src="" alt="شعار الشركة" class="hidden w-16 h-16 object-contain rounded-2xl border border-gold-500/30 p-1 bg-white" />
+            <div id="brochureLogoFallback" class="w-14 h-14 rounded-2xl bg-navy-950 text-gold-400 font-black text-xl flex items-center justify-center">BT</div>
+            <div>
+              <h3 class="text-2xl font-black text-navy-950">فنادق بيست تريب للضيافة</h3>
+              <p class="text-xs font-bold text-gold-600">Best Trip Hospitality • شقق فندقية ومخدومة في جدة وجازان</p>
+            </div>
+          </div>
+          <div class="text-xs space-y-1 bg-sand p-3 rounded-xl border border-gold-500/20">
+            <div><strong>الحجوزات 24 ساعة:</strong> <span dir="ltr">+966 54 701 0115</span></div>
+            <div><strong>البريد:</strong> afdelfortrips@gmail.com</div>
+            <div><strong>الدفع:</strong> عند الوصول بدون بطاقة ائتمان</div>
+          </div>
+        </div>
+
+        <div id="brochureBranchesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+
+        <div class="bg-navy-950 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div>
+            <div class="font-extrabold text-gold-400 mb-0.5">خدمات شاملة في كل فرع:</div>
+            <div class="text-gray-200">استقبال 24/7 • مواقف مجانية • مطبخ مجهز • واي فاي فائق السرعة • دخول ذكي • مساحات حتى 120 م²</div>
+          </div>
+          <button onclick="closeBrochureModal(); openBookingModal();" class="px-4 py-2 rounded-xl bg-gold-500 text-navy-950 font-extrabold no-print">احجز الآن</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة معرض الصور (Lightbox) ==================== -->
+  <div id="galleryModal" class="fixed inset-0 z-50 hidden bg-navy-950/90 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeGalleryModal()">
+    <div class="max-w-3xl w-full bg-navy-950 rounded-3xl overflow-hidden border border-white/15 shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-3 text-white border-b border-white/10">
+        <div id="galleryTitle" class="font-bold text-sm truncate">معرض الصور</div>
+        <button onclick="closeGalleryModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold text-xs">✕</button>
+      </div>
+      <div class="relative h-72 sm:h-[430px] card-fallback flex items-center justify-center">
+        <img id="galleryMainImg" src="" alt="" class="w-full h-full object-contain bg-black/40" />
+        <button onclick="stepGalleryModal(-1)" id="galleryPrevBtn" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-gold-500 hover:text-navy-950 text-white font-bold flex items-center justify-center transition">‹</button>
+        <button onclick="stepGalleryModal(1)" id="galleryNextBtn" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-gold-500 hover:text-navy-950 text-white font-bold flex items-center justify-center transition">›</button>
+        <div id="galleryCounter" class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/70 text-white text-xs font-bold">1 / 1</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة الحجز الفوري ==================== -->
+  <div id="bookingModal" class="fixed inset-0 z-50 hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl relative my-8">
+      <button onclick="closeBookingModal()" class="absolute top-5 left-5 w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 font-bold">✕</button>
+
+      <div id="bookingFormContainer">
+        <span class="text-xs font-bold text-gold-600">تأكيد فوري • الدفع عند الوصول</span>
+        <h3 class="text-xl font-extrabold text-navy-900 mt-1 mb-5">إتمام طلب الحجز</h3>
+
+        <form onsubmit="submitBooking(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold text-gray-600 mb-1">الفرع</label><select id="bkBranch" onchange="syncRoomOptions()" class="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-bold bg-gray-50"></select></div>
+            <div><label class="block text-xs font-bold text-gray-600 mb-1">نوع الشقة</label><select id="bkRoom" onchange="recalculateBooking()" class="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-bold bg-gray-50"></select></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold text-gray-600 mb-1">تاريخ الوصول</label><input type="date" id="bkCheckIn" onchange="syncDatePair('bkCheckIn','bkCheckOut'); recalculateBooking();" required class="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-semibold" /></div>
+            <div><label class="block text-xs font-bold text-gray-600 mb-1">تاريخ المغادرة</label><input type="date" id="bkCheckOut" onchange="ensureValidCheckout('bkCheckIn','bkCheckOut'); recalculateBooking();" required class="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-semibold" /></div>
+          </div>
+
+          <div id="monthlyQuickBar" class="hidden bg-gold-100/70 border border-gold-500/30 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-navy-900">هذا الفرع مخصص للإقامات الشهرية بدون عقد سنوي</span>
+            <button type="button" onclick="applyMonthlyStay()" class="px-3 py-1.5 rounded-lg bg-navy-900 text-white font-bold text-[11px] shrink-0">تحديد 30 ليلة</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold text-gray-600 mb-1">عدد البالغين</label><select id="bkAdults" class="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-semibold bg-gray-50"><option value="1">1 بالغ</option><option value="2" selected>2 بالغين</option><option value="3">3 بالغين</option><option value="4">4 بالغين</option><option value="5">5 بالغين</option><option value="6">6 بالغين</option></select></div>
+            <div><label class="block text-xs font-bold text-gray-600 mb-1">عدد الأطفال</label><select id="bkChildren" class="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-semibold bg-gray-50"><option value="0" selected>0 أطفال</option><option value="1">1 طفل</option><option value="2">2 أطفال</option><option value="3">3 أطفال</option><option value="4">4 أطفال</option></select></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold text-gray-600 mb-1">الاسم الكامل للضيف</label><input type="text" id="bkName" placeholder="مثال: عبدالله العتيبي" required class="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-semibold" /></div>
+            <div><label class="block text-xs font-bold text-gray-600 mb-1">رقم الجوال (واتساب)</label><input type="tel" id="bkPhone" placeholder="05XXXXXXXX" required class="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-semibold" dir="ltr" /></div>
+          </div>
+
+          <div><label class="block text-xs font-bold text-gray-600 mb-1">ملاحظات الوصول (اختياري)</label><input type="text" id="bkNotes" placeholder="مثال: وصول متأخر الساعة ٢ فجراً" class="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs" /></div>
+
+          <div class="bg-sand rounded-2xl p-4 border border-gray-200 space-y-1.5 text-xs">
+            <div class="flex justify-between"><span class="text-gray-600">المدة: <strong id="bkNightsLabel">1 ليلة</strong></span><span class="font-bold" id="bkSubtotalLabel">0.00 ر.س</span></div>
+            <div class="flex justify-between text-gray-500"><span>ضريبة القيمة المضافة (15%)</span><span id="bkVatLabel">0.00 ر.س</span></div>
+            <div class="flex justify-between text-gray-500"><span>الضريبة البلدية (2.5%)</span><span id="bkCityTaxLabel">0.00 ر.س</span></div>
+            <div class="border-t border-gray-300 pt-2 flex justify-between text-sm font-extrabold text-navy-900"><span>الإجمالي المستحق عند الوصول</span><span class="text-gold-600" id="bkTotalLabel">0.00 ر.س</span></div>
+          </div>
+
+          <button type="submit" id="bkSubmitBtn" class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shadow-lg transition">تأكيد الحجز الآن (الدفع في الفرع)</button>
+        </form>
+      </div>
+
+      <div id="bookingSuccessContainer" class="hidden text-center py-4">
+        <div class="w-16 h-16 rounded-full bg-green-100 text-green-600 flex items-center justify-center mx-auto mb-4 text-2xl font-bold">✓</div>
+        <h3 class="text-xl font-extrabold text-navy-900">تم تأكيد حجزك بنجاح!</h3>
+        <p class="text-xs text-gray-500 mt-1">رقم الحجز المرجعي: <strong id="successBookingId" class="text-navy-900"></strong></p>
+        <div id="successSummary" class="bg-sand rounded-2xl p-4 text-right text-xs space-y-1.5 my-5 border border-gray-200"></div>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <a id="successWhatsappBtn" href="#" target="_blank" class="flex-1 py-3 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-xs flex items-center justify-center gap-2">إرسال نسخة للواتساب</a>
+          <button onclick="closeBookingModal()" class="flex-1 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-navy-900 font-bold text-xs">إغلاق</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة تسجيل دخول الإدارة السرية ==================== -->
+  <div id="adminAuthModal" class="fixed inset-0 z-50 hidden bg-navy-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <form onsubmit="loginAdmin(event)" class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="text-center mb-4">
+        <h3 class="text-lg font-extrabold text-navy-900">دخول المشرف</h3>
+        <p class="text-xs text-gray-500 mt-1">بوابة خاصة بإدارة فنادق بيست تريب</p>
+      </div>
+      <div class="space-y-3 mb-4">
+        <div><label class="block text-xs font-bold text-gray-600 mb-1">البريد الإلكتروني</label><input type="email" id="adminEmailInput" required placeholder="admin@besttripbt.com" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs focus:outline-none focus:border-gold-500" dir="ltr" /></div>
+        <div><label class="block text-xs font-bold text-gray-600 mb-1">كلمة المرور</label><input type="password" id="adminPassInput" required placeholder="••••••••" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs focus:outline-none focus:border-gold-500" dir="ltr" /></div>
+      </div>
+      <div id="adminLoginError" class="text-xs text-red-600 mb-3 text-center hidden"></div>
+      <div class="flex gap-2">
+        <button type="submit" id="adminLoginBtn" class="flex-1 py-2.5 rounded-xl bg-navy-900 text-white font-bold text-xs">دخول للوحة</button>
+        <button type="button" onclick="document.getElementById('adminAuthModal').classList.add('hidden')" class="px-4 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-bold text-xs">إلغاء</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ==================== لوحة التحكم للإدارة ==================== -->
+  <div id="adminDashboard" class="fixed inset-0 z-50 hidden bg-sand overflow-y-auto">
+    <div class="bg-navy-950 text-white px-4 sm:px-8 py-4 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 shadow-md">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gold-500 text-navy-950 font-extrabold flex items-center justify-center">BT</div>
+        <div>
+          <h2 class="font-bold text-sm sm:text-base">لوحة التحكم المباشرة — فنادق بيست تريب</h2>
+          <p id="adminUserLabel" class="text-[11px] text-gray-300">متصل بقاعدة البيانات السحابية</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="switchAdminTab('bookings')" id="tabBookingsBtn" class="px-3 py-2 rounded-lg bg-gold-500 text-navy-950 text-xs font-bold">الحجوزات</button>
+        <button onclick="switchAdminTab('rooms')" id="tabRoomsBtn" class="px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold">الشقق والأسعار</button>
+        <button onclick="switchAdminTab('photos')" id="tabPhotosBtn" class="px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold">الهوية والصور والبروشور</button>
+        <button onclick="logoutAdmin()" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-amber-300 text-xs font-bold">تسجيل خروج</button>
+        <button onclick="closeAdminDashboard()" class="px-3 py-2 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-200 text-xs font-bold">رجوع للموقع</button>
+      </div>
+    </div>
+
+    <div id="adminBookingsPanel" class="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
+      <div class="flex flex-wrap gap-2 justify-end">
+        <button onclick="loadBookingsFromDB()" class="px-3.5 py-2 rounded-lg bg-white border border-gray-200 text-navy-900 text-xs font-bold hover:bg-gray-50">↻ تحديث القائمة</button>
+        <button onclick="exportBookingsCSV()" class="px-3.5 py-2 rounded-lg bg-white border border-gray-200 text-navy-900 text-xs font-bold hover:bg-gray-50">تصدير Excel / CSV</button>
+        <button onclick="openBookingModal()" class="px-3.5 py-2 rounded-lg bg-navy-900 text-white text-xs font-bold">+ إضافة حجز يدوي</button>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm"><div class="text-xs text-gray-500 font-semibold">إجمالي الحجوزات</div><div id="kpiTotal" class="text-2xl font-extrabold text-navy-900 mt-1">0</div></div>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm"><div class="text-xs text-gray-500 font-semibold">بانتظار التأكيد</div><div id="kpiPending" class="text-2xl font-extrabold text-amber-600 mt-1">0</div></div>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm"><div class="text-xs text-gray-500 font-semibold">مؤكد / تم الدخول</div><div id="kpiConfirmed" class="text-2xl font-extrabold text-green-600 mt-1">0</div></div>
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm"><div class="text-xs text-gray-500 font-semibold">الإيرادات المتوقعة</div><div id="kpiRevenue" class="text-xl sm:text-2xl font-extrabold text-gold-600 mt-1">0 ر.س</div></div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-gray-200 flex flex-wrap gap-3">
+        <input type="text" id="adminSearch" oninput="renderAdminTable()" placeholder="ابحث باسم الضيف أو الجوال أو رقم الحجز..." class="min-w-[200px] flex-1 rounded-xl border border-gray-200 px-3.5 py-2 text-xs" />
+        <select id="adminBranchFilter" onchange="renderAdminTable()" class="rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold"><option value="all">كل الفروع</option><option value="andalus">الأندلس تولين</option><option value="paris">بيست تريب باريس</option><option value="milano">بيست تريب ميلانو</option><option value="marsilia">بيست تريب مارسيليا</option><option value="valencia">بيست تريب فالنسيا</option><option value="cityzone">سيتي زون (شهري)</option><option value="istanbul">إسطنبول (شهري)</option></select>
+        <select id="adminStatusFilter" onchange="renderAdminTable()" class="rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold"><option value="all">كل الحالات</option><option value="pending">بانتظار التأكيد</option><option value="confirmed">مؤكد</option><option value="checked_in">تم تسجيل الدخول</option><option value="cancelled">ملغي</option></select>
+      </div>
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs">
+            <thead class="bg-navy-900 text-white"><tr><th class="p-4">رقم الحجز</th><th class="p-4">الضيف والعدد</th><th class="p-4">الفرع والشقة</th><th class="p-4">التواريخ</th><th class="p-4">الإجمالي</th><th class="p-4">الحالة</th><th class="p-4">إجراءات</th></tr></thead>
+            <tbody id="adminTableBody" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="adminRoomsPanel" class="hidden max-w-6xl mx-auto px-4 sm:px-8 py-6 space-y-6">
+      <div class="bg-white p-5 rounded-2xl border border-gray-200"><h3 class="font-extrabold text-base text-navy-900">تعديل أسعار وتوفر الشقق الفندقية</h3><p class="text-xs text-gray-500 mt-1">أي تعديل يُحفظ في قاعدة البيانات ويظهر فوراً لجميع العملاء.</p></div>
+      <form onsubmit="addNewRoom(event)" class="bg-white p-5 rounded-2xl border border-gray-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+        <div><label class="block text-[11px] font-bold text-gray-500 mb-1">الفرع</label><select id="newRoomBranch" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold bg-gray-50"></select></div>
+        <div class="lg:col-span-2"><label class="block text-[11px] font-bold text-gray-500 mb-1">اسم الشقة / الوحدة</label><input type="text" id="newRoomTitle" required placeholder="مثال: جناح ملكي غرفتين" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" /></div>
+        <div><label class="block text-[11px] font-bold text-gray-500 mb-1">المساحة (م²)</label><input type="number" id="newRoomArea" required min="15" value="65" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" /></div>
+        <div><label class="block text-[11px] font-bold text-gray-500 mb-1">السعر / ليلة (ر.س)</label><input type="number" id="newRoomPrice" required min="1" step="0.5" value="150" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" /></div>
+        <button type="submit" class="py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">+ إضافة وحدة</button>
+        <div class="sm:col-span-2 lg:col-span-6"><input type="text" id="newRoomBeds" placeholder="توزيع الأسرّة (مثال: سرير مزدوج كبير + سرير أريكة)" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" /></div>
+      </form>
+      <div id="adminRoomsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </div>
+
+    <div id="adminPhotosPanel" class="hidden max-w-6xl mx-auto px-4 sm:px-8 py-6 space-y-6">
+      <!-- قسم الهوية: الشعار + الخلفية + البروشور -->
+      <div class="bg-white p-5 rounded-2xl border-2 border-gold-500/30 space-y-4">
+        <div>
+          <h3 class="font-extrabold text-base text-navy-900">هوية الشركة (الشعار + خلفية الموقع + البروشور)</h3>
+          <p class="text-xs text-gray-500 mt-0.5">تظهر هذه الملفات في الموقع الرئيسي لجميع الزوار فور رفعها.</p>
+        </div>
+        <div id="brandingAssetsList" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-gray-200">
+        <h3 class="font-extrabold text-base text-navy-900 mb-1">معرض صور الفروع والشقق</h3>
+        <p class="text-xs text-gray-600">ارفع عدة صور لكل فرع وشقة، أو أضف روابط صور مباشرة.</p>
+      </div>
+      <div id="photosManagerList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== البيانات والمنطق البرمجي ==================== -->
+  <script>
+    const SUPABASE_URL = 'https://hgzpkzzxmhjjuhfpbxvc.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_73UvU68u1ZQEEpivKc13hg_JBMz7RcW';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const BRANCHES = [
+      { id: 'andalus', name: 'فندق الأندلس تولين', city: 'البغدادية، جدة', stayType: 'daily', stayLabel: 'حجز يومي', img: 'images/andalus.jpg', desc: 'استوديوهات وأجنحة جونيور وشقق بغرفة وغرفتين، العديد منها بإطلالات مباشرة على البحر الأحمر، بالقرب من البلد والغرفة التجارية.', highlights: ['إطلالات بحرية', 'قريب من البلد', 'مواقف مجانية'] },
+      { id: 'paris', name: 'بيست تريب باريس للشقق المخدومة', city: 'النزهة، جدة', stayType: 'daily', stayLabel: 'حجز يومي', img: 'images/paris.jpg', desc: 'شقق بغرفة نوم واحدة وغرفتين مع مسبح على السطح ومواقف سفلية، على بعد ١.٤ كم من مول العرب و٨ دقائق من مطار الملك عبدالعزيز.', highlights: ['مسبح على السطح', 'مواقف سفلية', 'قريب من المطار'] },
+      { id: 'milano', name: 'بيست تريب ميلانو للشقق المخدومة', city: 'الأجاويد، جدة', stayType: 'daily', stayLabel: 'حجز يومي', img: 'images/milano.jpg', desc: 'استوديوهات وشقق عائلية واسعة تصل إلى ٣ غرف نوم بمساحة ١٢٠ م² في جنوب جدة الهادئ، على بعد ٧ كم من مركز الرحيلي.', highlights: ['مساحات حتى ١٢٠ م²', 'عائلية', 'حي هادئ'] },
+      { id: 'marsilia', name: 'بيست تريب مارسيليا للشقق المخدومة', city: 'الأمير فواز، جدة', stayType: 'daily', stayLabel: 'حجز يومي', img: 'images/marsilia.jpg', desc: 'استوديوهات وشقق ديلوكس بغرفتين مع غرف عائلية ووحدات عازلة للصوت في حي الأمير فواز، على بعد ١.٢ كم من إيفنت مول.', highlights: ['عزل صوتي', 'قريب من طريق مكة', 'ديلوكس'] },
+      { id: 'valencia', name: 'بيست تريب فالنسيا للشقق المخدومة', city: 'حي الشاطئ، جازان', stayType: 'daily', stayLabel: 'حجز يومي', img: 'images/valencia.jpg', desc: 'شقق بغرفة نوم واحدة وغرفتين على كورنيش جازان، بعضها بشرفات مطلة، على بعد ١.٥ كم من حديقة الكورنيش الشمالي.', highlights: ['شرفات مطلة', 'قرب الكورنيش', 'مواقف مجانية'] },
+      { id: 'cityzone', name: 'بيست تريب سيتي زون للشقق المخدومة', city: 'النزهة، جدة', stayType: 'monthly', stayLabel: 'إقامة شهرية', img: 'images/cityzone.jpg', desc: 'استوديوهات وشقق بغرفتين للإيجار الشهري على طريق الملك فهد، على بعد ٢٩٠ م من المستشفى الوطني و٧ دقائق من المطار بدون عقد سنوي.', highlights: ['بدون عقد سنوي', '٢٩٠ م من الوطني', 'قريب من المطار'] },
+      { id: 'istanbul', name: 'بيست تريب إسطنبول للشقق المخدومة', city: 'الروابي، جدة', stayType: 'monthly', stayLabel: 'إقامة شهرية', img: 'images/istanbul.jpg', desc: 'استوديوهات وشقق بغرفتين للإيجار الشهري في حي الروابي، على بعد ٧٠٠ م من سوق التمور بجدة و٦ دقائق من لولو هايبر ماركت.', highlights: ['بدون عقد سنوي', 'خدمات ٢٤ ساعة', 'مناسب للمشاريع'] }
+    ];
+
+    const DEFAULT_ROOMS = [
+      { id: 'r1', branchId: 'istanbul', title: 'شقة غرفة نوم واحدة', area: 80, beds: 'سريران منفصلان', price: 84, available: true, img: 'images/room-istanbul-1br.jpg' },
+      { id: 'r2', branchId: 'cityzone', title: 'استوديو مدمج', area: 40, beds: 'سرير مزدوج واحد', price: 70, available: true, img: 'images/room-cityzone-studio.jpg' },
+      { id: 'r3', branchId: 'paris', title: 'شقة غرفة نوم واحدة (أسرّة منفصلة)', area: 70, beds: 'سريران منفصلان', price: 128, available: true, img: 'images/room-paris-twin.jpg' },
+      { id: 'r4', branchId: 'paris', title: 'شقة غرفة نوم واحدة (سرير مزدوج)', area: 70, beds: 'سرير مزدوج واحد', price: 128, available: true, img: 'images/room-paris-king.jpg' },
+      { id: 'r5', branchId: 'marsilia', title: 'استوديو قياسي', area: 40, beds: 'سريران منفصلان', price: 94, available: true, img: 'images/room-marsilia-studio.jpg' },
+      { id: 'r6', branchId: 'milano', title: 'شقة ثلاث غرف نوم عائلية', area: 120, beds: '٣ غرف نوم + سرير أريكة', price: 170.50, available: true, img: 'images/room-milano-3br.jpg' },
+      { id: 'r7', branchId: 'andalus', title: 'جناح جونيور (إطلالة بحرية)', area: 55, beds: 'سرير مزدوج + صالة', price: 145, available: true, img: 'images/room-andalus-junior.jpg' },
+      { id: 'r8', branchId: 'valencia', title: 'شقة غرفتين بشرفة (جازان)', area: 90, beds: 'سرير مزدوج + سريران منفصلان', price: 135, available: true, img: 'images/room-valencia-2br.jpg' }
+    ];
+
+    const LANDMARKS = {
+      andalus: { title: 'جدة القديمة والميناء (الأندلس تولين)', places: [['الغرفة التجارية بجدة', 'اجتماعات الأعمال', '1.6 كم (دقيقتان)'], ['سوق السمك المركزي', 'مأكولات بحرية', '2.2 كم (5 دقائق)'], ['سارية جدة', 'معلم سياحي', '2.5 كم (4 دقائق)'], ['البلد وبيت نصيف', 'جدة التاريخية', '4 كم (12 دقيقة)'], ['ميناء جدة الإسلامي', 'الميناء الرئيسي', '5 كم (9 دقائق)'], ['نافورة الملك فهد', 'كورنيش جدة', '11.8 كم (20 دقيقة)']] },
+      paris: { title: 'شمال جدة (بيست تريب باريس)', places: [['مول العرب', 'تسوق وترفيه', '1.4 كم (5 دقائق)'], ['هيرا مول', 'تسوق ومطاعم', '2.8 كم (8 دقائق)'], ['مطار الملك عبدالعزيز الدولي', 'مطار جدة', '5.5 كم (8–15 دقيقة)'], ['محطة قطار الحرمين', 'قطارات سريعة', '9 كم (14 دقيقة)'], ['واجهة جدة البحرية', 'شاطئ وممشى', '10.5 كم']] },
+      cityzone: { title: 'شمال جدة (بيست تريب سيتي زون)', places: [['المستشفى الوطني بجدة', 'طوارئ 24 ساعة', '290 متر'], ['مول العرب', 'تسوق وترفيه', '1.4 كم (5 دقائق)'], ['مطار الملك عبدالعزيز الدولي', 'مطار جدة', '5.5 كم (7–13 دقيقة)'], ['جدة سوبردوم', 'معارض وفعاليات', '18.3 كم (18 دقيقة)']] },
+      marsilia: { title: 'جنوب وشرق جدة (بيست تريب مارسيليا)', places: [['إيفنت مول', 'تسوق وترفيه', '1.2 كم (5 دقائق)'], ['سنومي السلام مول', 'تسوق ومطاعم', '12.5 كم'], ['المسجد الحرام (مكة)', 'رحلات العمرة', 'حوالي 69 كم']] },
+      istanbul: { title: 'جنوب وشرق جدة (بيست تريب إسطنبول)', places: [['سوق التمور بجدة', 'تمور ومنتجات', '700 متر'], ['لولو هايبر ماركت (الروابي)', 'مقاضي يومية', '2 كم (6 دقائق)'], ['الأندلس مول', 'مول رئيسي', '9.9 كم (13 دقيقة)']] },
+      milano: { title: 'جنوب جدة (بيست تريب ميلانو)', places: [['مركز الرحيلي للتسوق', 'تسوق ومستلزمات', '7 كم (14 دقيقة)'], ['المسجد الحرام (مكة)', 'رحلات العمرة', 'حوالي 72 كم']] },
+      valencia: { title: 'جازان (بيست تريب فالنسيا)', places: [['حديقة الكورنيش الشمالي', 'حديقة وممشى', '1.5 كم'], ['الراشد مول', 'المول الرئيسي', '4 كم'], ['ميناء جازان', 'حي الميناء', '5.5 كم'], ['مطار الملك عبدالله', 'مطار جازان', '8 كم (13 دقيقة)']] }
+    };
+
+    const FAQS = [
+      ['ما هي أوقات تسجيل الوصول والمغادرة؟', 'يبدأ تسجيل الوصول ٣ مساءً وتسجيل المغادرة ١٢ ظهراً في جميع الفروع. مكتب الاستقبال يعمل ٢٤ ساعة لاستقبال الرحلات المتأخرة.'],
+      ['هل يمكنني الحجز مباشرة والدفع في الفرع؟', 'نعم، احجز عبر الموقع واحصل على تأكيد فوري مع إلغاء مجاني على السعر القياسي، وادفع عند الوصول في الفرع بدون الحاجة لإدخال بطاقة ائتمان.'],
+      ['ما الهوية المطلوبة عند تسجيل الوصول؟', 'الهوية الوطنية السعودية أو الإقامة السارية، أو جواز السفر لحاملي تأشيرة السياحة أو العمرة وفق أنظمة وزارة السياحة.'],
+      ['أي فرع هو الأقرب لمطار الملك عبدالعزيز بجدة؟', 'بيست تريب باريس (للحجز اليومي) وبيست تريب سيتي زون (للإقامة الشهرية) في حي النزهة على بعد ٧ إلى ٨ دقائق فقط من المطار.']
+    ];
+
+    let roomsState = [...DEFAULT_ROOMS], photosState = {}, bookingsState = [], currentUser = null;
+    const slideIndexes = {};
+    let currentBranchFilter = 'all', activeGalleryPhotos = [], activeGalleryIndex = 0;
+    let secretTapCount = 0, secretTapTimer = null;
+
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function toggleMobileMenu(forceState) {
+      const menu = document.getElementById('mobileMenu');
+      const show = typeof forceState === 'boolean' ? forceState : menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !show);
+    }
+
+    // ==================== الوصول السري للإدارة (5 نقرات على الشعار / Ctrl+Shift+A / ?admin=1) ====================
+    function handleSecretLogoTap() {
+      secretTapCount++;
+      clearTimeout(secretTapTimer);
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        openAdminAuth();
+        return;
+      }
+      secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1600);
+    }
+    document.addEventListener('keydown', e => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        openAdminAuth();
+      }
+    });
+
+    // ==================== تطبيق شعار الشركة والخلفية والبروشور ====================
+    function applyBrandAssets() {
+      const logoUrl = photosState['site_logo']?.[0]?.url || '';
+      const heroBgUrl = photosState['hero_bg']?.[0]?.url || '';
+      const brochurePdfUrl = photosState['brochure_pdf']?.[0]?.url || '';
+
+      ['headerLogoImg', 'footerLogoImg', 'brochureLogoImg'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.src = logoUrl; el.classList.toggle('hidden', !logoUrl); }
+      });
+      ['headerLogoFallback', 'footerLogoFallback', 'brochureLogoFallback'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !!logoUrl);
+      });
+
+      const heroLogoCard = document.getElementById('heroLogoCard'), heroLogoImg = document.getElementById('heroLogoImg');
+      const heroWatermarkImg = document.getElementById('heroWatermarkImg');
+      if (logoUrl) {
+        heroLogoImg.src = logoUrl;
+        heroLogoCard.classList.remove('hidden'); heroLogoCard.classList.add('lg:flex');
+        heroWatermarkImg.src = logoUrl; heroWatermarkImg.classList.remove('hidden');
+      } else {
+        heroLogoCard.classList.add('hidden'); heroLogoCard.classList.remove('lg:flex');
+        heroWatermarkImg.classList.add('hidden');
+      }
+
+      const heroBgEl = document.getElementById('heroBgImg');
+      if (heroBgUrl) { heroBgEl.src = heroBgUrl; heroBgEl.classList.remove('hidden'); }
+      else heroBgEl.classList.add('hidden');
+
+      const pdfBtn = document.getElementById('brochurePdfDownloadBtn');
+      if (brochurePdfUrl) { pdfBtn.href = brochurePdfUrl; pdfBtn.classList.remove('hidden'); }
+      else pdfBtn.classList.add('hidden');
+    }
+
+    function openBrochureModal() {
+      document.getElementById('brochureBranchesGrid').innerHTML = BRANCHES.map(b => `
+        <div class="p-3.5 rounded-2xl bg-sand border border-gold-500/20">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <strong class="text-navy-950 text-sm">${b.name}</strong>
+            <span class="px-2 py-0.5 rounded bg-gold-500 text-navy-950 font-bold text-[10px]">${b.stayLabel}</span>
+          </div>
+          <div class="text-gold-600 font-bold text-[11px] mb-1">${b.city}</div>
+          <p class="text-gray-600 leading-relaxed">${b.desc}</p>
+        </div>`).join('');
+      document.getElementById('brochureModal').classList.remove('hidden');
+    }
+    function closeBrochureModal() { document.getElementById('brochureModal').classList.add('hidden'); }
+
+    // ==================== تحميل البيانات من Supabase ====================
+    async function loadRoomsFromDB() {
+      const { data, error } = await sb.from('rooms').select('*').order('created_at', { ascending: true });
+      if (!error && data && data.length) {
+        roomsState = data.map(r => ({ id: r.id, branchId: r.branch_id, title: r.title, area: Number(r.area), beds: r.beds, price: Number(r.price), available: r.available !== false, img: r.img }));
+      }
+      renderRooms();
+      if (!document.getElementById('adminDashboard').classList.contains('hidden')) renderAdminRooms();
+    }
+
+    async function loadPhotosFromDB() {
+      const { data, error } = await sb.from('gallery_photos').select('*').order('id', { ascending: true });
+      if (!error && data) {
+        const grouped = {};
+        data.forEach(p => { if (!grouped[p.target_key]) grouped[p.target_key] = []; grouped[p.target_key].push({ id: p.id, url: p.url }); });
+        photosState = grouped;
+      }
+      applyBrandAssets();
+      renderBranches();
+      renderRooms();
+      if (!document.getElementById('adminDashboard').classList.contains('hidden')) renderPhotosManager();
+    }
+
+    async function loadBookingsFromDB() {
+      if (!currentUser) return;
+      const { data, error } = await sb.from('bookings').select('*').order('created_at', { ascending: false });
+      if (!error && data) {
+        bookingsState = data.map(b => ({
+          id: b.id, branchId: b.branch_id, roomId: b.room_id, roomTitle: b.room_title,
+          name: b.name, phone: b.phone, adults: b.adults, children: b.children,
+          checkIn: b.check_in, checkOut: b.check_out, nights: b.nights,
+          total: Number(b.total), status: b.status, notes: b.notes || ''
+        }));
+        updatePendingBadge();
+        renderAdminTable();
+      }
+    }
+
+    function updatePendingBadge() {
+      const pill = document.getElementById('adminLoggedInPill'), badge = document.getElementById('navPendingBadge');
+      if (!currentUser) { pill.classList.add('hidden'); pill.classList.remove('inline-flex'); return; }
+      badge.textContent = bookingsState.filter(b => b.status === 'pending').length;
+      pill.classList.remove('hidden'); pill.classList.add('inline-flex');
+    }
+
+    function getPhotoUrls(key, fallback) {
+      const list = photosState[key];
+      return (list && list.length) ? list.map(p => p.url) : [fallback];
+    }
+
+    function stepCardSlide(key, dir, fallback, e) {
+      e.stopPropagation();
+      const photos = getPhotoUrls(key, fallback);
+      if (photos.length <= 1) return;
+      slideIndexes[key] = ((slideIndexes[key] || 0) + dir + photos.length) % photos.length;
+      const imgEl = document.getElementById(`cardImg_${key}`), badgeEl = document.getElementById(`cardSlideCount_${key}`);
+      if (imgEl) { imgEl.style.display = 'block'; imgEl.src = photos[slideIndexes[key]]; }
+      if (badgeEl) badgeEl.textContent = `${slideIndexes[key] + 1}/${photos.length}`;
+    }
+
+    function openGalleryModal(key, title, fallback) {
+      activeGalleryPhotos = getPhotoUrls(key, fallback);
+      activeGalleryIndex = slideIndexes[key] || 0;
+      document.getElementById('galleryTitle').textContent = title;
+      updateGalleryModal();
+      document.getElementById('galleryModal').classList.remove('hidden');
+    }
+    function updateGalleryModal() {
+      document.getElementById('galleryMainImg').src = activeGalleryPhotos[activeGalleryIndex];
+      const multi = activeGalleryPhotos.length > 1;
+      document.getElementById('galleryPrevBtn').classList.toggle('hidden', !multi);
+      document.getElementById('galleryNextBtn').classList.toggle('hidden', !multi);
+      document.getElementById('galleryCounter').textContent = `${activeGalleryIndex + 1} / ${activeGalleryPhotos.length}`;
+    }
+    function stepGalleryModal(dir) {
+      activeGalleryIndex = (activeGalleryIndex + dir + activeGalleryPhotos.length) % activeGalleryPhotos.length;
+      updateGalleryModal();
+    }
+    function closeGalleryModal() { document.getElementById('galleryModal').classList.add('hidden'); }
+
+    function renderBranches(filter = currentBranchFilter) {
+      currentBranchFilter = filter;
+      const items = filter === 'all' ? BRANCHES : BRANCHES.filter(b => b.stayType === filter);
+      document.getElementById('branchesGrid').innerHTML = items.map(b => {
+        const photos = getPhotoUrls(b.id, b.img), idx = (slideIndexes[b.id] || 0) % photos.length, multi = photos.length > 1;
+        return `
+        <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-gold-500/15 hover:shadow-xl transition flex flex-col">
+          <div onclick="openGalleryModal('${b.id}', '${esc(b.name)}', '${b.img}')" class="h-44 card-fallback relative flex items-end p-4 text-white overflow-hidden cursor-pointer group">
+            <img id="cardImg_${b.id}" src="${photos[idx]}" alt="${esc(b.name)}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            <div class="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/25 to-transparent"></div>
+            ${multi ? `
+              <button onclick="stepCardSlide('${b.id}', -1, '${b.img}', event)" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/50 hover:bg-gold-500 hover:text-navy-950 text-white text-xs font-bold flex items-center justify-center">‹</button>
+              <button onclick="stepCardSlide('${b.id}', 1, '${b.img}', event)" class="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/50 hover:bg-gold-500 hover:text-navy-950 text-white text-xs font-bold flex items-center justify-center">›</button>
+              <span id="cardSlideCount_${b.id}" class="absolute top-2.5 left-2.5 z-20 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">${idx + 1}/${photos.length}</span>
+            ` : ''}
+            <div class="relative z-10 flex items-center justify-between w-full">
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${b.stayType === 'daily' ? 'bg-gold-500 text-navy-950' : 'bg-white text-navy-950'}">${b.stayLabel}</span>
+              <span class="text-xs font-semibold text-gray-200">${b.city}</span>
+            </div>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-extrabold text-base text-navy-900 mb-2">${b.name}</h3>
+              <p class="text-xs text-gray-600 leading-relaxed mb-4">${b.desc}</p>
+              <div class="flex flex-wrap gap-1.5 mb-4">${b.highlights.map(h => `<span class="text-[11px] bg-sand px-2.5 py-1 rounded-md text-navy-800 font-semibold">${h}</span>`).join('')}</div>
+            </div>
+            <div class="flex gap-2 pt-3 border-t border-gray-100">
+              <button onclick="openBookingModal('${b.id}')" class="flex-1 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition">احجز في هذا الفرع</button>
+              <button onclick="filterRoomsByBranch('${b.id}')" class="px-3.5 py-2.5 rounded-xl bg-gold-100 text-gold-600 hover:bg-gold-500 hover:text-navy-950 text-xs font-bold transition">الشقق</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function filterBranches(type, btn) {
+      document.querySelectorAll('.branch-tab').forEach(t => { t.classList.remove('bg-navy-900', 'text-white'); t.classList.add('text-gray-600'); });
+      btn.classList.add('bg-navy-900', 'text-white'); btn.classList.remove('text-gray-600');
+      renderBranches(type);
+    }
+
+    function filterRoomsByBranch(branchId) {
+      document.getElementById('roomBranchFilter').value = branchId;
+      renderRooms();
+      document.getElementById('rooms').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderRooms() {
+      const filter = document.getElementById('roomBranchFilter').value;
+      const list = filter === 'all' ? roomsState : roomsState.filter(r => r.branchId === filter);
+      document.getElementById('roomsGrid').innerHTML = list.map(r => {
+        const branch = BRANCHES.find(b => b.id === r.branchId) || { name: r.branchId, city: '', stayType: 'daily' };
+        const photos = getPhotoUrls(r.id, r.img), idx = (slideIndexes[r.id] || 0) % photos.length, multi = photos.length > 1;
+        const isAvailable = r.available !== false, isMonthly = branch.stayType === 'monthly';
+        return `
+          <div class="bg-sand rounded-2xl overflow-hidden border border-gold-500/20 hover:border-gold-500 transition flex flex-col justify-between ${!isAvailable ? 'opacity-75' : ''}">
+            <div>
+              <div onclick="openGalleryModal('${r.id}', '${esc(r.title)}', '${r.img}')" class="h-44 card-fallback relative flex items-end p-4 text-white cursor-pointer overflow-hidden group">
+                <img id="cardImg_${r.id}" src="${photos[idx]}" alt="${esc(r.title)}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-navy-950/85 to-transparent"></div>
+                ${multi ? `
+                  <button onclick="stepCardSlide('${r.id}', -1, '${r.img}', event)" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/50 hover:bg-gold-500 hover:text-navy-950 text-white text-xs font-bold flex items-center justify-center">‹</button>
+                  <button onclick="stepCardSlide('${r.id}', 1, '${r.img}', event)" class="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/50 hover:bg-gold-500 hover:text-navy-950 text-white text-xs font-bold flex items-center justify-center">›</button>
+                  <span id="cardSlideCount_${r.id}" class="absolute top-2.5 left-2.5 z-20 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">${idx + 1}/${photos.length}</span>
+                ` : ''}
+                <div class="relative z-10 flex items-center justify-between w-full">
+                  <span class="text-xs font-bold bg-white/20 backdrop-blur px-2.5 py-1 rounded-lg">${r.area} م²</span>
+                  ${!isAvailable ? `<span class="text-[11px] font-bold bg-red-600 text-white px-2.5 py-1 rounded-lg">مكتمل الحجز</span>` : ''}
+                </div>
+              </div>
+              <div class="p-5">
+                <div class="text-[11px] font-bold text-gold-600 mb-1">${branch.name} • ${branch.city}</div>
+                <h3 class="font-extrabold text-base text-navy-900 mb-2">${esc(r.title)}</h3>
+                <div class="text-xs text-gray-600 mb-2">توزيع الأسرّة: <strong class="text-navy-900">${esc(r.beds)}</strong></div>
+                ${isMonthly ? `<div class="text-[11px] text-navy-800 bg-gold-100 inline-block px-2.5 py-1 rounded-md font-semibold">تقدير الشهر (30 ليلة): ${(Number(r.price) * 30).toFixed(0)} ر.س قبل الضريبة</div>` : ''}
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-3 border-t border-gray-200/70 flex items-center justify-between">
+              <div>
+                <div class="text-lg font-extrabold text-navy-900">${Number(r.price).toFixed(2)} <span class="text-xs font-bold">ر.س / ليلة</span></div>
+                <div class="text-[10px] text-gray-500">+ 15% ضريبة قيمة مضافة + 2.5% بلدية</div>
+              </div>
+              ${isAvailable
+                ? `<button onclick="openBookingModal('${r.branchId}', '${r.id}')" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-bold text-xs shadow transition">احجز الآن</button>`
+                : `<button disabled class="px-4 py-2.5 rounded-xl bg-gray-300 text-gray-600 font-bold text-xs cursor-not-allowed">غير متاحة</button>`}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderLandmarks(activeId = 'andalus') {
+      document.getElementById('landmarkTabs').innerHTML = Object.keys(LANDMARKS).map(id => {
+        const branch = BRANCHES.find(b => b.id === id);
+        return `<button onclick="renderLandmarks('${id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${id === activeId ? 'bg-navy-900 text-white shadow' : 'bg-white text-gray-600 border border-gray-200 hover:border-gold-500'}">${branch.name.replace('بيست تريب ', '').replace(' للشقق المخدومة', '')}</button>`;
+      }).join('');
+      const data = LANDMARKS[activeId];
+      document.getElementById('landmarkContent').innerHTML = `
+        <div class="p-4 bg-navy-900 text-white font-bold text-sm">${data.title}</div>
+        <div class="divide-y divide-gray-100">${data.places.map(p => `<div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"><div><span class="font-bold text-navy-900">${p[0]}</span><span class="text-gray-500 mr-2">• ${p[1]}</span></div><span class="font-bold text-gold-600 bg-gold-100 px-3 py-1 rounded-lg self-start sm:self-auto">${p[2]}</span></div>`).join('')}</div>`;
+    }
+
+    function renderFAQs() {
+      document.getElementById('faqList').innerHTML = FAQS.map((f, i) => `
+        <div class="border border-gray-200 rounded-2xl overflow-hidden">
+          <button onclick="document.getElementById('faqAns${i}').classList.toggle('hidden')" class="w-full p-4 text-right font-bold text-sm text-navy-900 bg-sand flex items-center justify-between hover:bg-gold-100/50 transition"><span>${f[0]}</span><span class="text-gold-600 font-extrabold text-lg">+</span></button>
+          <div id="faqAns${i}" class="${i === 0 ? '' : 'hidden'} p-4 text-xs text-gray-600 leading-relaxed bg-white">${f[1]}</div>
+        </div>`).join('');
+    }
+
+    function formatLocalDate(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+
+    function setDefaultDates() {
+      const today = new Date(), tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const tStr = formatLocalDate(today), tmStr = formatLocalDate(tomorrow);
+      ['heroCheckIn', 'bkCheckIn'].forEach(id => { const el = document.getElementById(id); el.min = tStr; el.value = tStr; });
+      ['heroCheckOut', 'bkCheckOut'].forEach(id => { const el = document.getElementById(id); el.min = tmStr; el.value = tmStr; });
+    }
+
+    function syncDatePair(inId, outId) {
+      const inEl = document.getElementById(inId), outEl = document.getElementById(outId);
+      if (!inEl.value) return;
+      const dIn = new Date(inEl.value + 'T00:00:00'), nextDay = new Date(dIn);
+      nextDay.setDate(nextDay.getDate() + 1);
+      const nextStr = formatLocalDate(nextDay);
+      outEl.min = nextStr;
+      if (!outEl.value || new Date(outEl.value + 'T00:00:00') <= dIn) outEl.value = nextStr;
+    }
+
+    function ensureValidCheckout(inId, outId) {
+      const inEl = document.getElementById(inId), outEl = document.getElementById(outId);
+      if (!inEl.value || !outEl.value) return;
+      const dIn = new Date(inEl.value + 'T00:00:00'), dOut = new Date(outEl.value + 'T00:00:00');
+      if (dOut <= dIn) { const nextDay = new Date(dIn); nextDay.setDate(nextDay.getDate() + 1); outEl.value = formatLocalDate(nextDay); }
+    }
+
+    function handleHeroSearch(e) {
+      e.preventDefault();
+      const b = document.getElementById('heroBranch').value, checkIn = document.getElementById('heroCheckIn').value, checkOut = document.getElementById('heroCheckOut').value;
+      const adults = document.getElementById('heroAdults').value, children = document.getElementById('heroChildren').value;
+      document.getElementById('bkCheckIn').value = checkIn; document.getElementById('bkCheckOut').value = checkOut;
+      document.getElementById('bkAdults').value = adults; document.getElementById('bkChildren').value = children;
+      const banner = document.getElementById('searchSelectionBanner');
+      banner.textContent = `نتائج البحث: من ${checkIn} إلى ${checkOut} • ${adults} بالغين و ${children} أطفال`;
+      banner.classList.remove('hidden');
+      document.getElementById('roomBranchFilter').value = b;
+      renderRooms();
+      document.getElementById('rooms').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function openBookingModal(branchId = 'paris', roomId = null) {
+      document.getElementById('bookingFormContainer').classList.remove('hidden');
+      document.getElementById('bookingSuccessContainer').classList.add('hidden');
+      document.getElementById('bookingModal').classList.remove('hidden');
+      const hIn = document.getElementById('heroCheckIn').value, hOut = document.getElementById('heroCheckOut').value;
+      if (hIn) document.getElementById('bkCheckIn').value = hIn;
+      if (hOut) document.getElementById('bkCheckOut').value = hOut;
+      syncDatePair('bkCheckIn', 'bkCheckOut');
+      document.getElementById('bkAdults').value = document.getElementById('heroAdults').value;
+      document.getElementById('bkChildren').value = document.getElementById('heroChildren').value;
+      const bkBranch = document.getElementById('bkBranch');
+      bkBranch.innerHTML = BRANCHES.map(b => `<option value="${b.id}">${b.name} (${b.city})</option>`).join('');
+      bkBranch.value = branchId === 'all' ? 'paris' : branchId;
+      syncRoomOptions(roomId);
+    }
+
+    function syncRoomOptions(preferredRoomId = null) {
+      const bId = document.getElementById('bkBranch').value, branch = BRANCHES.find(b => b.id === bId);
+      document.getElementById('monthlyQuickBar').classList.toggle('hidden', branch?.stayType !== 'monthly');
+      const branchRooms = roomsState.filter(r => r.branchId === bId && r.available !== false);
+      const list = branchRooms.length ? branchRooms : roomsState.filter(r => r.available !== false);
+      const bkRoom = document.getElementById('bkRoom'), submitBtn = document.getElementById('bkSubmitBtn');
+      if (!list.length) { bkRoom.innerHTML = `<option value="">لا توجد وحدات متاحة حالياً</option>`; submitBtn.disabled = true; }
+      else {
+        bkRoom.innerHTML = list.map(r => `<option value="${r.id}">${esc(r.title)} (${r.price} ر.س)</option>`).join('');
+        if (preferredRoomId && list.some(r => r.id === preferredRoomId)) bkRoom.value = preferredRoomId;
+        submitBtn.disabled = false;
+      }
+      recalculateBooking();
+    }
+
+    function applyMonthlyStay() {
+      const inEl = document.getElementById('bkCheckIn'), outEl = document.getElementById('bkCheckOut');
+      const dIn = new Date((inEl.value || formatLocalDate(new Date())) + 'T00:00:00'), dOut = new Date(dIn);
+      dOut.setDate(dOut.getDate() + 30);
+      outEl.value = formatLocalDate(dOut);
+      recalculateBooking();
+    }
+
+    function recalculateBooking() {
+      const room = roomsState.find(r => r.id === document.getElementById('bkRoom').value);
+      if (!room) return { nights: 1, total: 0 };
+      const d1 = new Date(document.getElementById('bkCheckIn').value + 'T00:00:00'), d2 = new Date(document.getElementById('bkCheckOut').value + 'T00:00:00');
+      let nights = Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24));
+      if (isNaN(nights) || nights < 1) nights = 1;
+      const subtotal = Number(room.price) * nights, vat = subtotal * 0.15, cityTax = subtotal * 0.025, total = subtotal + vat + cityTax;
+      document.getElementById('bkNightsLabel').textContent = `${nights} ${nights === 1 ? 'ليلة' : (nights <= 10 ? 'ليالٍ' : 'ليلة')}`;
+      document.getElementById('bkSubtotalLabel').textContent = `${subtotal.toFixed(2)} ر.س`;
+      document.getElementById('bkVatLabel').textContent = `${vat.toFixed(2)} ر.س`;
+      document.getElementById('bkCityTaxLabel').textContent = `${cityTax.toFixed(2)} ر.س`;
+      document.getElementById('bkTotalLabel').textContent = `${total.toFixed(2)} ر.س`;
+      return { nights, total };
+    }
+
+    async function submitBooking(e) {
+      e.preventDefault();
+      const btn = document.getElementById('bkSubmitBtn');
+      btn.disabled = true; btn.textContent = 'جاري تأكيد الحجز...';
+      const { nights, total } = recalculateBooking();
+      const branchId = document.getElementById('bkBranch').value, roomId = document.getElementById('bkRoom').value;
+      const branch = BRANCHES.find(b => b.id === branchId), room = roomsState.find(r => r.id === roomId);
+      const newBooking = {
+        id: 'BT-2026-' + Math.floor(1000 + Math.random() * 9000),
+        branch_id: branchId, room_id: roomId, room_title: room.title,
+        name: document.getElementById('bkName').value.trim(), phone: document.getElementById('bkPhone').value.trim(),
+        adults: Number(document.getElementById('bkAdults').value || 2), children: Number(document.getElementById('bkChildren').value || 0),
+        check_in: document.getElementById('bkCheckIn').value, check_out: document.getElementById('bkCheckOut').value,
+        nights, total: Number(total.toFixed(2)), status: 'pending', notes: document.getElementById('bkNotes').value.trim()
+      };
+      const { error } = await sb.from('bookings').insert([newBooking]);
+      btn.disabled = false; btn.textContent = 'تأكيد الحجز الآن (الدفع في الفرع)';
+      if (error) { alert('حدث خطأ أثناء إرسال الحجز: ' + error.message); return; }
+
+      document.getElementById('bookingFormContainer').classList.add('hidden');
+      document.getElementById('bookingSuccessContainer').classList.remove('hidden');
+      document.getElementById('successBookingId').textContent = newBooking.id;
+      document.getElementById('successSummary').innerHTML = `
+        <div><strong>الفرع:</strong> ${esc(branch.name)}</div>
+        <div><strong>الوحدة:</strong> ${esc(room.title)}</div>
+        <div><strong>الضيف:</strong> ${esc(newBooking.name)} (${esc(newBooking.phone)})</div>
+        <div><strong>عدد الضيوف:</strong> ${newBooking.adults} بالغين • ${newBooking.children} أطفال</div>
+        <div><strong>من:</strong> ${newBooking.check_in} <strong>إلى:</strong> ${newBooking.check_out} (${nights} ${nights === 1 ? 'ليلة' : 'ليالٍ'})</div>
+        <div><strong>الإجمالي شامل الضرائب:</strong> <span class="text-gold-600 font-bold">${newBooking.total.toFixed(2)} ر.س</span> (الدفع عند الوصول)</div>`;
+      const waMsg = encodeURIComponent(`مرحباً فنادق بيست تريب، تأكيد حجز رقم ${newBooking.id}\nالفرع: ${branch.name}\nالشقة: ${room.title}\nالاسم: ${newBooking.name}\nالضيوف: ${newBooking.adults} بالغين، ${newBooking.children} أطفال\nالوصول: ${newBooking.check_in} | المغادرة: ${newBooking.check_out} (${nights} ليلة)\nالإجمالي: ${newBooking.total.toFixed(2)} ر.س`);
+      document.getElementById('successWhatsappBtn').href = `https://wa.me/966547010115?text=${waMsg}`;
+      if (currentUser) await loadBookingsFromDB();
+    }
+    function closeBookingModal() { document.getElementById('bookingModal').classList.add('hidden'); }
+
+    async function checkAdminSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      currentUser = session?.user || null;
+      if (currentUser) {
+        document.getElementById('adminUserLabel').textContent = `مسجل كـ: ${currentUser.email}`;
+        await loadBookingsFromDB();
+      } else updatePendingBadge();
+    }
+
+    async function openAdminAuth() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) {
+        currentUser = session.user;
+        document.getElementById('adminUserLabel').textContent = `مسجل كـ: ${currentUser.email}`;
+        document.getElementById('adminDashboard').classList.remove('hidden');
+        switchAdminTab('bookings');
+        return;
+      }
+      document.getElementById('adminLoginError').classList.add('hidden');
+      document.getElementById('adminAuthModal').classList.remove('hidden');
+    }
+
+    async function loginAdmin(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('adminLoginError'), btn = document.getElementById('adminLoginBtn');
+      errEl.classList.add('hidden'); btn.disabled = true; btn.textContent = 'جاري التحقق...';
+      const email = document.getElementById('adminEmailInput').value.trim(), password = document.getElementById('adminPassInput').value;
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      btn.disabled = false; btn.textContent = 'دخول للوحة';
+      if (error || !data.user) { errEl.textContent = 'البريد الإلكتروني أو كلمة المرور غير صحيحة'; errEl.classList.remove('hidden'); return; }
+      currentUser = data.user;
+      document.getElementById('adminUserLabel').textContent = `مسجل كـ: ${currentUser.email}`;
+      document.getElementById('adminAuthModal').classList.add('hidden');
+      document.getElementById('adminDashboard').classList.remove('hidden');
+      switchAdminTab('bookings');
+    }
+
+    async function logoutAdmin() {
+      await sb.auth.signOut();
+      currentUser = null; bookingsState = [];
+      updatePendingBadge(); closeAdminDashboard();
+    }
+    function closeAdminDashboard() { document.getElementById('adminDashboard').classList.add('hidden'); }
+
+    function switchAdminTab(tab) {
+      const panels = { bookings: ['adminBookingsPanel', 'tabBookingsBtn'], rooms: ['adminRoomsPanel', 'tabRoomsBtn'], photos: ['adminPhotosPanel', 'tabPhotosBtn'] };
+      Object.entries(panels).forEach(([key, [panelId, btnId]]) => {
+        const active = key === tab;
+        document.getElementById(panelId).classList.toggle('hidden', !active);
+        document.getElementById(btnId).className = active ? 'px-3 py-2 rounded-lg bg-gold-500 text-navy-950 text-xs font-bold' : 'px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold';
+      });
+      if (tab === 'bookings') loadBookingsFromDB();
+      if (tab === 'rooms') renderAdminRooms();
+      if (tab === 'photos') renderPhotosManager();
+    }
+
+    function renderAdminRooms() {
+      document.getElementById('newRoomBranch').innerHTML = BRANCHES.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      document.getElementById('adminRoomsList').innerHTML = roomsState.map(r => {
+        const branch = BRANCHES.find(b => b.id === r.branchId) || { name: r.branchId }, avail = r.available !== false;
+        return `
+          <div class="bg-white p-4 rounded-2xl border border-gray-200 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-gold-600">${branch.name}</span>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold ${avail ? 'text-green-700' : 'text-red-600'}"><input type="checkbox" ${avail ? 'checked' : ''} onchange="toggleRoomAvailability('${r.id}', this.checked)" class="rounded accent-gold-500" /><span>${avail ? 'متاحة للحجز' : 'مكتملة / مخفية'}</span></label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div class="sm:col-span-2"><label class="block text-[10px] text-gray-500 font-bold mb-0.5">اسم الوحدة</label><input type="text" id="rmTitle_${r.id}" value="${esc(r.title)}" class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-bold" /></div>
+              <div><label class="block text-[10px] text-gray-500 font-bold mb-0.5">السعر / ليلة</label><input type="number" step="0.5" min="1" id="rmPrice_${r.id}" value="${r.price}" class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-bold text-navy-900" /></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div><label class="block text-[10px] text-gray-500 font-bold mb-0.5">المساحة م²</label><input type="number" min="10" id="rmArea_${r.id}" value="${r.area}" class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs" /></div>
+              <div class="col-span-2"><label class="block text-[10px] text-gray-500 font-bold mb-0.5">توزيع الأسرّة</label><input type="text" id="rmBeds_${r.id}" value="${esc(r.beds)}" class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs" /></div>
+            </div>
+            <div class="flex justify-between items-center pt-2 border-t border-gray-100">
+              <button onclick="deleteRoom('${r.id}')" class="text-[11px] text-red-600 font-bold hover:underline">حذف الوحدة</button>
+              <button onclick="saveRoomEdit('${r.id}')" class="px-4 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">حفظ التعديلات</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function saveRoomEdit(id) {
+      const updates = { title: document.getElementById(`rmTitle_${id}`).value.trim(), price: Number(document.getElementById(`rmPrice_${id}`).value), area: Number(document.getElementById(`rmArea_${id}`).value), beds: document.getElementById(`rmBeds_${id}`).value.trim() };
+      const { error } = await sb.from('rooms').update(updates).eq('id', id);
+      if (error) alert(error.message); else await loadRoomsFromDB();
+    }
+    async function toggleRoomAvailability(id, checked) {
+      const { error } = await sb.from('rooms').update({ available: checked }).eq('id', id);
+      if (error) alert(error.message); else await loadRoomsFromDB();
+    }
+    async function deleteRoom(id) {
+      if (!confirm('هل تريد حذف هذه الشقة؟')) return;
+      const { error } = await sb.from('rooms').delete().eq('id', id);
+      if (error) alert(error.message); else await loadRoomsFromDB();
+    }
+    async function addNewRoom(e) {
+      e.preventDefault();
+      const row = { id: 'r_' + Date.now(), branch_id: document.getElementById('newRoomBranch').value, title: document.getElementById('newRoomTitle').value.trim(), area: Number(document.getElementById('newRoomArea').value) || 60, price: Number(document.getElementById('newRoomPrice').value) || 120, beds: document.getElementById('newRoomBeds').value.trim() || 'سرير مزدوج', available: true, img: 'images/paris.jpg' };
+      const { error } = await sb.from('rooms').insert([row]);
+      if (error) alert(error.message); else { e.target.reset(); await loadRoomsFromDB(); }
+    }
+
+    // ---- إدارة الهوية والصور والبروشور ----
+    function renderPhotosManager() {
+      const brandItems = [
+        { key: 'site_logo', label: 'شعار الشركة (Logo)', sub: 'PNG أو JPG • يظهر في الترويسة والفوتر', accept: 'image/*', single: true },
+        { key: 'hero_bg', label: 'خلفية الواجهة الرئيسية', sub: 'صورة عريضة فخمة للفندق', accept: 'image/*', single: true },
+        { key: 'brochure_pdf', label: 'ملف البروشور (PDF)', sub: 'اختياري: ارفع ملف PDF أو استخدم التفاعلي', accept: 'application/pdf', single: true }
+      ];
+      document.getElementById('brandingAssetsList').innerHTML = brandItems.map(item => {
+        const cur = photosState[item.key]?.[0];
+        return `
+          <div class="p-4 rounded-2xl bg-sand border border-gray-200 space-y-2.5">
+            <div><div class="font-bold text-xs text-navy-900">${item.label}</div><div class="text-[11px] text-gray-500">${item.sub}</div></div>
+            ${cur ? `
+              <div class="flex items-center justify-between bg-white p-2 rounded-xl border border-gray-200">
+                ${item.key === 'brochure_pdf' ? `<a href="${cur.url}" target="_blank" class="text-[11px] font-bold text-gold-600 underline">عرض PDF المرفوع ✓</a>` : `<img src="${cur.url}" class="h-12 w-20 object-contain rounded" />`}
+                <button onclick="deletePhotoFromDB(${cur.id})" class="text-[11px] text-red-600 font-bold hover:underline">حذف</button>
+              </div>
+            ` : `<div class="text-[11px] text-gray-400">لم يتم الرفع بعد</div>`}
+            <div class="flex gap-1.5">
+              <label class="flex-1 text-center cursor-pointer px-3 py-1.5 rounded-lg bg-navy-900 text-white text-[11px] font-bold hover:bg-navy-800">
+                ${cur ? 'تغيير الملف' : 'رفع ملف'}
+                <input type="file" accept="${item.accept}" onchange="uploadBrandAsset('${item.key}', this)" class="hidden" />
+              </label>
+            </div>
+            <div class="flex gap-1">
+              <input type="text" id="url_${item.key}" placeholder="أو الصق رابطاً مباشراً..." class="flex-1 min-w-0 rounded-lg border border-gray-200 px-2 py-1 text-[11px]" dir="ltr" />
+              <button onclick="setSingleBrandUrl('${item.key}')" class="px-2.5 py-1 rounded-lg bg-gold-500 text-navy-950 text-[11px] font-bold">حفظ</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      const items = [
+        ...BRANCHES.map(b => ({ key: b.id, label: `فرع: ${b.name}`, sub: b.city, fallback: b.img })),
+        ...roomsState.map(r => ({ key: r.id, label: `شقة: ${r.title}`, sub: BRANCHES.find(b => b.id === r.branchId)?.name || '', fallback: r.img }))
+      ];
+      document.getElementById('photosManagerList').innerHTML = items.map(item => {
+        const savedList = photosState[item.key] || [];
+        return `
+          <div class="bg-white p-4 rounded-2xl border border-gray-200 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0"><div class="font-bold text-xs text-navy-900 truncate">${esc(item.label)}</div><div class="text-[11px] text-gray-500 truncate">${esc(item.sub)} • ${savedList.length ? `${savedList.length} صور مرفوعة` : 'الصورة الافتراضية'}</div></div>
+              <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-gold-100 text-gold-600 text-[11px] font-bold hover:bg-gold-500 hover:text-navy-950 transition shrink-0">+ رفع للسحابة<input type="file" accept="image/*" multiple onchange="uploadPhotosToStorage('${item.key}', this)" class="hidden" /></label>
+            </div>
+            <div class="flex gap-2 overflow-x-auto pb-1">
+              ${savedList.length ? savedList.map(p => `<div class="relative w-16 h-16 rounded-xl overflow-hidden card-fallback shrink-0 border border-gray-200"><img src="${p.url}" class="w-full h-full object-cover" /><button onclick="deletePhotoFromDB(${p.id})" title="حذف" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center shadow">✕</button></div>`).join('') : `<div class="w-16 h-16 rounded-xl overflow-hidden card-fallback shrink-0 border border-gray-200"><img src="${item.fallback}" onerror="this.style.display='none'" class="w-full h-full object-cover opacity-70" /></div>`}
+            </div>
+            <div class="flex gap-1.5">
+              <input type="text" id="url_${item.key}" placeholder="أو الصق رابط صورة مباشر (https://...)" class="flex-1 min-w-0 rounded-lg border border-gray-200 px-2.5 py-1.5 text-[11px]" dir="ltr" />
+              <button onclick="addPhotoUrlToDB('${item.key}')" class="px-3 py-1.5 rounded-lg bg-navy-900 text-white text-[11px] font-bold shrink-0">إضافة</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function compressImageToBlob(file, keepTransparent = false) {
+      if (keepTransparent && (file.type === 'image/png' || file.type === 'image/svg+xml' || file.type === 'image/webp')) return Promise.resolve(file);
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas'), maxW = keepTransparent ? 1600 : 1200, scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale; canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob(blob => resolve(blob), 'image/jpeg', 0.84);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadBrandAsset(key, input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+      const payloadFile = isPdf ? file : await compressImageToBlob(file, true);
+      const ext = isPdf ? 'pdf' : (file.type === 'image/png' ? 'png' : 'jpg');
+      const path = `brand/${key}-${Date.now()}.${ext}`;
+      const { error: upErr } = await sb.storage.from('hotel-photos').upload(path, payloadFile, { contentType: isPdf ? 'application/pdf' : (payloadFile.type || 'image/jpeg') });
+      if (upErr) { alert('خطأ في الرفع: ' + upErr.message); return; }
+      const { data: pub } = sb.storage.from('hotel-photos').getPublicUrl(path);
+      await sb.from('gallery_photos').delete().eq('target_key', key);
+      await sb.from('gallery_photos').insert([{ target_key: key, url: pub.publicUrl }]);
+      input.value = '';
+      await loadPhotosFromDB();
+    }
+
+    async function setSingleBrandUrl(key) {
+      const el = document.getElementById(`url_${key}`), url = el.value.trim();
+      if (!url) return;
+      await sb.from('gallery_photos').delete().eq('target_key', key);
+      const { error } = await sb.from('gallery_photos').insert([{ target_key: key, url }]);
+      if (error) alert(error.message); else { el.value = ''; await loadPhotosFromDB(); }
+    }
+
+    async function uploadPhotosToStorage(key, input) {
+      for (const file of Array.from(input.files || [])) {
+        const blob = await compressImageToBlob(file);
+        const path = `${key}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+        const { error: upErr } = await sb.storage.from('hotel-photos').upload(path, blob, { contentType: 'image/jpeg' });
+        if (upErr) { alert('خطأ في رفع الصورة: ' + upErr.message); continue; }
+        const { data: pub } = sb.storage.from('hotel-photos').getPublicUrl(path);
+        await sb.from('gallery_photos').insert([{ target_key: key, url: pub.publicUrl }]);
+      }
+      input.value = '';
+      await loadPhotosFromDB();
+    }
+
+    async function addPhotoUrlToDB(key) {
+      const el = document.getElementById(`url_${key}`), url = el.value.trim();
+      if (!url) return;
+      const { error } = await sb.from('gallery_photos').insert([{ target_key: key, url }]);
+      if (error) alert(error.message); else { el.value = ''; await loadPhotosFromDB(); }
+    }
+
+    async function deletePhotoFromDB(photoId) {
+      const { error } = await sb.from('gallery_photos').delete().eq('id', photoId);
+      if (error) alert(error.message); else await loadPhotosFromDB();
+    }
+
+    async function updateBookingStatus(id, newStatus) {
+      const { error } = await sb.from('bookings').update({ status: newStatus }).eq('id', id);
+      if (error) alert(error.message); else await loadBookingsFromDB();
+    }
+
+    async function deleteBooking(id) {
+      if (!confirm('هل أنت متأكد من حذف هذا الحجز؟')) return;
+      const { error } = await sb.from('bookings').delete().eq('id', id);
+      if (error) alert(error.message); else await loadBookingsFromDB();
+    }
+
+    function renderAdminTable() {
+      const all = bookingsState, q = document.getElementById('adminSearch').value.trim().toLowerCase();
+      const bf = document.getElementById('adminBranchFilter').value, sf = document.getElementById('adminStatusFilter').value;
+      document.getElementById('kpiTotal').textContent = all.length;
+      document.getElementById('kpiPending').textContent = all.filter(b => b.status === 'pending').length;
+      document.getElementById('kpiConfirmed').textContent = all.filter(b => b.status === 'confirmed' || b.status === 'checked_in').length;
+      document.getElementById('kpiRevenue').textContent = all.filter(b => b.status !== 'cancelled').reduce((sum, b) => sum + Number(b.total || 0), 0).toFixed(2) + ' ر.س';
+      const filtered = all.filter(b => (!q || b.name.toLowerCase().includes(q) || b.phone.includes(q) || b.id.toLowerCase().includes(q)) && (bf === 'all' || b.branchId === bf) && (sf === 'all' || b.status === sf));
+      const statusBadge = { pending: 'bg-amber-100 text-amber-800', confirmed: 'bg-green-100 text-green-800', checked_in: 'bg-blue-100 text-blue-800', cancelled: 'bg-red-100 text-red-800' };
+      document.getElementById('adminTableBody').innerHTML = filtered.length ? filtered.map(b => {
+        const branch = BRANCHES.find(x => x.id === b.branchId) || { name: b.branchId }, room = roomsState.find(x => x.id === b.roomId) || { title: b.roomTitle || 'وحدة فندقية' };
+        const guestPhoneClean = b.phone.replace(/^0/, '966'), guestsLabel = `${b.adults || 2} بالغين` + (b.children ? ` • ${b.children} أطفال` : '');
+        const waConfirm = encodeURIComponent(`مرحباً ${b.name}، نؤكد لكم حجزكم رقم ${b.id} في ${branch.name} بتاريخ ${b.checkIn}. نتمنى لكم إقامة سعيدة.`);
+        return `
+          <tr class="hover:bg-sand/60">
+            <td class="p-4 font-bold text-navy-900">${esc(b.id)}</td>
+            <td class="p-4"><div class="font-bold">${esc(b.name)}</div><div class="text-gray-500" dir="ltr">${esc(b.phone)}</div><div class="text-[11px] text-navy-700 font-semibold mt-0.5">${guestsLabel}</div>${b.notes ? `<div class="text-[11px] text-amber-700 mt-0.5">ملاحظة: ${esc(b.notes)}</div>` : ''}</td>
+            <td class="p-4"><div class="font-bold">${esc(branch.name)}</div><div class="text-gray-500">${esc(room.title)}</div></td>
+            <td class="p-4"><div>دخول: <strong>${b.checkIn}</strong></div><div>خروج: <strong>${b.checkOut}</strong> (${b.nights} ليالٍ)</div></td>
+            <td class="p-4 font-extrabold text-gold-600">${Number(b.total).toFixed(2)} ر.س</td>
+            <td class="p-4"><select onchange="updateBookingStatus('${b.id}', this.value)" class="px-2.5 py-1.5 rounded-lg font-bold text-[11px] ${statusBadge[b.status] || statusBadge.pending} border-0 cursor-pointer"><option value="pending" ${b.status === 'pending' ? 'selected' : ''}>بانتظار التأكيد</option><option value="confirmed" ${b.status === 'confirmed' ? 'selected' : ''}>مؤكد</option><option value="checked_in" ${b.status === 'checked_in' ? 'selected' : ''}>تم تسجيل الدخول</option><option value="cancelled" ${b.status === 'cancelled' ? 'selected' : ''}>ملغي</option></select></td>
+            <td class="p-4"><div class="flex items-center gap-2"><a href="https://wa.me/${guestPhoneClean}?text=${waConfirm}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-green-600 text-white font-bold text-[11px] hover:bg-green-700">واتساب</a><button onclick="deleteBooking('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold text-[11px] hover:bg-red-100">حذف</button></div></td>
+          </tr>`;
+      }).join('') : `<tr><td colspan="7" class="p-8 text-center text-gray-400">لا توجد حجوزات حتى الآن</td></tr>`;
+    }
+
+    function exportBookingsCSV() {
+      const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = [['رقم الحجز', 'الاسم', 'الجوال', 'البالغين', 'الأطفال', 'الفرع', 'الشقة', 'الوصول', 'المغادرة', 'الليالي', 'الإجمالي', 'الحالة', 'ملاحظات']];
+      bookingsState.forEach(b => {
+        const bName = BRANCHES.find(x => x.id === b.branchId)?.name || b.branchId, rName = roomsState.find(x => x.id === b.roomId)?.title || b.roomTitle || '';
+        rows.push([b.id, b.name, b.phone, b.adults ?? 2, b.children ?? 0, bName, rName, b.checkIn, b.checkOut, b.nights, b.total, b.status, b.notes || '']);
+      });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'besttrip-bookings.csv';
+      a.click();
+    }
+
+    (async function initApp() {
+      setDefaultDates();
+      renderBranches();
+      renderRooms();
+      renderLandmarks();
+      renderFAQs();
+      await Promise.all([loadRoomsFromDB(), loadPhotosFromDB(), checkAdminSession()]);
+      if (new URLSearchParams(location.search).get('admin') === '1' || location.hash === '#admin') {
+        openAdminAuth();
+      }
+    })();
+  </script>
+</body>
+</html>
