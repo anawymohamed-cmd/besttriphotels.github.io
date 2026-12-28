@@ -1794,6 +1794,1069 @@
       await Promise.all([loadTaxSettingsFromDB(), loadRoomsFromDB(), loadPhotosFromDB(), checkAdminSession()]);
       if (new URLSearchParams(location.search).get('admin') === '1' || location.hash === '#admin') openAdminAuth();
     })();
+    <!-- ==================== البيانات والمنطق البرمجي ==================== -->
+  <script>
+    const SUPABASE_URL = 'https://hgzpkzzxmhjjuhfpbxvc.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_73UvU68u1ZQEEpivKc13hg_JBMz7RcW';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentLang = localStorage.getItem('besttrip_lang') || 'ar';
+    const isMonthlyBranch = id => id === 'cityzone' || id === 'istanbul';
+    let taxConfig = { enabled: true, inclusiveDisplay: false, offLabel: 'inclusive' };
+    let appliedPromo = { code: '', percent: 0 };
+    let staffProfile = { role: 'branch_staff', branchId: '', isSuper: false };
+    let quickFilterType = 'all', soundEnabled = true, realtimeChannel = null;
+
+    const I18N = {
+      ar: {
+        brandName: 'فنادق بيست تريب', brandSub: 'Best Trip Hospitality • جدة وجازان',
+        navBranches: 'فروعنا', navRooms: 'الشقق والأسعار', navLandmarks: 'المعالم القريبة', navManageBooking: 'إدارة حجزي', navBrochure: 'البروشور', navFaq: 'الأسئلة الشائعة', navBook: 'احجز الآن',
+        mobBranches: 'فروعنا (7 فروع)', mobManageBooking: 'إدارة / إلغاء حجزي', mobBrochure: 'بروشور الفنادق (PDF)', mobPwa: 'تثبيت كتطبيق على الجوال',
+        heroBadge: '٧ فروع في جدة وجازان • استقبال ٢٤ ساعة • الدفع عند الوصول',
+        heroTitle: 'ضيافة فندقية فاخرة تجمع بين <span class="text-gold-400">رحابة المنزل</span> وفخامة الإقامة',
+        heroDesc: 'من الاستوديوهات الأنيقة إلى الشقق العائلية بـ ٣ غرف نوم حتى ١٢٠ م²، لإقاماتكم اليومية والشهرية في جدة وجازان مع مواقف مجانية ومطبخ مجهز وتأكيد فوري بدون بطاقة ائتمان.',
+        heroCta: 'احجز شقتك الآن',
+        lblChooseBranch: 'اختر الفرع', lblCheckIn: 'تاريخ الوصول', lblCheckOut: 'تاريخ المغادرة', lblGuests: 'الضيوف', btnSearch: 'عرض الشقق المتاحة',
+        statBranches: 'فروع في جدة وجازان', statReception: 'مكتب استقبال وخدمة ضيوف', statAreaVal: '120 م²', statAreaLbl: 'شقق عائلية حتى 3 غرف نوم', statPayVal: '0 ر.س', statPayLbl: 'دفع مسبق (الدفع عند الوصول)',
+        whyEyebrow: 'نظرة عامة على الفنادق', whyTitle: 'لماذا تحجز شقة فندقية في بيست تريب؟',
+        whyDesc: 'بقيادة المؤسس والمدير الإداري <strong class="text-navy-900">السيد إياد العباسي</strong>، نصمم إقامتك لتناسب رحلات العائلات، الأعمال، العمرة، والإقامات الشهرية بدون عقود سنوية.',
+        w1Title: 'مساحة عائلية رحبة', w1Desc: 'شقق من ٤٠ إلى ١٢٠ م² بغرفة معيشة منفصلة وسرير أريكة للعائلات.',
+        w2Title: 'ركن مطبخ متكامل', w2Desc: 'ثلاجة وميكروويف وغلاية وموقد في معظم الوحدات، لراحة إقامتك.',
+        w3Title: 'مواقف مجانية', w3Desc: 'مواقف خاصة مجانية في كل الفروع، بما فيها المواقف السفلية في فرع باريس.',
+        w4Title: 'استقبال ٢٤ ساعة', w4Desc: 'استقبال دائم للرحلات المتأخرة. الدخول ٣ مساءً والمغادرة ١٢ ظهراً.',
+        w5Title: 'شفافية تامة في السعر', w5Desc: 'توضيح الأسعار والضرائب بكل شفافية ووضوح قبل تأكيد الحجز.',
+        brEyebrow: 'انتشار استراتيجي', brTitle: 'فروعنا في جدة وجازان', tabAll: 'الكل (7)', tabDaily: 'حجز يومي (5)', tabMonthly: 'إيجار شهري (2)',
+        rmEyebrow: 'الشفافية والوضوح', rmTitle: 'غرفنا وشققنا الفندقية', lmEyebrow: 'بالقرب من كل ما تحتاجه', lmTitle: 'المعالم القريبة من فروعنا',
+        facEyebrow: 'ضيافة سعودية متكاملة', facTitle: 'المرافق والخدمات في كل فرع',
+        facDesc: 'جميع الفروع مجهزة بالدخول بالمفتاح الذكي، واي فاي عالي السرعة، تلفاز ذكي، تنظيف يومي، تخزين الأمتعة، ومواقف مجانية. ويتميز فرع <strong class="text-gold-400">بيست تريب باريس</strong> بمسبح على السطح.',
+        f1Title: 'المفتاح الذكي', f1Sub: 'دخول آمن', f2Title: 'تدبير منزلي', f2Sub: 'تنظيف يومي', f3Title: 'تخزين أمتعة', f3Sub: 'مجاني للضيوف', f4Title: 'مواقف مجانية', f4Sub: 'آمنة ومظللة',
+        revHeading: 'ماذا يقول ضيوفنا؟',
+        rev1Text: '"وصلنا الساعة ٢ فجراً من مطار جدة وكان الاستقبال في بيست تريب باريس سريعاً جداً. الشقة نظيفة وواسعة وموقعها قريب من مول العرب."', rev1Author: '— فهد القحطاني • إقامة عائلية',
+        rev2Text: '"سكنت شهرين في سيتي زون لظروف عملي. وجود ركن المطبخ والغسالة والمواقف بدون تعقيد العقود السنوية كان ممتازاً."', rev2Author: '— م. طارق الغامدي • إقامة شهرية',
+        faqEyebrow: 'إجابات واضحة', faqTitle: 'الأسئلة الشائعة',
+        ftrDesc: 'ضيافة سعودية أصيلة عبر ٧ فروع في جدة وجازان. احجز مباشرة للحصول على أفضل سعر متاح وتأكيد فوري والدفع عند الوصول.',
+        ftrContact: 'تواصل معنا (24 ساعة)', ftrPhone: 'الهاتف والواتساب:', ftrEmail: 'البريد الإلكتروني:', ftrLinks: 'روابط سريعة', ftrPwa: 'تثبيت التطبيق',
+        ftrCopy: '© 2026 فنادق بيست تريب (Best Trip Hotels). جميع الحقوق محفوظة.', waLabel: 'واتساب',
+        pwaTitle: 'تثبيت فنادق بيست تريب كتطبيق', pwaSub: 'افتحه من شاشة جوالك بملء الشاشة بدون متصفح',
+        pwaIosTitle: '📱 على الآيفون (Safari):', pwaIosSteps: '<li>اضغط زر <strong>المشاركة (↑)</strong> أسفل المتصفح.</li><li>اختر <strong>إضافة إلى الصفحة الرئيسية (Add to Home Screen)</strong>.</li><li>اضغط <strong>إضافة (Add)</strong> بالأعلى.</li>',
+        pwaAndTitle: '🤖 على الأندرويد (Chrome):', pwaAndSteps: '<li>اضغط النقاط الثلاث <strong>(⋮)</strong> أعلى المتصفح.</li><li>اختر <strong>الإضافة إلى الشاشة الرئيسية</strong> أو <strong>تثبيت التطبيق</strong>.</li>',
+        btnClosePwa: 'فهمت، إغلاق',
+        mbTag: 'إدارة الحجز الذاتية', mbTitle: 'الاستعلام أو تعديل / إلغاء الحجز', mbRefLbl: 'رقم الحجز المرجعي', mbPhoneLbl: 'رقم الجوال المسجل',
+        mbSearchBtn: 'بحث عن الحجز', mbSaveBtn: 'حفظ التعديلات', mbCancelBtn: 'إلغاء الحجز', mbBackBtn: 'بحث آخر',
+        broHeaderTitle: 'البروشور التعريفي — فنادق بيست تريب', broPdfBtn: 'تحميل ملف PDF الجاهز', broPrintBtn: 'طباعة / حفظ كـ PDF',
+        broTitle: 'فنادق بيست تريب للضيافة', broSub: 'Best Trip Hospitality • شقق فندقية ومخدومة في جدة وجازان',
+        broRes24: 'الحجوزات 24 ساعة:', broEmailLbl: 'البريد:', broPayLbl: 'الدفع:', broPayVal: 'عند الوصول بدون بطاقة ائتمان',
+        broServicesTitle: 'خدمات شاملة في كل فرع:', broServicesDesc: 'استقبال 24/7 • مواقف مجانية • مطبخ مجهز • واي فاي فائق السرعة • دخول ذكي • مساحات حتى 120 م²',
+        galleryEmpty: 'لم تُرفع صور حقيقية لهذا القسم بعد — يمكنك الحجز مباشرة',
+        bkTag: 'تأكيد فوري • الدفع عند الوصول', bkTitle: 'إتمام طلب الحجز', bkBranchLbl: 'الفرع', bkRoomLbl: 'نوع الشقة',
+        bkMonthsLbl: 'عدد الأشهر', bkMonthlyNote: 'إقامة شهرية بدون عقد سنوي (الشهر = 30 ليلة)',
+        bkAdultsLbl: 'عدد البالغين', bkChildrenLbl: 'عدد الأطفال', bkNameLbl: 'الاسم الكامل للضيف', bkPhoneLbl: 'رقم الجوال (واتساب)', bkNotesLbl: 'ملاحظات الوصول (اختياري)',
+        bkPromoBtn: 'تطبيق', bkDiscountLbl: 'الخصم',
+        bkDurationLbl: 'المدة:', bkVatLbl: 'ضريبة القيمة المضافة (15%)', bkCityTaxLbl: 'رسوم الإيواء (2.5%)', bkTotalLbl: 'الإجمالي المستحق عند الوصول',
+        bkSubmit: 'تأكيد الحجز الآن (الدفع في الفرع)', bkSucTitle: 'تم تأكيد حجزك بنجاح!', bkSucRef: 'رقم الحجز المرجعي:',
+        bkSucHint: 'احتفظ برقم الحجز أعلاه؛ يمكنك تعديل أو إلغاء حجزك من زر "إدارة حجزي" في أي وقت.', bkSucWa: 'إرسال نسخة للواتساب', bkClose: 'إغلاق'
+      },
+      en: {
+        brandName: 'Best Trip Hotels', brandSub: 'Best Trip Hospitality • Jeddah & Jazan',
+        navBranches: 'Branches', navRooms: 'Apartments & Rates', navLandmarks: 'Landmarks', navManageBooking: 'My Booking', navBrochure: 'Brochure', navFaq: 'FAQ', navBook: 'Book Now',
+        mobBranches: 'Our Branches (7)', mobManageBooking: 'Manage / Cancel Booking', mobBrochure: 'Hotel Brochure (PDF)', mobPwa: 'Install Mobile App',
+        heroBadge: '7 Branches in Jeddah & Jazan • 24/7 Reception • Pay at Property',
+        heroTitle: 'Serviced Hotel Apartments Blending <span class="text-gold-400">Home Space</span> with Hotel Luxury',
+        heroDesc: 'From smart studios to spacious 3-bedroom family apartments up to 120 m² for daily and monthly stays in Jeddah & Jazan, with free parking, kitchenettes, and instant booking with no credit card required.',
+        heroCta: 'Book Your Stay',
+        lblChooseBranch: 'Select Branch', lblCheckIn: 'Check-in Date', lblCheckOut: 'Check-out Date', lblGuests: 'Guests', btnSearch: 'View Available Units',
+        statBranches: 'Branches in Jeddah & Jazan', statReception: 'Front Desk & Guest Care', statAreaVal: '120 m²', statAreaLbl: 'Family Suites up to 3 BR', statPayVal: '0 SAR', statPayLbl: 'Prepayment (Pay on Arrival)',
+        whyEyebrow: 'Hospitality Overview', whyTitle: 'Why Book a Serviced Apartment at Best Trip?',
+        whyDesc: 'Led by Founder & Managing Director <strong class="text-navy-900">Mr. Eyad Al-Abbasi</strong>, our stays are tailored for families, business travelers, Umrah guests, and monthly stays without annual contracts.',
+        w1Title: 'Spacious Family Layouts', w1Desc: 'Apartments from 40 to 120 m² with separate living areas and sofa beds.',
+        w2Title: 'Equipped Kitchenette', w2Desc: 'Refrigerator, microwave, kettle, and stovetop in most units for total comfort.',
+        w3Title: 'Free Private Parking', w3Desc: 'Complimentary parking at every branch, including underground parking at Paris.',
+        w4Title: '24/7 Reception', w4Desc: 'Always open for late flights. Check-in 3:00 PM, Check-out 12:00 PM.',
+        w5Title: 'Full Price Transparency', w5Desc: 'Clear pricing and fee details shown upfront before booking confirmation.',
+        brEyebrow: 'Strategic Locations', brTitle: 'Our Branches in Jeddah & Jazan', tabAll: 'All (7)', tabDaily: 'Daily Stay (5)', tabMonthly: 'Monthly Stay (2)',
+        rmEyebrow: 'Clear & Transparent', rmTitle: 'Hotel Rooms & Apartments', lmEyebrow: 'Close to Everything', lmTitle: 'Nearby Landmarks by Branch',
+        facEyebrow: 'Saudi Hospitality', facTitle: 'Facilities & Services at Every Branch',
+        facDesc: 'All branches include smart key entry, high-speed Wi-Fi, smart TVs, daily housekeeping, luggage storage, and free parking. <strong class="text-gold-400">Best Trip Paris</strong> also features a rooftop pool.',
+        f1Title: 'Smart Key', f1Sub: 'Secure Access', f2Title: 'Housekeeping', f2Sub: 'Daily Cleaning', f3Title: 'Luggage Storage', f3Sub: 'Free for Guests', f4Title: 'Free Parking', f4Sub: 'Safe & Covered',
+        revHeading: 'What Our Guests Say',
+        rev1Text: '"We arrived at 2 AM from Jeddah Airport and check-in at Best Trip Paris was super fast. Clean, spacious apartment right near Mall of Arabia."', rev1Author: '— Fahad Al-Qahtani • Family Stay',
+        rev2Text: '"Stayed two months at City Zone for work. Having a kitchenette, washing machine, and parking without an annual lease made everything effortless."', rev2Author: '— Eng. Tariq Al-Ghamdi • Monthly Stay',
+        faqEyebrow: 'Clear Answers', faqTitle: 'Frequently Asked Questions',
+        ftrDesc: 'Authentic Saudi hospitality across 7 branches in Jeddah & Jazan. Book direct for best rates, instant confirmation, and pay upon arrival.',
+        ftrContact: 'Contact Us (24/7)', ftrPhone: 'Phone & WhatsApp:', ftrEmail: 'Email:', ftrLinks: 'Quick Links', ftrPwa: 'Install App',
+        ftrCopy: '© 2026 Best Trip Hotels. All rights reserved.', waLabel: 'WhatsApp',
+        pwaTitle: 'Install Best Trip as an App', pwaSub: 'Open full-screen directly from your home screen',
+        pwaIosTitle: '📱 On iPhone (Safari):', pwaIosSteps: '<li>Tap the <strong>Share button (↑)</strong> at the bottom.</li><li>Select <strong>Add to Home Screen</strong>.</li><li>Tap <strong>Add</strong> at the top right.</li>',
+        pwaAndTitle: '🤖 On Android (Chrome):', pwaAndSteps: '<li>Tap the three dots <strong>(⋮)</strong> at the top right.</li><li>Select <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li>',
+        btnClosePwa: 'Got it, Close',
+        mbTag: 'Self-Service Booking', mbTitle: 'Manage or Cancel Booking', mbRefLbl: 'Booking Reference ID', mbPhoneLbl: 'Registered Mobile Number',
+        mbSearchBtn: 'Find Booking', mbSaveBtn: 'Save Changes', mbCancelBtn: 'Cancel Booking', mbBackBtn: 'Another Search',
+        broHeaderTitle: 'Official Brochure — Best Trip Hotels', broPdfBtn: 'Download Official PDF', broPrintBtn: 'Print / Save as PDF',
+        broTitle: 'Best Trip Hospitality', broSub: 'Serviced Hotel Apartments in Jeddah & Jazan',
+        broRes24: '24/7 Reservations:', broEmailLbl: 'Email:', broPayLbl: 'Payment:', broPayVal: 'Pay on Arrival (No Card Required)',
+        broServicesTitle: 'Included at Every Branch:', broServicesDesc: '24/7 Reception • Free Parking • Equipped Kitchenette • High-Speed Wi-Fi • Smart Entry • Up to 120 m²',
+        galleryEmpty: 'No real photos uploaded for this unit yet — you can book directly',
+        bkTag: 'Instant Confirmation • Pay on Arrival', bkTitle: 'Complete Your Reservation', bkBranchLbl: 'Branch', bkRoomLbl: 'Apartment Type',
+        bkMonthsLbl: 'Number of Months', bkMonthlyNote: 'Monthly stay with no annual lease (1 Month = 30 Nights)',
+        bkAdultsLbl: 'Adults', bkChildrenLbl: 'Children', bkNameLbl: 'Guest Full Name', bkPhoneLbl: 'Mobile (WhatsApp)', bkNotesLbl: 'Arrival Notes (Optional)',
+        bkPromoBtn: 'Apply', bkDiscountLbl: 'Discount',
+        bkDurationLbl: 'Duration:', bkVatLbl: 'VAT (15%)', bkCityTaxLbl: 'Accommodation Fee (2.5%)', bkTotalLbl: 'Total Payable on Arrival',
+        bkSubmit: 'Confirm Booking (Pay at Hotel)', bkSucTitle: 'Booking Confirmed!', bkSucRef: 'Reference Number:',
+        bkSucHint: 'Save your booking reference above; you can modify or cancel anytime via "My Booking".', bkSucWa: 'Send Copy to WhatsApp', bkClose: 'Close'
+      }
+    };
+
+    const BRANCHES = [
+      { id: 'andalus', name: 'فندق الأندلس تولين', nameEn: 'Al Andalus Tollen Hotel', city: 'البغدادية، جدة', cityEn: 'Al-Baghdadiyah, Jeddah', stayType: 'daily', stayLabel: 'حجز يومي', stayLabelEn: 'Daily Stay', img: 'images/andalus.jpg',
+        desc: 'استوديوهات وأجنحة جونيور وشقق بغرفة وغرفتين، العديد منها بإطلالات مباشرة على البحر الأحمر، بالقرب من البلد والغرفة التجارية.',
+        descEn: 'Studios, Junior Suites, and 1–2 BR apartments, many with direct Red Sea views, minutes from Al-Balad and Jeddah Chamber of Commerce.',
+        highlights: ['إطلالات بحرية', 'قريب من البلد', 'مواقف مجانية'], highlightsEn: ['Sea Views', 'Near Al-Balad', 'Free Parking'] },
+      { id: 'paris', name: 'بيست تريب باريس للشقق المخدومة', nameEn: 'Best Trip Paris Serviced Apartments', city: 'النزهة، جدة', cityEn: 'Al-Nuzhah, Jeddah', stayType: 'daily', stayLabel: 'حجز يومي', stayLabelEn: 'Daily Stay', img: 'images/paris.jpg',
+        desc: 'شقق بغرفة نوم واحدة وغرفتين مع مسبح على السطح ومواقف سفلية، على بعد ١.٤ كم من مول العرب و٨ دقائق من مطار الملك عبدالعزيز.',
+        descEn: '1 & 2 BR apartments with a rooftop pool and underground parking, 1.4 km from Mall of Arabia and 8 mins from King Abdulaziz Airport.',
+        highlights: ['مسبح على السطح', 'مواقف سفلية', 'قريب من المطار'], highlightsEn: ['Rooftop Pool', 'Underground Parking', 'Near Airport'] },
+      { id: 'milano', name: 'بيست تريب ميلانو للشقق المخدومة', nameEn: 'Best Trip Milano Serviced Apartments', city: 'الأجاويد، جدة', cityEn: 'Al-Ajawid, Jeddah', stayType: 'daily', stayLabel: 'حجز يومي', stayLabelEn: 'Daily Stay', img: 'images/milano.jpg',
+        desc: 'استوديوهات وشقق عائلية واسعة تصل إلى ٣ غرف نوم بمساحة ١٢٠ م² في جنوب جدة الهادئ، على بعد ٧ كم من مركز الرحيلي.',
+        descEn: 'Spacious studios and family apartments up to 3 bedrooms (120 m²) in quiet South Jeddah, 7 km from Al-Ruhaili Center.',
+        highlights: ['مساحات حتى ١٢٠ م²', 'عائلية', 'حي هادئ'], highlightsEn: ['Up to 120 m²', 'Family Suites', 'Quiet Area'] },
+      { id: 'marsilia', name: 'بيست تريب مارسيليا للشقق المخدومة', nameEn: 'Best Trip Marsilia Serviced Apartments', city: 'الأمير فواز، جدة', cityEn: 'Prince Fawaz, Jeddah', stayType: 'daily', stayLabel: 'حجز يومي', stayLabelEn: 'Daily Stay', img: 'images/marsilia.jpg',
+        desc: 'استوديوهات وشقق ديلوكس بغرفتين مع غرف عائلية ووحدات عازلة للصوت في حي الأمير فواز، على بعد ١.٢ كم من إيفنت مول.',
+        descEn: 'Soundproofed studios and Deluxe 2-BR family apartments in Prince Fawaz District, just 1.2 km from Event Mall.',
+        highlights: ['عزل صوتي', 'قريب من طريق مكة', 'ديلوكس'], highlightsEn: ['Soundproof', 'Near Makkah Rd', 'Deluxe'] },
+      { id: 'valencia', name: 'بيست تريب فالنسيا للشقق المخدومة', nameEn: 'Best Trip Valencia Serviced Apartments', city: 'حي الشاطئ، جازان', cityEn: 'Al-Shati, Jazan', stayType: 'daily', stayLabel: 'حجز يومي', stayLabelEn: 'Daily Stay', img: 'images/valencia.jpg',
+        desc: 'شقق بغرفة نوم واحدة وغرفتين على كورنيش جازان، بعضها بشرفات مطلة، على بعد ١.٥ كم من حديقة الكورنيش الشمالي.',
+        descEn: '1 & 2 BR apartments on Jazan Corniche, select units with scenic balconies, 1.5 km from North Corniche Park.',
+        highlights: ['شرفات مطلة', 'قرب الكورنيش', 'مواقف مجانية'], highlightsEn: ['Balconies', 'Near Corniche', 'Free Parking'] },
+      { id: 'cityzone', name: 'بيست تريب سيتي زون للشقق المخدومة', nameEn: 'Best Trip City Zone (Monthly)', city: 'النزهة، جدة', cityEn: 'Al-Nuzhah, Jeddah', stayType: 'monthly', stayLabel: 'إقامة شهرية', stayLabelEn: 'Monthly Stay', img: 'images/cityzone.jpg',
+        desc: 'استوديوهات وشقق بغرفتين للإيجار الشهري على طريق الملك فهد، على بعد ٢٩٠ م من المستشفى الوطني و٧ دقائق من المطار بدون عقد سنوي.',
+        descEn: 'Monthly-stay studios and 2-BR apartments on King Fahd Rd, 290m from National Hospital and 7 mins from the Airport—no annual lease.',
+        highlights: ['بدون عقد سنوي', '٢٩٠ م من الوطني', 'قريب من المطار'], highlightsEn: ['No Annual Lease', '290m to Hospital', 'Near Airport'] },
+      { id: 'istanbul', name: 'بيست تريب إسطنبول للشقق المخدومة', nameEn: 'Best Trip Istanbul (Monthly)', city: 'الروابي، جدة', cityEn: 'Al-Rawabi, Jeddah', stayType: 'monthly', stayLabel: 'إقامة شهرية', stayLabelEn: 'Monthly Stay', img: 'images/istanbul.jpg',
+        desc: 'استوديوهات وشقق بغرفتين للإيجار الشهري في حي الروابي، على بعد ٧٠٠ م من سوق التمور بجدة و٦ دقائق من لولو هايبر ماركت.',
+        descEn: 'Monthly-stay studios and 2-BR apartments in Al-Rawabi, 700m from Jeddah Dates Market and 6 mins from LuLu Hypermarket.',
+        highlights: ['بدون عقد سنوي', 'خدمات ٢٤ ساعة', 'مناسب للمشاريع'], highlightsEn: ['No Annual Lease', '24/7 Services', 'Corporate Ready'] }
+    ];
+
+    const DEFAULT_ROOMS = [
+      { id: 'r1', branchId: 'istanbul', title: 'شقة غرفة نوم واحدة', area: 80, beds: 'سريران منفصلان', price: 2520, available: true, img: 'images/room-istanbul-1br.jpg' },
+      { id: 'r2', branchId: 'cityzone', title: 'استوديو مدمج', area: 40, beds: 'سرير مزدوج واحد', price: 2100, available: true, img: 'images/room-cityzone-studio.jpg' },
+      { id: 'r3', branchId: 'paris', title: 'شقة غرفة نوم واحدة (أسرّة منفصلة)', area: 70, beds: 'سريران منفصلان', price: 128, available: true, img: 'images/room-paris-twin.jpg' },
+      { id: 'r4', branchId: 'paris', title: 'شقة غرفة نوم واحدة (سرير مزدوج)', area: 70, beds: 'سرير مزدوج واحد', price: 128, available: true, img: 'images/room-paris-king.jpg' },
+      { id: 'r5', branchId: 'marsilia', title: 'استوديو قياسي', area: 40, beds: 'سريران منفصلان', price: 94, available: true, img: 'images/room-marsilia-studio.jpg' },
+      { id: 'r6', branchId: 'milano', title: 'شقة ثلاث غرف نوم عائلية', area: 120, beds: '٣ غرف نوم + سرير أريكة', price: 170.50, available: true, img: 'images/room-milano-3br.jpg' },
+      { id: 'r7', branchId: 'andalus', title: 'جناح جونيور (إطلالة بحرية)', area: 55, beds: 'سرير مزدوج + صالة', price: 145, available: true, img: 'images/room-andalus-junior.jpg' },
+      { id: 'r8', branchId: 'valencia', title: 'شقة غرفتين بشرفة (جازان)', area: 90, beds: 'سرير مزدوج + سريران منفصلان', price: 135, available: true, img: 'images/room-valencia-2br.jpg' }
+    ];
+
+    const ROOM_EN = {
+      r1: ['1-Bedroom Apartment', '2 Single Beds'], r2: ['Compact Studio', '1 Double Bed'],
+      r3: ['1-Bedroom Apartment (Twin)', '2 Single Beds'], r4: ['1-Bedroom Apartment (King)', '1 King/Double Bed'],
+      r5: ['Standard Studio', '2 Single Beds'], r6: ['3-Bedroom Family Apartment', '3 Bedrooms + Sofa Bed'],
+      r7: ['Junior Suite (Sea View)', '1 Double Bed + Living Room'], r8: ['2-Bedroom Balcony Apartment (Jazan)', '1 Double + 2 Single Beds']
+    };
+
+    const LANDMARKS = {
+      andalus: { title: 'جدة القديمة والميناء (الأندلس تولين)', titleEn: 'Historic Jeddah & Port (Al Andalus Tollen)',
+        places: [['الغرفة التجارية بجدة', 'اجتماعات الأعمال', '1.6 كم (دقيقتان)'], ['سوق السمك المركزي', 'مأكولات بحرية', '2.2 كم (5 دقائق)'], ['سارية جدة', 'معلم سياحي', '2.5 كم (4 دقائق)'], ['البلد وبيت نصيف', 'جدة التاريخية', '4 كم (12 دقيقة)'], ['ميناء جدة الإسلامي', 'الميناء الرئيسي', '5 كم (9 دقائق)'], ['نافورة الملك فهد', 'كورنيش جدة', '11.8 كم (20 دقيقة)']],
+        placesEn: [['Jeddah Chamber of Commerce', 'Business Meetings', '1.6 km (2 mins)'], ['Central Fish Market', 'Fresh Seafood', '2.2 km (5 mins)'], ['Jeddah Flagpole', 'City Landmark', '2.5 km (4 mins)'], ['Al-Balad & Naseef House', 'Historic District', '4 km (12 mins)'], ['Jeddah Islamic Port', 'Main Seaport', '5 km (9 mins)'], ['King Fahd Fountain', 'Jeddah Corniche', '11.8 km (20 mins)']] },
+      paris: { title: 'شمال جدة (بيست تريب باريس)', titleEn: 'North Jeddah (Best Trip Paris)',
+        places: [['مول العرب', 'تسوق وترفيه', '1.4 كم (5 دقائق)'], ['هيرا مول', 'تسوق ومطاعم', '2.8 كم (8 دقائق)'], ['مطار الملك عبدالعزيز الدولي', 'مطار جدة', '5.5 كم (8–15 دقيقة)'], ['محطة قطار الحرمين', 'قطارات سريعة', '9 كم (14 دقيقة)'], ['واجهة جدة البحرية', 'شاطئ وممشى', '10.5 كم']],
+        placesEn: [['Mall of Arabia', 'Shopping & Dining', '1.4 km (5 mins)'], ['Heraa International Mall', 'Shopping & Cafes', '2.8 km (8 mins)'], ['King Abdulaziz Int. Airport', 'Jeddah Airport', '5.5 km (8–15 mins)'], ['Haramain High-Speed Station', 'Express Rail', '9 km (14 mins)'], ['Jeddah Waterfront', 'Beach & Promenade', '10.5 km']] },
+      cityzone: { title: 'شمال جدة (بيست تريب سيتي زون)', titleEn: 'North Jeddah (City Zone - Monthly)',
+        places: [['المستشفى الوطني بجدة', 'طوارئ 24 ساعة', '290 متر'], ['مول العرب', 'تسوق وترفيه', '1.4 كم (5 دقائق)'], ['مطار الملك عبدالعزيز الدولي', 'مطار جدة', '5.5 كم (7–13 دقيقة)'], ['جدة سوبردوم', 'معارض وفعاليات', '18.3 كم (18 دقيقة)']],
+        placesEn: [['Jeddah National Hospital', '24h Medical Care', '290 meters'], ['Mall of Arabia', 'Shopping & Dining', '1.4 km (5 mins)'], ['King Abdulaziz Int. Airport', 'Jeddah Airport', '5.5 km (7–13 mins)'], ['Jeddah Superdome', 'Exhibitions & Events', '18.3 km (18 mins)']] },
+      marsilia: { title: 'جنوب وشرق جدة (بيست تريب مارسيليا)', titleEn: 'South & East Jeddah (Marsilia)',
+        places: [['إيفنت مول', 'تسوق وترفيه', '1.2 كم (5 دقائق)'], ['سنومي السلام مول', 'تسوق ومطاعم', '12.5 كم'], ['المسجد الحرام (مكة)', 'رحلات العمرة', 'حوالي 69 كم']],
+        placesEn: [['Event Mall', 'Shopping & Dining', '1.2 km (5 mins)'], ['Cenomi Al Salam Mall', 'Shopping Center', '12.5 km'], ['Al-Masjid Al-Haram (Makkah)', 'Umrah Access', 'Approx. 69 km']] },
+      istanbul: { title: 'جنوب وشرق جدة (بيست تريب إسطنبول)', titleEn: 'South & East Jeddah (Istanbul - Monthly)',
+        places: [['سوق التمور بجدة', 'تمور ومنتجات', '700 متر'], ['لولو هايبر ماركت (الروابي)', 'مقاضي يومية', '2 كم (6 دقائق)'], ['الأندلس مول', 'مول رئيسي', '9.9 كم (13 دقيقة)']],
+        placesEn: [['Jeddah Dates Market', 'Local Market', '700 meters'], ['LuLu Hypermarket (Al-Rawabi)', 'Groceries', '2 km (6 mins)'], ['Al Andalus Mall', 'Major Mall', '9.9 km (13 mins)']] },
+      milano: { title: 'جنوب جدة (بيست تريب ميلانو)', titleEn: 'South Jeddah (Best Trip Milano)',
+        places: [['مركز الرحيلي للتسوق', 'تسوق ومستلزمات', '7 كم (14 دقيقة)'], ['المسجد الحرام (مكة)', 'رحلات العمرة', 'حوالي 72 كم']],
+        placesEn: [['Al-Ruhaili Shopping Center', 'Essentials', '7 km (14 mins)'], ['Al-Masjid Al-Haram (Makkah)', 'Umrah Access', 'Approx. 72 km']] },
+      valencia: { title: 'جازان (بيست تريب فالنسيا)', titleEn: 'Jazan (Best Trip Valencia)',
+        places: [['حديقة الكورنيش الشمالي', 'حديقة وممشى', '1.5 كم'], ['الراشد مول', 'المول الرئيسي', '4 كم'], ['ميناء جازان', 'حي الميناء', '5.5 كم'], ['مطار الملك عبدالله', 'مطار جازان', '8 كم (13 دقيقة)']],
+        placesEn: [['North Corniche Park', 'Waterfront Park', '1.5 km'], ['Al Rashid Mall', 'Main Shopping Mall', '4 km'], ['Jazan Port', 'Port District', '5.5 km'], ['King Abdullah Airport', 'Jazan Airport', '8 km (13 mins)']] }
+    };
+
+    const FAQS = [
+      ['ما هي أوقات تسجيل الوصول والمغادرة؟', 'يبدأ تسجيل الوصول ٣ مساءً وتسجيل المغادرة ١٢ ظهراً في جميع الفروع. مكتب الاستقبال يعمل ٢٤ ساعة لاستقبال الرحلات المتأخرة.', 'What are check-in and check-out times?', 'Check-in starts at 3:00 PM and check-out is by 12:00 PM across all branches. Our front desk operates 24/7 for late arrivals.'],
+      ['هل يمكنني الحجز مباشرة والدفع في الفرع؟', 'نعم، احجز عبر الموقع واحصل على تأكيد فوري مع إلغاء مجاني على السعر القياسي، وادفع عند الوصول في الفرع بدون الحاجة لإدخال بطاقة ائتمان.', 'Can I book online and pay at the hotel?', 'Yes, book directly for instant confirmation with free cancellation on standard rates, and pay upon arrival with no credit card required.'],
+      ['هل أستطيع تعديل أو إلغاء حجزي من الموقع؟', 'نعم، اضغط على زر "إدارة حجزي" وأدخل رقم الحجز ورقم جوالك لتعديل التواريخ أو عدد الضيوف أو إلغاء الحجز مجاناً في أي وقت قبل تسجيل الدخول.', 'Can I modify or cancel my booking online?', 'Yes, click "My Booking", enter your Booking Reference ID and phone number to update dates, guests, or cancel for free anytime before check-in.'],
+      ['أي فرع هو الأقرب لمطار الملك عبدالعزيز بجدة؟', 'بيست تريب باريس (للحجز اليومي) وبيست تريب سيتي زون (للإقامة الشهرية) في حي النزهة على بعد ٧ إلى ٨ دقائق فقط من المطار.', 'Which branch is closest to Jeddah Airport?', 'Best Trip Paris (daily stays) and City Zone (monthly stays) in Al-Nuzhah District are only 7–8 minutes from the airport.']
+    ];
+
+    let roomsState = [...DEFAULT_ROOMS], photosState = {}, bookingsState = [], currentUser = null, activeGuestBooking = null;
+    const slideIndexes = {};
+    let currentBranchFilter = 'all', activeGalleryPhotos = [], activeGalleryIndex = 0, activeLandmarkId = 'andalus';
+    let secretTapCount = 0, secretTapTimer = null, toastTimer = null;
+
+    function esc(str) { return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function bName(b) { return currentLang === 'en' ? (b.nameEn || b.name) : b.name; }
+    function bCity(b) { return currentLang === 'en' ? (b.cityEn || b.city) : b.city; }
+    function rTitle(r) { return currentLang === 'en' ? (ROOM_EN[r.id]?.[0] || r.title) : r.title; }
+    function rBeds(r) { return currentLang === 'en' ? (ROOM_EN[r.id]?.[1] || r.beds) : r.beds; }
+    function curLabel() { return currentLang === 'en' ? 'SAR' : 'ر.س'; }
+    function monthLabel(m) {
+      if (currentLang === 'en') return `${m} ${m === 1 ? 'Month' : 'Months'} (${m * 30} Nights)`;
+      return `${m === 1 ? 'شهر واحد' : (m === 2 ? 'شهران' : (m <= 10 ? m + ' أشهر' : m + ' شهراً'))} (${m * 30} ليلة)`;
+    }
+
+    function getDisplayedUnitPrice(basePrice) {
+      const p = Number(basePrice);
+      return (taxConfig.enabled && taxConfig.inclusiveDisplay) ? p * 1.175 : p;
+    }
+    function getTaxSubtext() {
+      const en = currentLang === 'en';
+      if (taxConfig.enabled) {
+        return taxConfig.inclusiveDisplay
+          ? (en ? 'Includes 15% VAT & 2.5% Accommodation Fee' : 'شامل الضريبة (15% قيمة مضافة + 2.5% رسوم إيواء)')
+          : (en ? '+ 15% VAT + 2.5% Accommodation Fee' : '+ 15% ضريبة قيمة مضافة + 2.5% رسوم إيواء');
+      }
+      return taxConfig.offLabel === 'inclusive'
+        ? (en ? 'Price includes tax' : 'السعر شامل الضريبة')
+        : (en ? 'Price excludes tax' : 'السعر غير شامل الضريبة');
+    }
+
+    function populateLanguageSelects() {
+      const en = currentLang === 'en', curHeroB = document.getElementById('heroBranch').value || 'all', curRmB = document.getElementById('roomBranchFilter').value || 'all';
+      document.getElementById('heroBranch').innerHTML = `<option value="all">${en ? 'All Branches (7)' : 'جميع الفروع (7 فروع)'}</option>` + BRANCHES.map(b => `<option value="${b.id}">${bName(b)} — ${bCity(b)} (${en ? b.stayLabelEn : b.stayLabel})</option>`).join('');
+      document.getElementById('heroBranch').value = curHeroB;
+      document.getElementById('roomBranchFilter').innerHTML = `<option value="all">${en ? 'All Branches' : 'كل الفروع'}</option>` + BRANCHES.map(b => `<option value="${b.id}">${bName(b)}</option>`).join('');
+      document.getElementById('roomBranchFilter').value = curRmB;
+
+      const adOpts = [1,2,3,4,5,6].map(n => `<option value="${n}" ${n===2?'selected':''}>${n} ${en ? (n===1?'Adult':'Adults') : (n===1?'بالغ':'بالغين')}</option>`).join('');
+      const chOpts = [0,1,2,3,4].map(n => `<option value="${n}" ${n===0?'selected':''}>${n} ${en ? (n===1?'Child':'Children') : (n===1?'طفل':'أطفال')}</option>`).join('');
+      ['heroAdults', 'bkAdults', 'mbEditAdults'].forEach(id => { const el = document.getElementById(id); if (el) { const v = el.value || '2'; el.innerHTML = adOpts; el.value = v; } });
+      ['heroChildren', 'bkChildren', 'mbEditChildren'].forEach(id => { const el = document.getElementById(id); if (el) { const v = el.value || '0'; el.innerHTML = chOpts; el.value = v; } });
+
+      const mOpts = Array.from({length: 12}, (_, i) => i + 1).map(m => `<option value="${m}">${monthLabel(m)}</option>`).join('');
+      ['bkMonths', 'mbEditMonths'].forEach(id => { const el = document.getElementById(id); if (el) { const v = el.value || '1'; el.innerHTML = mOpts; el.value = v; } });
+      document.getElementById('bkName').placeholder = en ? 'e.g. Abdullah Al-Otaibi' : 'مثال: عبدالله العتيبي';
+      document.getElementById('bkNotes').placeholder = en ? 'e.g. Late arrival at 2:00 AM' : 'مثال: وصول متأخر الساعة ٢ فجراً';
+      document.getElementById('bkPromoInput').placeholder = en ? 'Promo Code (Optional)' : 'كود خصم (اختياري)';
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang; localStorage.setItem('besttrip_lang', lang);
+      document.documentElement.lang = lang; document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+      document.getElementById('langToggleBtn').textContent = lang === 'en' ? 'عربي' : 'EN';
+      const dict = I18N[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (dict[k] !== undefined) el.innerHTML = dict[k]; });
+      populateLanguageSelects(); renderBranches(); renderRooms(); renderLandmarks(activeLandmarkId); renderFAQs(); recalculateBooking();
+    }
+    function toggleLanguage() { applyLanguage(currentLang === 'ar' ? 'en' : 'ar'); }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('appToast'); el.textContent = msg;
+      el.className = `fixed bottom-5 right-5 z-[60] px-4 py-3 rounded-xl shadow-2xl text-xs font-bold border ${isError ? 'bg-red-700 text-white border-red-400' : 'bg-navy-950 text-gold-400 border-gold-500/40'}`;
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function syncFloatingWa() {
+      const ids = ['brochureModal', 'galleryModal', 'bookingModal', 'manageBookingModal', 'pwaGuideModal', 'adminAuthModal', 'adminDashboard'];
+      document.getElementById('floatingWaBtn').classList.toggle('hidden', ids.some(id => !document.getElementById(id).classList.contains('hidden')));
+    }
+
+    function toggleMobileMenu(forceState) {
+      const menu = document.getElementById('mobileMenu');
+      const show = typeof forceState === 'boolean' ? forceState : menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !show);
+    }
+
+    function handleSecretLogoTap() {
+      secretTapCount++; clearTimeout(secretTapTimer);
+      if (secretTapCount >= 5) { secretTapCount = 0; openAdminAuth(); return; }
+      secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1600);
+    }
+    document.addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') { e.preventDefault(); openAdminAuth(); } });
+
+    function initPwaAssets(logoUrl = '') {
+      const c = document.createElement('canvas'); c.width = 192; c.height = 192;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#060B1A'; ctx.fillRect(0, 0, 192, 192);
+      ctx.strokeStyle = '#C59B43'; ctx.lineWidth = 8; ctx.strokeRect(10, 10, 172, 172);
+      ctx.fillStyle = '#C59B43'; ctx.font = 'bold 76px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('BT', 96, 102);
+      const iconUrl = logoUrl || c.toDataURL('image/png');
+      document.getElementById('pwaAppleIcon').href = iconUrl; document.getElementById('pwaFavIcon').href = iconUrl;
+    }
+    function openPwaInstallGuide() { document.getElementById('pwaGuideModal').classList.remove('hidden'); syncFloatingWa(); }
+    function closePwaGuideModal() { document.getElementById('pwaGuideModal').classList.add('hidden'); syncFloatingWa(); }
+
+    function applyBrandAssets() {
+      const logoUrl = photosState['site_logo']?.[0]?.url || '', heroBgUrl = photosState['hero_bg']?.[0]?.url || '', brochurePdfUrl = photosState['brochure_pdf']?.[0]?.url || '';
+      initPwaAssets(logoUrl);
+      ['headerLogoImg', 'footerLogoImg', 'brochureLogoImg'].forEach(id => { const el = document.getElementById(id); if (el) { el.src = logoUrl; el.classList.toggle('hidden', !logoUrl); } });
+      ['headerLogoFallback', 'footerLogoFallback', 'brochureLogoFallback'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !!logoUrl); });
+      const heroLogoCard = document.getElementById('heroLogoCard'), heroLogoImg = document.getElementById('heroLogoImg');
+      if (logoUrl) { heroLogoImg.src = logoUrl; heroLogoCard.classList.add('lg:flex'); } else heroLogoCard.classList.remove('lg:flex');
+      const heroBgEl = document.getElementById('heroBgImg');
+      if (heroBgUrl) { heroBgEl.src = heroBgUrl; heroBgEl.classList.remove('hidden'); } else heroBgEl.classList.add('hidden');
+      const pdfBtn = document.getElementById('brochurePdfDownloadBtn');
+      if (brochurePdfUrl) { pdfBtn.href = brochurePdfUrl; pdfBtn.classList.remove('hidden'); } else pdfBtn.classList.add('hidden');
+    }
+
+    function openBrochureModal() {
+      const en = currentLang === 'en';
+      document.getElementById('brochureBranchesGrid').innerHTML = BRANCHES.map(b => `
+        <div class="p-3.5 rounded-2xl bg-sand border border-gold-500/20">
+          <div class="flex items-center justify-between gap-2 mb-1"><strong class="text-navy-950 text-sm">${bName(b)}</strong><span class="px-2 py-0.5 rounded bg-gold-500 text-navy-950 font-bold text-[10px]">${en ? b.stayLabelEn : b.stayLabel}</span></div>
+          <div class="text-gold-600 font-bold text-[11px] mb-1">${bCity(b)}</div>
+          <p class="text-gray-600 leading-relaxed">${en ? b.descEn : b.desc}</p>
+        </div>`).join('');
+      document.getElementById('brochureModal').classList.remove('hidden'); syncFloatingWa();
+    }
+    function closeBrochureModal() { document.getElementById('brochureModal').classList.add('hidden'); syncFloatingWa(); }
+    function printBrochure() {
+      document.body.classList.add('printing-brochure');
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing-brochure'), 600);
+    }
+
+    // ==================== الطباعة الرسمية للفواتير ====================
+    function printBookingInvoice(id) {
+      const b = bookingsState.find(x => x.id === id); if (!b) return;
+      const branch = BRANCHES.find(x => x.id === b.branchId) || { name: b.branchId, city: '' };
+      const room = roomsState.find(x => x.id === b.roomId) || { title: b.roomTitle || 'وحدة فندقية' };
+      const logoUrl = photosState['site_logo']?.[0]?.url || '';
+      const monthly = isMonthlyBranch(b.branchId);
+      const dur = monthly ? `${Math.max(1, Math.round(b.nights / 30))} شهر (${b.nights} ليلة)` : `${b.nights} ليالٍ`;
+      const mult = taxConfig.enabled ? 1.175 : 1.0;
+      const afterDisc = Number(b.total) / mult;
+      const disc = Number(b.discountAmount || 0);
+      const subtotal = afterDisc + disc;
+      const vat = taxConfig.enabled ? afterDisc * 0.15 : 0;
+      const fee = taxConfig.enabled ? afterDisc * 0.025 : 0;
+      const stLabels = { pending: 'بانتظار التأكيد', confirmed: 'حجز مؤكد', checked_in: 'تم تسجيل الدخول', cancelled: 'ملغي' };
+
+      document.getElementById('invoicePrintArea').innerHTML = `
+        <div style="max-width:740px;margin:0 auto;border:2px solid #C59B43;border-radius:16px;padding:24px;font-family:Cairo,sans-serif;">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #eee;padding-bottom:16px;margin-bottom:18px;">
+            <div style="display:flex;align-items:center;gap:12px;">
+              ${logoUrl ? `<img src="${logoUrl}" style="width:60px;height:60px;object-fit:cover;border-radius:10px;" />` : `<div style="width:52px;height:52px;background:#060B1A;color:#DFB75E;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;">BT</div>`}
+              <div>
+                <h2 style="margin:0;font-size:20px;font-weight:900;color:#060B1A;">فنادق بيست تريب للضيافة</h2>
+                <div style="font-size:12px;color:#A8802E;font-weight:700;">سند تأكيد حجز وفاتورة مبدئية</div>
+              </div>
+            </div>
+            <div style="text-align:left;font-size:12px;">
+              <div><strong>رقم الحجز:</strong> ${esc(b.id)}</div>
+              <div><strong>الحالة:</strong> ${stLabels[b.status] || b.status}</div>
+              <div><strong>تاريخ الطباعة:</strong> ${formatLocalDate(new Date())}</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#F7F5F0;padding:14px;border-radius:12px;font-size:13px;margin-bottom:18px;">
+            <div>
+              <div><strong>اسم الضيف:</strong> ${esc(b.name)}</div>
+              <div><strong>رقم الجوال:</strong> <span dir="ltr">${esc(b.phone)}</span></div>
+              <div><strong>عدد الضيوف:</strong> ${b.adults} بالغين • ${b.children} أطفال</div>
+            </div>
+            <div>
+              <div><strong>الفرع:</strong> ${esc(branch.name)}</div>
+              <div><strong>الوحدة:</strong> ${esc(room.title)}</div>
+              <div><strong>الإقامة:</strong> ${b.checkIn} إلى ${b.checkOut} (${dur})</div>
+            </div>
+          </div>
+
+          <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:18px;">
+            <thead><tr style="background:#060B1A;color:#fff;"><th style="padding:10px;text-align:right;">البيان</th><th style="padding:10px;text-align:left;">المبلغ (ر.س)</th></tr></thead>
+            <tbody>
+              <tr style="border-bottom:1px solid #eee;"><td style="padding:10px;">قيمة الإقامة (${dur})</td><td style="padding:10px;text-align:left;">${subtotal.toFixed(2)}</td></tr>
+              ${disc > 0 ? `<tr style="border-bottom:1px solid #eee;color:#15803d;"><td style="padding:10px;">خصم كود (${esc(b.promoCode)})</td><td style="padding:10px;text-align:left;">-${disc.toFixed(2)}</td></tr>` : ''}
+              ${taxConfig.enabled ? `<tr style="border-bottom:1px solid #eee;"><td style="padding:10px;">ضريبة القيمة المضافة (15%)</td><td style="padding:10px;text-align:left;">${vat.toFixed(2)}</td></tr><tr style="border-bottom:1px solid #eee;"><td style="padding:10px;">رسوم الإيواء (2.5%)</td><td style="padding:10px;text-align:left;">${fee.toFixed(2)}</td></tr>` : ''}
+              <tr style="background:#FBF6EA;font-weight:900;font-size:15px;"><td style="padding:12px;">الإجمالي المستحق عند الوصول</td><td style="padding:12px;text-align:left;color:#A8802E;">${Number(b.total).toFixed(2)} ر.س</td></tr>
+            </tbody>
+          </table>
+
+          ${b.notes ? `<div style="font-size:12px;background:#fffbeb;padding:10px;border-radius:8px;margin-bottom:14px;"><strong>ملاحظات:</strong> ${esc(b.notes)}</div>` : ''}
+          <div style="text-align:center;font-size:11px;color:#666;border-top:1px solid #eee;padding-top:12px;">
+            تسجيل الدخول: 3:00 مساءً • المغادرة: 12:00 ظهراً • خدمة الضيوف 24/7: +966 54 701 0115
+          </div>
+        </div>`;
+
+      document.body.classList.add('printing-invoice');
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing-invoice'), 600);
+    }
+
+    // ==================== إعدادات الضريبة وسجل المراقبة ====================
+    async function logAudit(action, details = '') {
+      if (!currentUser) return;
+      await sb.from('audit_logs').insert([{ actor_email: currentUser.email, action, details }]).catch(() => {});
+    }
+
+    async function loadTaxSettingsFromDB() {
+      const { data, error } = await sb.from('site_settings').select('value').eq('key', 'tax_config').maybeSingle();
+      if (!error && data?.value) {
+        taxConfig = { enabled: data.value.enabled !== false, inclusiveDisplay: Boolean(data.value.inclusiveDisplay), offLabel: data.value.offLabel === 'exclusive' ? 'exclusive' : 'inclusive' };
+      }
+      syncTaxAdminInputs(); renderRooms(); recalculateBooking();
+    }
+    function syncTaxAdminInputs() {
+      const chk = document.getElementById('taxEnabledChk'); if (!chk) return;
+      chk.checked = taxConfig.enabled;
+      document.getElementById('taxInclusiveSel').value = String(taxConfig.inclusiveDisplay);
+      document.getElementById('taxOffLabelSel').value = taxConfig.offLabel;
+      toggleTaxSubOptions();
+    }
+    function toggleTaxSubOptions() {
+      const on = document.getElementById('taxEnabledChk').checked;
+      document.getElementById('taxModeWhenOn').classList.toggle('hidden', !on);
+      document.getElementById('taxModeWhenOff').classList.toggle('hidden', on);
+    }
+    async function saveTaxSettings() {
+      const newVal = { enabled: document.getElementById('taxEnabledChk').checked, inclusiveDisplay: document.getElementById('taxInclusiveSel').value === 'true', offLabel: document.getElementById('taxOffLabelSel').value };
+      const { error } = await sb.from('site_settings').upsert({ key: 'tax_config', value: newVal, updated_at: new Date().toISOString() });
+      if (error) { showToast(error.message, true); return; }
+      taxConfig = newVal; renderRooms(); recalculateBooking();
+      await logAudit('تحديث إعدادات الضريبة', `مفعلة: ${newVal.enabled} | شامل: ${newVal.inclusiveDisplay}`);
+      showToast('تم حفظ وتطبيق إعدادات الضريبة ✓');
+    }
+
+    async function loadRoomsFromDB() {
+      const { data, error } = await sb.from('rooms').select('*').order('created_at', { ascending: true });
+      if (!error && data && data.length) {
+        roomsState = data.map(r => ({ id: r.id, branchId: r.branch_id, title: r.title, area: Number(r.area), beds: r.beds, price: Number(r.price), available: r.available !== false, img: r.img }));
+      }
+      renderRooms();
+      if (!document.getElementById('adminDashboard').classList.contains('hidden')) renderAdminRooms();
+    }
+
+    async function loadPhotosFromDB() {
+      const { data, error } = await sb.from('gallery_photos').select('*').order('id', { ascending: true });
+      if (!error && data) {
+        const grouped = {};
+        data.forEach(p => { if (!grouped[p.target_key]) grouped[p.target_key] = []; grouped[p.target_key].push({ id: p.id, url: p.url }); });
+        photosState = grouped;
+      }
+      applyBrandAssets(); renderBranches(); renderRooms();
+      if (!document.getElementById('adminDashboard').classList.contains('hidden')) renderPhotosManager();
+    }
+
+    async function loadBookingsFromDB() {
+      if (!currentUser) return;
+      const { data, error } = await sb.from('bookings').select('*').order('created_at', { ascending: false });
+      if (!error && data) {
+        bookingsState = data.map(b => ({
+          id: b.id, branchId: b.branch_id, roomId: b.room_id, roomTitle: b.room_title, name: b.name, phone: b.phone,
+          adults: b.adults, children: b.children, checkIn: b.check_in, checkOut: b.check_out, nights: b.nights,
+          total: Number(b.total), status: b.status, notes: b.notes || '', promoCode: b.promo_code || '', discountAmount: Number(b.discount_amount || 0)
+        }));
+        updatePendingBadge(); renderAdminTable();
+      }
+    }
+
+    function updatePendingBadge() {
+      const pill = document.getElementById('adminLoggedInPill'), badge = document.getElementById('navPendingBadge');
+      if (!currentUser) { pill.classList.add('hidden'); pill.classList.remove('inline-flex'); return; }
+      badge.textContent = bookingsState.filter(b => b.status === 'pending').length;
+      pill.classList.remove('hidden'); pill.classList.add('inline-flex');
+    }
+
+    function getPhotoUrls(key, fallback) { const list = photosState[key]; return (list && list.length) ? list.map(p => p.url) : [fallback]; }
+
+    function stepCardSlide(key, dir, fallback, e) {
+      e.stopPropagation();
+      const photos = getPhotoUrls(key, fallback); if (photos.length <= 1) return;
+      slideIndexes[key] = ((slideIndexes[key] || 0) + dir + photos.length) % photos.length;
+      const imgEl = document.getElementById(`cardImg_${key}`), badgeEl = document.getElementById(`cardSlideCount_${key}`);
+      if (imgEl) { imgEl.style.display = 'block'; imgEl.src = photos[slideIndexes[key]]; }
+      if (badgeEl) badgeEl.textContent = `${slideIndexes[key] + 1}/${photos.length}`;
+    }
+
+    function openGalleryModal(key, title, fallback) {
+      activeGalleryPhotos = getPhotoUrls(key, fallback); activeGalleryIndex = slideIndexes[key] || 0;
+      document.getElementById('galleryTitle').textContent = title;
+      updateGalleryModal(); document.getElementById('galleryModal').classList.remove('hidden'); syncFloatingWa();
+    }
+    function updateGalleryModal() {
+      const img = document.getElementById('galleryMainImg');
+      document.getElementById('galleryEmptyState').classList.add('hidden');
+      img.style.display = 'block'; img.src = activeGalleryPhotos[activeGalleryIndex];
+      const multi = activeGalleryPhotos.length > 1;
+      document.getElementById('galleryPrevBtn').classList.toggle('hidden', !multi);
+      document.getElementById('galleryNextBtn').classList.toggle('hidden', !multi);
+      document.getElementById('galleryCounter').textContent = `${activeGalleryIndex + 1} / ${activeGalleryPhotos.length}`;
+    }
+    function stepGalleryModal(dir) { activeGalleryIndex = (activeGalleryIndex + dir + activeGalleryPhotos.length) % activeGalleryPhotos.length; updateGalleryModal(); }
+    function closeGalleryModal() { document.getElementById('galleryModal').classList.add('hidden'); syncFloatingWa(); }
+
+    function renderBranches(filter = currentBranchFilter) {
+      currentBranchFilter = filter;
+      const en = currentLang === 'en', items = filter === 'all' ? BRANCHES : BRANCHES.filter(b => b.stayType === filter);
+      document.getElementById('branchesGrid').innerHTML = items.map(b => {
+        const photos = getPhotoUrls(b.id, b.img), idx = (slideIndexes[b.id] || 0) % photos.length, multi = photos.length > 1, hList = en ? b.highlightsEn : b.highlights;
+        return `
+        <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-gold-500/15 hover:shadow-xl transition flex flex-col">
+          <div onclick="openGalleryModal('${b.id}', '${esc(bName(b))}', '${b.img}')" class="aspect-[16/10] w-full card-fallback relative flex items-end p-4 text-white overflow-hidden cursor-pointer group">
+            <img id="cardImg_${b.id}" src="${photos[idx]}" alt="${esc(bName(b))}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition duration-500" />
+            <div class="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/25 to-transparent"></div>
+            ${multi ? `<button onclick="stepCardSlide('${b.id}', -1, '${b.img}', event)" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/50 hover:bg-gold-500 hover:text-navy-950 text-white text-xs font-bold flex items-center justify-center">‹</button><button onclick="stepCardSlide('${b.id}', 1, '${b.img}', event)" class="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/50 hover:bg-gold-500 hover:text-navy-950 text-white text-xs font-bold flex items-center justify-center">›</button><span id="cardSlideCount_${b.id}" class="absolute top-2.5 left-2.5 z-20 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">${idx + 1}/${photos.length}</span>` : ''}
+            <div class="relative z-10 flex items-center justify-between w-full"><span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${b.stayType === 'daily' ? 'bg-gold-500 text-navy-950' : 'bg-white text-navy-950'}">${en ? b.stayLabelEn : b.stayLabel}</span><span class="text-xs font-semibold text-gray-200">${bCity(b)}</span></div>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div><h3 class="font-extrabold text-base text-navy-900 mb-2">${bName(b)}</h3><p class="text-xs text-gray-600 leading-relaxed mb-4">${en ? b.descEn : b.desc}</p><div class="flex flex-wrap gap-1.5 mb-4">${hList.map(h => `<span class="text-[11px] bg-sand px-2.5 py-1 rounded-md text-navy-800 font-semibold">${h}</span>`).join('')}</div></div>
+            <div class="flex gap-2 pt-3 border-t border-gray-100"><button onclick="openBookingModal('${b.id}')" class="flex-1 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition">${en ? 'Book This Branch' : 'احجز في هذا الفرع'}</button><button onclick="filterRoomsByBranch('${b.id}')" class="px-3.5 py-2.5 rounded-xl bg-gold-100 text-gold-600 hover:bg-gold-500 hover:text-navy-950 text-xs font-bold transition">${en ? 'Units' : 'الشقق'}</button></div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function filterBranches(type, btn) {
+      document.querySelectorAll('.branch-tab').forEach(t => { t.classList.remove('bg-navy-900', 'text-white'); t.classList.add('text-gray-600'); });
+      btn.classList.add('bg-navy-900', 'text-white'); btn.classList.remove('text-gray-600');
+      renderBranches(type);
+    }
+
+    function filterRoomsByBranch(branchId) { document.getElementById('roomBranchFilter').value = branchId; renderRooms(); document.getElementById('rooms').scrollIntoView({ behavior: 'smooth' }); }
+
+    function renderRooms() {
+      const en = currentLang === 'en', filter = document.getElementById('roomBranchFilter').value || 'all';
+      const list = filter === 'all' ? roomsState : roomsState.filter(r => r.branchId === filter), subTxt = getTaxSubtext();
+      document.getElementById('roomsGrid').innerHTML = list.map(r => {
+        const branch = BRANCHES.find(b => b.id === r.branchId) || { name: r.branchId, nameEn: r.branchId, city: '', cityEn: '', stayType: 'daily' };
+        const photos = getPhotoUrls(r.id, r.img), idx = (slideIndexes[r.id] || 0) % photos.length, multi = photos.length > 1;
+        const isAvailable = r.available !== false, monthly = branch.stayType === 'monthly', unitLbl = monthly ? (en ? 'month' : 'شهر') : (en ? 'night' : 'ليلة');
+        return `
+          <div class="bg-sand rounded-2xl overflow-hidden border border-gold-500/20 hover:border-gold-500 transition flex flex-col justify-between ${!isAvailable ? 'opacity-75' : ''}">
+            <div>
+              <div onclick="openGalleryModal('${r.id}', '${esc(rTitle(r))}', '${r.img}')" class="aspect-[16/10] w-full card-fallback relative flex items-end p-4 text-white cursor-pointer overflow-hidden group">
+                <img id="cardImg_${r.id}" src="${photos[idx]}" alt="${esc(rTitle(r))}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-navy-950/85 to-transparent"></div>
+                ${multi ? `<button onclick="stepCardSlide('${r.id}', -1, '${r.img}', event)" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/50 hover:bg-gold-500 hover:text-navy-950 text-white text-xs font-bold flex items-center justify-center">‹</button><button onclick="stepCardSlide('${r.id}', 1, '${r.img}', event)" class="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/50 hover:bg-gold-500 hover:text-navy-950 text-white text-xs font-bold flex items-center justify-center">›</button><span id="cardSlideCount_${r.id}" class="absolute top-2.5 left-2.5 z-20 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">${idx + 1}/${photos.length}</span>` : ''}
+                <div class="relative z-10 flex items-center justify-between w-full"><span class="text-xs font-bold bg-white/20 backdrop-blur px-2.5 py-1 rounded-lg">${r.area} ${en ? 'm²' : 'م²'}</span>${!isAvailable ? `<span class="text-[11px] font-bold bg-red-600 text-white px-2.5 py-1 rounded-lg">${en ? 'Sold Out' : 'مكتمل الحجز'}</span>` : ''}</div>
+              </div>
+              <div class="p-5">
+                <div class="text-[11px] font-bold text-gold-600 mb-1">${bName(branch)} • ${bCity(branch)}</div>
+                <h3 class="font-extrabold text-base text-navy-900 mb-2">${esc(rTitle(r))}</h3>
+                <div class="text-xs text-gray-600 mb-2">${en ? 'Bedding:' : 'توزيع الأسرّة:'} <strong class="text-navy-900">${esc(rBeds(r))}</strong></div>
+                ${monthly ? `<div class="text-[11px] text-navy-800 bg-gold-100 inline-block px-2.5 py-1 rounded-md font-semibold">${en ? 'Monthly Rate (30 Nights) • No Annual Lease' : 'إيجار شهري (30 ليلة) • بدون عقد سنوي'}</div>` : ''}
+              </div>
+            </div>
+            <div class="px-5 pb-5 pt-3 border-t border-gray-200/70 flex items-center justify-between">
+              <div><div class="text-lg font-extrabold text-navy-900">${getDisplayedUnitPrice(r.price).toFixed(2)} <span class="text-xs font-bold">${curLabel()} / ${unitLbl}</span></div><div class="text-[10px] text-gray-500 font-semibold">${subTxt}</div></div>
+              ${isAvailable ? `<button onclick="openBookingModal('${r.branchId}', '${r.id}')" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-bold text-xs shadow transition">${en ? 'Book Now' : 'احجز الآن'}</button>` : `<button disabled class="px-4 py-2.5 rounded-xl bg-gray-300 text-gray-600 font-bold text-xs cursor-not-allowed">${en ? 'Unavailable' : 'غير متاحة'}</button>`}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderLandmarks(activeId = activeLandmarkId) {
+      activeLandmarkId = activeId; const en = currentLang === 'en';
+      document.getElementById('landmarkTabs').innerHTML = Object.keys(LANDMARKS).map(id => {
+        const branch = BRANCHES.find(b => b.id === id);
+        const shortName = en ? bName(branch).replace('Best Trip ', '').replace(' Serviced Apartments', '').replace(' Hotel', '') : branch.name.replace('بيست تريب ', '').replace(' للشقق المخدومة', '');
+        return `<button onclick="renderLandmarks('${id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${id === activeId ? 'bg-navy-900 text-white shadow' : 'bg-white text-gray-600 border border-gray-200 hover:border-gold-500'}">${shortName}</button>`;
+      }).join('');
+      const data = LANDMARKS[activeId], places = en ? data.placesEn : data.places;
+      document.getElementById('landmarkContent').innerHTML = `<div class="p-4 bg-navy-900 text-white font-bold text-sm">${en ? data.titleEn : data.title}</div><div class="divide-y divide-gray-100">${places.map(p => `<div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"><div><span class="font-bold text-navy-900">${p[0]}</span><span class="text-gray-500 mx-2">• ${p[1]}</span></div><span class="font-bold text-gold-600 bg-gold-100 px-3 py-1 rounded-lg self-start sm:self-auto">${p[2]}</span></div>`).join('')}</div>`;
+    }
+
+    function renderFAQs() {
+      const en = currentLang === 'en';
+      document.getElementById('faqList').innerHTML = FAQS.map((f, i) => `
+        <div class="border border-gray-200 rounded-2xl overflow-hidden">
+          <button onclick="document.getElementById('faqAns${i}').classList.toggle('hidden')" class="w-full p-4 text-start font-bold text-sm text-navy-900 bg-sand flex items-center justify-between hover:bg-gold-100/50 transition"><span>${en ? f[2] : f[0]}</span><span class="text-gold-600 font-extrabold text-lg">+</span></button>
+          <div id="faqAns${i}" class="${i === 0 ? '' : 'hidden'} p-4 text-xs text-gray-600 leading-relaxed bg-white">${en ? f[3] : f[1]}</div>
+        </div>`).join('');
+    }
+
+    function formatLocalDate(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+
+    function setDefaultDates() {
+      const today = new Date(), tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
+      const tStr = formatLocalDate(today), tmStr = formatLocalDate(tomorrow);
+      ['heroCheckIn', 'bkCheckIn', 'mbEditCheckIn'].forEach(id => { const el = document.getElementById(id); if (el) { el.min = tStr; el.value = tStr; } });
+      ['heroCheckOut', 'bkCheckOut', 'mbEditCheckOut'].forEach(id => { const el = document.getElementById(id); if (el) { el.min = tmStr; el.value = tmStr; } });
+    }
+
+    function syncDatePair(inId, outId) {
+      const inEl = document.getElementById(inId), outEl = document.getElementById(outId); if (!inEl.value) return;
+      const dIn = new Date(inEl.value + 'T00:00:00'), nextDay = new Date(dIn); nextDay.setDate(nextDay.getDate() + 1);
+      const nextStr = formatLocalDate(nextDay); outEl.min = nextStr;
+      if (!outEl.value || new Date(outEl.value + 'T00:00:00') <= dIn) outEl.value = nextStr;
+    }
+
+    function ensureValidCheckout(inId, outId) {
+      const inEl = document.getElementById(inId), outEl = document.getElementById(outId); if (!inEl.value || !outEl.value) return;
+      const dIn = new Date(inEl.value + 'T00:00:00'), dOut = new Date(outEl.value + 'T00:00:00');
+      if (dOut <= dIn) { const nextDay = new Date(dIn); nextDay.setDate(nextDay.getDate() + 1); outEl.value = formatLocalDate(nextDay); }
+    }
+
+    function handleHeroSearch(e) {
+      e.preventDefault();
+      const en = currentLang === 'en', b = document.getElementById('heroBranch').value, checkIn = document.getElementById('heroCheckIn').value, checkOut = document.getElementById('heroCheckOut').value;
+      const adults = document.getElementById('heroAdults').value, children = document.getElementById('heroChildren').value;
+      document.getElementById('bkCheckIn').value = checkIn; document.getElementById('bkCheckOut').value = checkOut;
+      document.getElementById('bkAdults').value = adults; document.getElementById('bkChildren').value = children;
+      const banner = document.getElementById('searchSelectionBanner');
+      banner.textContent = en ? `Search: ${checkIn} to ${checkOut} • ${adults} Adults, ${children} Children` : `نتائج البحث: من ${checkIn} إلى ${checkOut} • ${adults} بالغين و ${children} أطفال`;
+      banner.classList.remove('hidden');
+      document.getElementById('roomBranchFilter').value = b; renderRooms();
+      document.getElementById('rooms').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function openBookingModal(branchId = 'paris', roomId = null) {
+      appliedPromo = { code: '', percent: 0 };
+      document.getElementById('bkPromoInput').value = '';
+      document.getElementById('bkPromoMsg').classList.add('hidden');
+      document.getElementById('bookingFormContainer').classList.remove('hidden');
+      document.getElementById('bookingSuccessContainer').classList.add('hidden');
+      document.getElementById('bookingModal').classList.remove('hidden');
+      syncFloatingWa();
+      const hIn = document.getElementById('heroCheckIn').value, hOut = document.getElementById('heroCheckOut').value;
+      if (hIn) document.getElementById('bkCheckIn').value = hIn;
+      if (hOut) document.getElementById('bkCheckOut').value = hOut;
+      syncDatePair('bkCheckIn', 'bkCheckOut');
+      document.getElementById('bkAdults').value = document.getElementById('heroAdults').value;
+      document.getElementById('bkChildren').value = document.getElementById('heroChildren').value;
+      const bkBranch = document.getElementById('bkBranch');
+      bkBranch.innerHTML = BRANCHES.map(b => `<option value="${b.id}">${bName(b)} (${bCity(b)})</option>`).join('');
+      bkBranch.value = branchId === 'all' ? 'paris' : branchId;
+      syncRoomOptions(roomId);
+    }
+
+    async function applyPromoCode() {
+      const en = currentLang === 'en', code = document.getElementById('bkPromoInput').value.trim().toUpperCase(), msg = document.getElementById('bkPromoMsg');
+      msg.classList.remove('hidden');
+      if (!code) { appliedPromo = { code: '', percent: 0 }; msg.classList.add('hidden'); recalculateBooking(); return; }
+      const { data, error } = await sb.rpc('validate_promo_code', { p_code: code });
+      const row = Array.isArray(data) ? data[0] : data;
+      if (error || !row) {
+        appliedPromo = { code: '', percent: 0 };
+        msg.className = 'text-[11px] font-bold mt-1.5 text-red-600';
+        msg.textContent = en ? 'Invalid or expired promo code' : 'كود الخصم غير صحيح أو منتهي الصلاحية';
+      } else {
+        appliedPromo = { code: row.code, percent: Number(row.discount_percent) };
+        msg.className = 'text-[11px] font-bold mt-1.5 text-green-700';
+        msg.textContent = en ? `Applied ${row.code} (${row.discount_percent}% OFF) ✓` : `تم تطبيق كود ${row.code} (خصم ${row.discount_percent}%) ✓`;
+      }
+      recalculateBooking();
+    }
+
+    function syncRoomOptions(preferredRoomId = null) {
+      const en = currentLang === 'en', bId = document.getElementById('bkBranch').value, monthly = isMonthlyBranch(bId);
+      document.getElementById('bkMonthsWrap').classList.toggle('hidden', !monthly);
+      const outEl = document.getElementById('bkCheckOut'); outEl.readOnly = monthly; outEl.classList.toggle('bg-gray-100', monthly);
+      const branchRooms = roomsState.filter(r => r.branchId === bId && r.available !== false);
+      const list = branchRooms.length ? branchRooms : roomsState.filter(r => r.available !== false);
+      const bkRoom = document.getElementById('bkRoom'), submitBtn = document.getElementById('bkSubmitBtn'), unitTxt = monthly ? (en ? '/mo' : '/شهر') : (en ? '/night' : '/ليلة');
+      if (!list.length) { bkRoom.innerHTML = `<option value="">${en ? 'No units available' : 'لا توجد وحدات متاحة حالياً'}</option>`; submitBtn.disabled = true; }
+      else {
+        bkRoom.innerHTML = list.map(r => `<option value="${r.id}">${esc(rTitle(r))} (${getDisplayedUnitPrice(r.price).toFixed(2)} ${curLabel()}${unitTxt})</option>`).join('');
+        if (preferredRoomId && list.some(r => r.id === preferredRoomId)) bkRoom.value = preferredRoomId;
+        submitBtn.disabled = false;
+      }
+      if (monthly) applyMonthlyStay(); else recalculateBooking();
+    }
+
+    function onBookingCheckInChange() {
+      if (isMonthlyBranch(document.getElementById('bkBranch').value)) applyMonthlyStay();
+      else { syncDatePair('bkCheckIn', 'bkCheckOut'); recalculateBooking(); }
+    }
+
+    function applyMonthlyStay() {
+      const inEl = document.getElementById('bkCheckIn'), outEl = document.getElementById('bkCheckOut'), months = Number(document.getElementById('bkMonths').value || 1);
+      const dIn = new Date((inEl.value || formatLocalDate(new Date())) + 'T00:00:00'), dOut = new Date(dIn);
+      dOut.setDate(dOut.getDate() + (months * 30)); outEl.value = formatLocalDate(dOut); recalculateBooking();
+    }
+
+    function recalculateBooking() {
+      const en = currentLang === 'en', cur = curLabel(), bId = document.getElementById('bkBranch').value, monthly = isMonthlyBranch(bId);
+      const room = roomsState.find(r => r.id === document.getElementById('bkRoom').value); if (!room) return { nights: 1, total: 0 };
+      let nights = 1, qty = 1;
+      if (monthly) { qty = Number(document.getElementById('bkMonths').value || 1); nights = qty * 30; document.getElementById('bkNightsLabel').textContent = monthLabel(qty); }
+      else {
+        const d1 = new Date(document.getElementById('bkCheckIn').value + 'T00:00:00'), d2 = new Date(document.getElementById('bkCheckOut').value + 'T00:00:00');
+        nights = Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24)); if (isNaN(nights) || nights < 1) nights = 1; qty = nights;
+        document.getElementById('bkNightsLabel').textContent = en ? `${nights} ${nights === 1 ? 'Night' : 'Nights'}` : `${nights} ${nights === 1 ? 'ليلة' : (nights <= 10 ? 'ليالٍ' : 'ليلة')}`;
+      }
+      const subtotal = Number((Number(room.price) * qty).toFixed(2));
+      const discount = appliedPromo.percent > 0 ? Number((subtotal * appliedPromo.percent / 100).toFixed(2)) : 0;
+      const afterDisc = Math.max(0, subtotal - discount);
+      const vat = taxConfig.enabled ? afterDisc * 0.15 : 0, cityTax = taxConfig.enabled ? afterDisc * 0.025 : 0, total = afterDisc + vat + cityTax;
+
+      document.getElementById('bkDiscountRow').classList.toggle('hidden', discount <= 0);
+      document.getElementById('bkDiscountLabel').textContent = `-${discount.toFixed(2)} ${cur}`;
+      document.getElementById('bkTaxRows').classList.toggle('hidden', !taxConfig.enabled);
+      document.getElementById('bkTaxStatusTag').textContent = taxConfig.enabled ? (en ? '(Tax Incl.)' : '(شامل الضريبة)') : (taxConfig.offLabel === 'inclusive' ? (en ? '(Tax Incl.)' : '(شامل الضريبة)') : (en ? '(Tax Excl.)' : '(غير شامل الضريبة)'));
+      document.getElementById('bkSubtotalLabel').textContent = `${subtotal.toFixed(2)} ${cur}`;
+      document.getElementById('bkVatLabel').textContent = `${vat.toFixed(2)} ${cur}`;
+      document.getElementById('bkCityTaxLabel').textContent = `${cityTax.toFixed(2)} ${cur}`;
+      document.getElementById('bkTotalLabel').textContent = `${total.toFixed(2)} ${cur}`;
+      return { nights, total };
+    }
+
+    async function submitBooking(e) {
+      e.preventDefault();
+      const en = currentLang === 'en', cur = curLabel(), btn = document.getElementById('bkSubmitBtn');
+      btn.disabled = true; btn.textContent = en ? 'Confirming...' : 'جاري تأكيد الحجز...';
+      const branchId = document.getElementById('bkBranch').value, roomId = document.getElementById('bkRoom').value;
+      const branch = BRANCHES.find(b => b.id === branchId), room = roomsState.find(r => r.id === roomId);
+      const bookingId = `BT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const guestName = document.getElementById('bkName').value.trim(), guestPhone = document.getElementById('bkPhone').value.trim();
+      const adults = Number(document.getElementById('bkAdults').value || 2), children = Number(document.getElementById('bkChildren').value || 0);
+      const checkIn = document.getElementById('bkCheckIn').value, checkOut = document.getElementById('bkCheckOut').value, notes = document.getElementById('bkNotes').value.trim();
+
+      const { data: res, error } = await sb.rpc('guest_create_booking', {
+        p_id: bookingId, p_branch_id: branchId, p_room_id: roomId, p_name: guestName, p_phone: guestPhone,
+        p_adults: adults, p_children: children, p_check_in: checkIn, p_check_out: checkOut, p_notes: notes, p_promo_code: appliedPromo.code
+      });
+      btn.disabled = false; btn.textContent = I18N[currentLang].bkSubmit;
+      if (error || !res) { showToast(error?.message || 'خطأ في الحجز', true); return; }
+
+      const nights = Number(res.nights), finalTotal = Number(res.total);
+      localStorage.setItem('besttrip_last_booking', JSON.stringify({ id: bookingId, phone: guestPhone }));
+      const durTxt = isMonthlyBranch(branchId) ? monthLabel(Math.max(1, Math.round(nights / 30))) : `${nights} ${en ? 'Nights' : 'ليالٍ'}`;
+
+      document.getElementById('bookingFormContainer').classList.add('hidden');
+      document.getElementById('bookingSuccessContainer').classList.remove('hidden');
+      document.getElementById('successBookingId').textContent = bookingId;
+      document.getElementById('successSummary').innerHTML = en ? `
+        <div><strong>Branch:</strong> ${esc(bName(branch))}</div><div><strong>Unit:</strong> ${esc(rTitle(room))}</div>
+        <div><strong>Guest:</strong> ${esc(guestName)} (${esc(guestPhone)})</div><div><strong>Guests:</strong> ${adults} Adults • ${children} Children</div>
+        <div><strong>Dates:</strong> ${checkIn} to ${checkOut} (${durTxt})</div>
+        <div><strong>Total:</strong> <span class="text-gold-600 font-bold">${finalTotal.toFixed(2)} ${cur}</span> (Pay on Arrival)</div>` : `
+        <div><strong>الفرع:</strong> ${esc(branch.name)}</div><div><strong>الوحدة:</strong> ${esc(room.title)}</div>
+        <div><strong>الضيف:</strong> ${esc(guestName)} (${esc(guestPhone)})</div><div><strong>عدد الضيوف:</strong> ${adults} بالغين • ${children} أطفال</div>
+        <div><strong>من:</strong> ${checkIn} <strong>إلى:</strong> ${checkOut} (${durTxt})</div>
+        <div><strong>الإجمالي:</strong> <span class="text-gold-600 font-bold">${finalTotal.toFixed(2)} ${cur}</span> (الدفع عند الوصول)</div>`;
+      const waMsg = encodeURIComponent(en
+        ? `Hello Best Trip Hotels, Booking Ref: ${bookingId}\nBranch: ${bName(branch)}\nUnit: ${rTitle(room)}\nName: ${guestName}\nGuests: ${adults} Adults, ${children} Children\nDates: ${checkIn} to ${checkOut} (${durTxt})\nTotal: ${finalTotal.toFixed(2)} SAR`
+        : `مرحباً فنادق بيست تريب، تأكيد حجز رقم ${bookingId}\nالفرع: ${branch.name}\nالشقة: ${room.title}\nالاسم: ${guestName}\nالضيوف: ${adults} بالغين، ${children} أطفال\nالوصول: ${checkIn} | المغادرة: ${checkOut} (${durTxt})\nالإجمالي: ${finalTotal.toFixed(2)} ر.س`);
+      document.getElementById('successWhatsappBtn').href = `https://wa.me/966547010115?text=${waMsg}`;
+      if (currentUser) await loadBookingsFromDB();
+    }
+    function closeBookingModal() { document.getElementById('bookingModal').classList.add('hidden'); syncFloatingWa(); }
+
+    // ==================== إدارة الحجز الذاتية ====================
+    function openManageBookingModal() {
+      resetManageSearch();
+      try { const last = JSON.parse(localStorage.getItem('besttrip_last_booking') || 'null'); if (last?.id) document.getElementById('mbRefInput').value = last.id; if (last?.phone) document.getElementById('mbPhoneInput').value = last.phone; } catch {}
+      document.getElementById('manageBookingModal').classList.remove('hidden'); syncFloatingWa();
+    }
+    function closeManageBookingModal() { document.getElementById('manageBookingModal').classList.add('hidden'); syncFloatingWa(); }
+    function resetManageSearch() { activeGuestBooking = null; document.getElementById('mbSearchErr').classList.add('hidden'); document.getElementById('mbSearchForm').classList.remove('hidden'); document.getElementById('mbResultBox').classList.add('hidden'); }
+
+    async function lookupGuestBooking(e) {
+      if (e) e.preventDefault();
+      const en = currentLang === 'en', errEl = document.getElementById('mbSearchErr'), btn = document.getElementById('mbSearchBtn');
+      const ref = document.getElementById('mbRefInput').value.trim(), phone = document.getElementById('mbPhoneInput').value.trim();
+      errEl.classList.add('hidden'); btn.disabled = true; btn.textContent = en ? 'Searching...' : 'جاري البحث...';
+      const { data, error } = await sb.rpc('guest_lookup_booking', { p_booking_id: ref, p_phone: phone });
+      btn.disabled = false; btn.textContent = I18N[currentLang].mbSearchBtn;
+      const row = Array.isArray(data) ? data[0] : data;
+      if (error || !row) { errEl.textContent = en ? 'No matching booking found.' : 'لم يتم العثور على حجز مطابق. تأكد من رقم الحجز ورقم الجوال.'; errEl.classList.remove('hidden'); return; }
+      activeGuestBooking = { ...row, searchPhone: phone };
+      renderManageResult();
+    }
+
+    function renderManageResult() {
+      const b = activeGuestBooking, en = currentLang === 'en', cur = curLabel();
+      const branch = BRANCHES.find(x => x.id === b.branch_id) || { name: b.branch_id, nameEn: b.branch_id }, room = roomsState.find(x => x.id === b.room_id) || { title: b.room_title, id: b.room_id };
+      const statusMap = { pending: [en ? 'Pending Confirmation' : 'بانتظار التأكيد', 'bg-amber-100 text-amber-800'], confirmed: [en ? 'Confirmed' : 'مؤكد', 'bg-green-100 text-green-800'], checked_in: [en ? 'Checked In' : 'تم تسجيل الدخول', 'bg-blue-100 text-blue-800'], cancelled: [en ? 'Cancelled' : 'ملغي', 'bg-red-100 text-red-800'] };
+      const [stText, stCls] = statusMap[b.status] || statusMap.pending;
+      document.getElementById('mbResId').textContent = b.id;
+      const badge = document.getElementById('mbStatusBadge'); badge.textContent = stText; badge.className = `px-2.5 py-1 rounded-full text-[11px] font-extrabold ${stCls}`;
+      const monthly = isMonthlyBranch(b.branch_id), durTxt = monthly ? monthLabel(Math.max(1, Math.round(b.nights / 30))) : `${b.nights} ${en ? 'Nights' : 'ليالٍ'}`;
+      document.getElementById('mbDetailsHeader').innerHTML = `
+        <div><strong>${en ? 'Guest:' : 'الضيف:'}</strong> ${esc(b.name)}</div><div><strong>${en ? 'Branch:' : 'الفرع:'}</strong> ${esc(bName(branch))}</div>
+        <div><strong>${en ? 'Unit:' : 'الوحدة:'}</strong> ${esc(rTitle(room))}</div><div><strong>${en ? 'Stay:' : 'الإقامة:'}</strong> ${b.check_in} → ${b.check_out} (${durTxt})</div>
+        <div><strong>${en ? 'Total:' : 'الإجمالي:'}</strong> <span class="text-gold-600 font-extrabold">${Number(b.total).toFixed(2)} ${cur}</span></div>`;
+
+      const editable = b.status === 'pending' || b.status === 'confirmed';
+      document.getElementById('mbEditForm').classList.toggle('hidden', !editable);
+      document.getElementById('mbReadOnlyMsg').classList.toggle('hidden', editable);
+      if (editable) {
+        document.getElementById('mbEditCheckIn').value = b.check_in;
+        document.getElementById('mbEditCheckOutWrap').classList.toggle('hidden', monthly);
+        document.getElementById('mbEditMonthsWrap').classList.toggle('hidden', !monthly);
+        if (monthly) { document.getElementById('mbEditMonths').value = String(Math.max(1, Math.min(12, Math.round(b.nights / 30)))); onManageMonthsChange(); }
+        else { document.getElementById('mbEditCheckOut').value = b.check_out; syncDatePair('mbEditCheckIn', 'mbEditCheckOut'); recalcManageTotal(); }
+        document.getElementById('mbEditAdults').value = String(b.adults || 2); document.getElementById('mbEditChildren').value = String(b.children || 0); document.getElementById('mbEditNotes').value = b.notes || '';
+      } else {
+        document.getElementById('mbReadOnlyMsg').textContent = b.status === 'cancelled' ? (en ? 'This booking has been cancelled.' : 'تم إلغاء هذا الحجز مسبقاً.') : (en ? 'Guest already checked in. Contact reception for changes.' : 'تم تسجيل الدخول — لأي تعديل يرجى التواصل مع الاستقبال.');
+      }
+      document.getElementById('mbWaBtn').href = `https://wa.me/966547010115?text=${encodeURIComponent(en ? `Hello, inquiring about booking ${b.id}` : `مرحباً، استفسار بخصوص الحجز رقم ${b.id}`)}`;
+      document.getElementById('mbSearchForm').classList.add('hidden'); document.getElementById('mbResultBox').classList.remove('hidden');
+    }
+
+    function onManageCheckInChange() { if (isMonthlyBranch(activeGuestBooking.branch_id)) onManageMonthsChange(); else { syncDatePair('mbEditCheckIn', 'mbEditCheckOut'); recalcManageTotal(); } }
+    function onManageMonthsChange() {
+      const m = Number(document.getElementById('mbEditMonths').value || 1), dIn = new Date((document.getElementById('mbEditCheckIn').value || formatLocalDate(new Date())) + 'T00:00:00'), dOut = new Date(dIn);
+      dOut.setDate(dOut.getDate() + (m * 30)); document.getElementById('mbEditCheckOut').value = formatLocalDate(dOut); recalcManageTotal();
+    }
+    function recalcManageTotal() {
+      if (!activeGuestBooking) return;
+      const b = activeGuestBooking, room = roomsState.find(r => r.id === b.room_id), monthly = isMonthlyBranch(b.branch_id), mult = taxConfig.enabled ? 1.175 : 1.0;
+      const basePrice = room ? Number(room.price) : (Number(b.total) / mult / (monthly ? Math.max(1, Math.round(b.nights / 30)) : Math.max(1, b.nights)));
+      let qty = 1;
+      if (monthly) qty = Number(document.getElementById('mbEditMonths').value || 1);
+      else { const d1 = new Date(document.getElementById('mbEditCheckIn').value + 'T00:00:00'), d2 = new Date(document.getElementById('mbEditCheckOut').value + 'T00:00:00'); qty = Math.max(1, Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24)) || 1); }
+      document.getElementById('mbLiveTotal').textContent = `${(basePrice * qty * mult).toFixed(2)} ${curLabel()}`;
+    }
+
+    async function saveGuestBookingEdit(e) {
+      e.preventDefault(); const en = currentLang === 'en', btn = document.getElementById('mbSaveBtn'); btn.disabled = true;
+      const { data: newTotal, error } = await sb.rpc('guest_modify_booking', {
+        p_booking_id: activeGuestBooking.id, p_phone: activeGuestBooking.searchPhone, p_check_in: document.getElementById('mbEditCheckIn').value,
+        p_check_out: document.getElementById('mbEditCheckOut').value, p_adults: Number(document.getElementById('mbEditAdults').value || 2),
+        p_children: Number(document.getElementById('mbEditChildren').value || 0), p_notes: document.getElementById('mbEditNotes').value.trim()
+      });
+      btn.disabled = false;
+      if (error || newTotal === null) { showToast(en ? 'Could not update booking.' : 'تعذر تعديل الحجز، تأكد من التواريخ.', true); return; }
+      showToast(en ? 'Booking updated ✓' : 'تم تحديث حجزك بنجاح ✓'); await lookupGuestBooking(); if (currentUser) await loadBookingsFromDB();
+    }
+
+    async function cancelGuestBooking() {
+      const en = currentLang === 'en'; if (!confirm(en ? 'Cancel this booking?' : 'هل أنت متأكد من إلغاء هذا الحجز؟')) return;
+      const btn = document.getElementById('mbCancelBtn'); btn.disabled = true;
+      const { data: ok, error } = await sb.rpc('guest_cancel_booking', { p_booking_id: activeGuestBooking.id, p_phone: activeGuestBooking.searchPhone });
+      btn.disabled = false;
+      if (error || !ok) { showToast(en ? 'Could not cancel booking.' : 'تعذر إلغاء الحجز.', true); return; }
+      showToast(en ? 'Booking cancelled ✓' : 'تم إلغاء الحجز ✓'); await lookupGuestBooking(); if (currentUser) await loadBookingsFromDB();
+    }
+
+    // ==================== الصلاحيات + التحديث اللحظي + الجرس ====================
+    function playBookingChime() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [587.33, 880].forEach((freq, i) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = 'sine'; osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.45);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.16); osc.stop(ctx.currentTime + i * 0.16 + 0.5);
+        });
+      } catch {}
+    }
+
+    function toggleSoundAlert() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔔 الصوت: يعمل' : '🔕 الصوت: صامت';
+    }
+
+    function setupBookingsRealtime() {
+      if (realtimeChannel) { sb.removeChannel(realtimeChannel); realtimeChannel = null; }
+      if (!currentUser) return;
+      realtimeChannel = sb.channel('admin-bookings-live')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'bookings' }, payload => {
+          const nb = payload.new;
+          if (!staffProfile.isSuper && nb?.branch_id !== staffProfile.branchId) return;
+          playBookingChime();
+          showToast('🔔 وصل حجز جديد: ' + (nb?.id || ''));
+          loadBookingsFromDB();
+        })
+        .subscribe();
+    }
+
+    async function loadStaffProfile() {
+      if (!currentUser) return;
+      const { data: isSuper } = await sb.rpc('is_super_admin');
+      const { data: row } = await sb.from('admin_staff').select('*').ilike('email', currentUser.email).maybeSingle();
+      staffProfile = {
+        isSuper: Boolean(isSuper),
+        role: isSuper ? 'super_admin' : (row?.role || 'branch_staff'),
+        branchId: isSuper ? 'all' : (row?.branch_id || '')
+      };
+      applyStaffPermissions();
+    }
+
+    function applyStaffPermissions() {
+      const sup = staffProfile.isSuper;
+      ['tabRoomsBtn', 'tabPhotosBtn', 'tabOpsBtn'].forEach(id => document.getElementById(id).classList.toggle('hidden', !sup));
+      const bf = document.getElementById('adminBranchFilter');
+      if (sup) { bf.disabled = false; document.getElementById('adminUserLabel').textContent = `المدير العام: ${currentUser.email}`; }
+      else {
+        const bNameTxt = BRANCHES.find(x => x.id === staffProfile.branchId)?.name || staffProfile.branchId;
+        bf.value = staffProfile.branchId || 'all'; bf.disabled = true;
+        document.getElementById('adminUserLabel').textContent = `موظف فرع (${bNameTxt}): ${currentUser.email}`;
+      }
+    }
+
+    async function checkAdminSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      currentUser = session?.user || null;
+      if (currentUser) { await loadStaffProfile(); await loadBookingsFromDB(); setupBookingsRealtime(); }
+      else updatePendingBadge();
+    }
+
+    async function openAdminAuth() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) {
+        currentUser = session.user; await loadStaffProfile();
+        document.getElementById('adminDashboard').classList.remove('hidden'); syncFloatingWa(); switchAdminTab('bookings'); setupBookingsRealtime(); return;
+      }
+      document.getElementById('adminLoginError').classList.add('hidden');
+      document.getElementById('adminAuthModal').classList.remove('hidden'); syncFloatingWa();
+    }
+    function closeAdminAuth() { document.getElementById('adminAuthModal').classList.add('hidden'); syncFloatingWa(); }
+
+    async function loginAdmin(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('adminLoginError'), btn = document.getElementById('adminLoginBtn');
+      errEl.classList.add('hidden'); btn.disabled = true; btn.textContent = 'جاري التحقق...';
+      const { data, error } = await sb.auth.signInWithPassword({ email: document.getElementById('adminEmailInput').value.trim(), password: document.getElementById('adminPassInput').value });
+      btn.disabled = false; btn.textContent = 'دخول للوحة';
+      if (error || !data.user) { errEl.textContent = 'البريد الإلكتروني أو كلمة المرور غير صحيحة'; errEl.classList.remove('hidden'); return; }
+      currentUser = data.user; await loadStaffProfile();
+      document.getElementById('adminAuthModal').classList.add('hidden'); document.getElementById('adminDashboard').classList.remove('hidden');
+      syncFloatingWa(); switchAdminTab('bookings'); setupBookingsRealtime();
+    }
+
+    async function logoutAdmin() {
+      if (realtimeChannel) { sb.removeChannel(realtimeChannel); realtimeChannel = null; }
+      await sb.auth.signOut(); currentUser = null; bookingsState = []; updatePendingBadge(); closeAdminDashboard();
+    }
+    function closeAdminDashboard() { document.getElementById('adminDashboard').classList.add('hidden'); syncFloatingWa(); }
+
+    function switchAdminTab(tab) {
+      if (!staffProfile.isSuper && tab !== 'bookings') tab = 'bookings';
+      const panels = { bookings: ['adminBookingsPanel', 'tabBookingsBtn'], rooms: ['adminRoomsPanel', 'tabRoomsBtn'], photos: ['adminPhotosPanel', 'tabPhotosBtn'], ops: ['adminOpsPanel', 'tabOpsBtn'] };
+      Object.entries(panels).forEach(([key, [panelId, btnId]]) => {
+        const active = key === tab;
+        document.getElementById(panelId).classList.toggle('hidden', !active);
+        document.getElementById(btnId).className = active ? 'px-3 py-2 rounded-lg bg-gold-500 text-navy-950 text-xs font-bold' : 'px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold';
+      });
+      if (!staffProfile.isSuper) ['tabRoomsBtn', 'tabPhotosBtn', 'tabOpsBtn'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      if (tab === 'bookings') loadBookingsFromDB();
+      if (tab === 'rooms') { syncTaxAdminInputs(); renderAdminRooms(); }
+      if (tab === 'photos') renderPhotosManager();
+      if (tab === 'ops') { loadPromoCodes(); loadStaffList(); loadAuditLogs(); }
+    }
+
+    function setQuickFilter(type, btn) {
+      quickFilterType = type;
+      document.querySelectorAll('.qf-btn').forEach(b => { b.classList.remove('bg-navy-900', 'text-white'); b.classList.add('text-gray-600'); });
+      btn.classList.add('bg-navy-900', 'text-white'); btn.classList.remove('text-gray-600');
+      renderAdminTable();
+    }
+
+    // ---- تبويب الخصومات والموظفين والسجل ----
+    async function loadPromoCodes() {
+      const { data } = await sb.from('promo_codes').select('*').order('created_at', { ascending: false });
+      document.getElementById('promoCodesList').innerHTML = (data && data.length) ? data.map(p => `
+        <div class="p-3 rounded-xl bg-sand border border-gray-200 flex items-center justify-between gap-2 text-xs">
+          <div><strong class="text-navy-950" dir="ltr">${esc(p.code)}</strong> <span class="text-gold-600 font-bold">(${p.discount_percent}%)</span><div class="text-[10px] text-gray-500">${p.expires_at ? 'ينتهي: ' + p.expires_at : 'بدون تاريخ انتهاء'}</div></div>
+          <div class="flex items-center gap-2">
+            <button onclick="togglePromoActive('${esc(p.code)}', ${!p.active})" class="px-2 py-1 rounded text-[10px] font-bold ${p.active ? 'bg-green-100 text-green-800' : 'bg-gray-200 text-gray-600'}">${p.active ? 'مفعّل' : 'متوقف'}</button>
+            <button onclick="deletePromoCode('${esc(p.code)}')" class="text-red-600 font-bold text-[11px]">حذف</button>
+          </div>
+        </div>`).join('') : '<div class="text-xs text-gray-400">لا توجد أكواد خصم بعد</div>';
+    }
+    async function addPromoCode(e) {
+      e.preventDefault();
+      const code = document.getElementById('newPromoCode').value.trim().toUpperCase(), pct = Number(document.getElementById('newPromoPct').value), exp = document.getElementById('newPromoExp').value || null;
+      const { error } = await sb.from('promo_codes').upsert({ code, discount_percent: pct, active: true, expires_at: exp });
+      if (error) showToast(error.message, true); else { e.target.reset(); await logAudit('إضافة كود خصم', `${code} (${pct}%)`); await loadPromoCodes(); showToast('تم إضافة كود الخصم ✓'); }
+    }
+    async function togglePromoActive(code, active) {
+      await sb.from('promo_codes').update({ active }).eq('code', code);
+      await logAudit('تغيير حالة كود خصم', `${code} -> ${active ? 'مفعل' : 'متوقف'}`); loadPromoCodes();
+    }
+    async function deletePromoCode(code) {
+      await sb.from('promo_codes').delete().eq('code', code);
+      await logAudit('حذف كود خصم', code); loadPromoCodes();
+    }
+
+    async function loadStaffList() {
+      document.getElementById('staffBranch').innerHTML = `<option value="all">جميع الفروع</option>` + BRANCHES.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      const { data } = await sb.from('admin_staff').select('*').order('created_at', { ascending: true });
+      document.getElementById('staffList').innerHTML = (data && data.length) ? data.map(s => `
+        <div class="p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div><strong>${esc(s.name || s.email)}</strong> <span class="text-gray-500" dir="ltr">(${esc(s.email)})</span></div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-1 rounded bg-gold-100 text-gold-600 font-bold text-[10px]">${s.role === 'super_admin' ? 'مدير عام' : (BRANCHES.find(b => b.id === s.branch_id)?.name || s.branch_id)}</span>
+            <button onclick="deleteStaffMember('${esc(s.email)}')" class="text-red-600 font-bold hover:underline">حذف</button>
+          </div>
+        </div>`).join('') : '<div class="p-3 text-xs text-gray-400">لم يتم إضافة موظفين بعد (حسابك يعمل الآن كمدير عام تلقائياً)</div>';
+    }
+    async function saveStaffMember(e) {
+      e.preventDefault();
+      const email = document.getElementById('staffEmail').value.trim().toLowerCase(), name = document.getElementById('staffName').value.trim(), role = document.getElementById('staffRole').value, branch_id = role === 'super_admin' ? 'all' : document.getElementById('staffBranch').value;
+      const { error } = await sb.from('admin_staff').upsert({ email, name, role, branch_id });
+      if (error) showToast(error.message, true); else { e.target.reset(); await logAudit('إضافة/تحديث موظف', `${email} (${role} - ${branch_id})`); await loadStaffList(); showToast('تم حفظ صلاحية الموظف ✓'); }
+    }
+    async function deleteStaffMember(email) {
+      if (!confirm('حذف صلاحية هذا الموظف؟')) return;
+      await sb.from('admin_staff').delete().eq('email', email);
+      await logAudit('حذف موظف', email); loadStaffList();
+    }
+
+    async function loadAuditLogs() {
+      const { data } = await sb.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(30);
+      document.getElementById('auditLogsList').innerHTML = (data && data.length) ? data.map(l => `
+        <div class="py-2 flex flex-wrap justify-between gap-2">
+          <div><strong class="text-navy-900">${esc(l.action)}</strong> <span class="text-gray-600">— ${esc(l.details)}</span></div>
+          <div class="text-[11px] text-gray-400" dir="ltr">${esc(l.actor_email)} • ${new Date(l.created_at).toLocaleString('en-GB')}</div>
+        </div>`).join('') : '<div class="py-3 text-gray-400">لا توجد عمليات مسجلة بعد</div>';
+    }
+
+    function updateNewRoomPriceLabel() { const bId = document.getElementById('newRoomBranch').value; document.getElementById('newRoomPriceLbl').textContent = isMonthlyBranch(bId) ? 'السعر / شهر (ر.س)' : 'السعر / ليلة (ر.س)'; }
+
+    function renderAdminRooms() {
+      document.getElementById('newRoomBranch').innerHTML = BRANCHES.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      updateNewRoomPriceLabel();
+      document.getElementById('adminRoomsList').innerHTML = roomsState.map(r => {
+        const branch = BRANCHES.find(b => b.id === r.branchId) || { name: r.branchId }, avail = r.available !== false, monthly = isMonthlyBranch(r.branchId);
+        return `
+          <div class="bg-white p-4 rounded-2xl border border-gray-200 space-y-3">
+            <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-bold text-gold-600">${branch.name}</span><label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold ${avail ? 'text-green-700' : 'text-red-600'}"><input type="checkbox" ${avail ? 'checked' : ''} onchange="toggleRoomAvailability('${r.id}', this.checked)" class="rounded accent-gold-500" /><span>${avail ? 'متاحة للحجز' : 'مكتملة / مخفية'}</span></label></div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div class="sm:col-span-2"><label class="block text-[10px] text-gray-500 font-bold mb-0.5">اسم الوحدة</label><input type="text" id="rmTitle_${r.id}" value="${esc(r.title)}" class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-bold" /></div>
+              <div><label class="block text-[10px] text-gray-500 font-bold mb-0.5">${monthly ? 'السعر / شهر (ر.س)' : 'السعر / ليلة (ر.س)'}</label><input type="number" step="0.5" min="1" id="rmPrice_${r.id}" value="${r.price}" class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-bold text-navy-900" /></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2"><div><label class="block text-[10px] text-gray-500 font-bold mb-0.5">المساحة م²</label><input type="number" min="10" id="rmArea_${r.id}" value="${r.area}" class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs" /></div><div class="col-span-2"><label class="block text-[10px] text-gray-500 font-bold mb-0.5">توزيع الأسرّة</label><input type="text" id="rmBeds_${r.id}" value="${esc(r.beds)}" class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs" /></div></div>
+            <div class="flex justify-between items-center pt-2 border-t border-gray-100"><button onclick="deleteRoom('${r.id}')" class="text-[11px] text-red-600 font-bold hover:underline">حذف الوحدة</button><button onclick="saveRoomEdit('${r.id}')" class="px-4 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">حفظ التعديلات</button></div>
+          </div>`;
+      }).join('');
+    }
+
+    async function saveRoomEdit(id) {
+      const updates = { title: document.getElementById(`rmTitle_${id}`).value.trim(), price: Number(document.getElementById(`rmPrice_${id}`).value), area: Number(document.getElementById(`rmArea_${id}`).value), beds: document.getElementById(`rmBeds_${id}`).value.trim() };
+      const { error } = await sb.from('rooms').update(updates).eq('id', id);
+      if (error) showToast(error.message, true); else { await logAudit('تعديل شقة/سعر', `${updates.title}: ${updates.price} ر.س`); await loadRoomsFromDB(); showToast('تم الحفظ ✓'); }
+    }
+    async function toggleRoomAvailability(id, checked) {
+      const { error } = await sb.from('rooms').update({ available: checked }).eq('id', id);
+      if (error) showToast(error.message, true); else { await logAudit('تغيير توفر شقة', `${id}: ${checked ? 'متاحة' : 'مخفية'}`); await loadRoomsFromDB(); showToast(checked ? 'تم تفعيل الوحدة ✓' : 'تم إخفاء الوحدة ✓'); }
+    }
+    async function deleteRoom(id) {
+      if (!confirm('هل تريد حذف هذه الشقة؟')) return;
+      const { error } = await sb.from('rooms').delete().eq('id', id);
+      if (error) showToast(error.message, true); else { await logAudit('حذف شقة', id); await loadRoomsFromDB(); showToast('تم الحذف ✓'); }
+    }
+    async function addNewRoom(e) {
+      e.preventDefault();
+      const row = { id: 'r_' + Date.now(), branch_id: document.getElementById('newRoomBranch').value, title: document.getElementById('newRoomTitle').value.trim(), area: Number(document.getElementById('newRoomArea').value) || 60, price: Number(document.getElementById('newRoomPrice').value) || 120, beds: document.getElementById('newRoomBeds').value.trim() || 'سرير مزدوج', available: true, img: 'images/paris.jpg' };
+      const { error } = await sb.from('rooms').insert([row]);
+      if (error) showToast(error.message, true); else { e.target.reset(); await logAudit('إضافة شقة', `${row.title} (${row.price})`); await loadRoomsFromDB(); showToast('تمت الإضافة ✓'); }
+    }
+
+    function renderPhotosManager() {
+      const brandItems = [{ key: 'site_logo', label: 'شعار الشركة (Logo)', sub: 'PNG أو JPG', accept: 'image/*' }, { key: 'hero_bg', label: 'خلفية الواجهة الرئيسية', sub: 'صورة عريضة', accept: 'image/*' }, { key: 'brochure_pdf', label: 'ملف البروشور (PDF)', sub: 'ملف PDF جاهز', accept: 'application/pdf' }];
+      document.getElementById('brandingAssetsList').innerHTML = brandItems.map(item => {
+        const cur = photosState[item.key]?.[0];
+        return `
+          <div class="p-4 rounded-2xl bg-sand border border-gray-200 space-y-2.5">
+            <div><div class="font-bold text-xs text-navy-900">${item.label}</div><div class="text-[11px] text-gray-500">${item.sub}</div></div>
+            ${cur ? `<div class="flex items-center justify-between bg-navy-950 p-2 rounded-xl border border-gray-200">${item.key === 'brochure_pdf' ? `<a href="${cur.url}" target="_blank" class="text-[11px] font-bold text-gold-400 underline px-2">عرض PDF ✓</a>` : `<img src="${cur.url}" class="h-12 w-24 object-cover rounded" />`}<button onclick="deletePhotoFromDB(${cur.id})" class="text-[11px] text-red-400 font-bold px-2">حذف</button></div>` : `<div class="text-[11px] text-gray-400">لم يتم الرفع</div>`}
+            <label class="block text-center cursor-pointer px-3 py-1.5 rounded-lg bg-navy-900 text-white text-[11px] font-bold">${cur ? 'تغيير' : 'رفع ملف'}<input type="file" accept="${item.accept}" onchange="uploadBrandAsset('${item.key}', this)" class="hidden" /></label>
+            <div class="flex gap-1"><input type="text" id="url_${item.key}" placeholder="رابط مباشر..." class="flex-1 min-w-0 rounded-lg border border-gray-200 px-2 py-1 text-[11px]" dir="ltr" /><button onclick="setSingleBrandUrl('${item.key}')" class="px-2.5 py-1 rounded-lg bg-gold-500 text-navy-950 text-[11px] font-bold">حفظ</button></div>
+          </div>`;
+      }).join('');
+      const items = [...BRANCHES.map(b => ({ key: b.id, label: `فرع: ${b.name}`, sub: b.city, fallback: b.img })), ...roomsState.map(r => ({ key: r.id, label: `شقة: ${r.title}`, sub: BRANCHES.find(b => b.id === r.branchId)?.name || '', fallback: r.img }))];
+      document.getElementById('photosManagerList').innerHTML = items.map(item => {
+        const savedList = photosState[item.key] || [];
+        return `
+          <div class="bg-white p-4 rounded-2xl border border-gray-200 space-y-3">
+            <div class="flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-bold text-xs text-navy-900 truncate">${esc(item.label)}</div><div class="text-[11px] text-gray-500 truncate">${esc(item.sub)} • ${savedList.length ? `${savedList.length} صور` : 'بدون صور'}</div></div><label class="cursor-pointer px-3 py-1.5 rounded-lg bg-gold-100 text-gold-600 text-[11px] font-bold shrink-0">+ رفع<input type="file" accept="image/*" multiple onchange="uploadPhotosToStorage('${item.key}', this)" class="hidden" /></label></div>
+            <div class="flex gap-2 overflow-x-auto pb-1">${savedList.length ? savedList.map(p => `<div class="relative w-16 h-16 rounded-xl overflow-hidden card-fallback shrink-0"><img src="${p.url}" class="w-full h-full object-cover" /><button onclick="deletePhotoFromDB(${p.id})" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold">✕</button></div>`).join('') : `<div class="w-16 h-16 rounded-xl overflow-hidden card-fallback shrink-0"><img src="${item.fallback}" onerror="this.style.display='none'" class="w-full h-full object-cover opacity-70" /></div>`}</div>
+            <div class="flex gap-1.5"><input type="text" id="url_${item.key}" placeholder="رابط صورة..." class="flex-1 min-w-0 rounded-lg border border-gray-200 px-2.5 py-1.5 text-[11px]" dir="ltr" /><button onclick="addPhotoUrlToDB('${item.key}')" class="px-3 py-1.5
   </script>
 </body>
 </html>
