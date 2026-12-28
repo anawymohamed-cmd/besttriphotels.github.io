@@ -1618,8 +1618,7 @@
     function closeAdminDashboard() { document.getElementById('adminDashboard').classList.add('hidden'); syncFloatingWa(); }
 
     function switchAdminTab(tab) {
-      const panels = { bookings: ['adminBookingsPanel', 'tabBookingsBtn'], rooms: ['adminRoomsPanel', 'tabRoomsBtn'], photos: ['adminPhotosPanel', 'tabPhotosBtn'] };
-      Object.entries(panels).forEach(([key, [panelId, btnId]]) => {
+const panels = { bookings: ['adminBookingsPanel', 'tabBookingsBtn'], rooms: ['adminRoomsPanel', 'tabRoomsBtn'], photos: ['adminPhotosPanel', 'tabPhotosBtn'], promos: ['adminPromosPanel', 'tabPromosBtn'], audit: ['adminAuditPanel', 'tabAuditBtn'], ops: ['adminOpsPanel', 'tabOpsBtn'] };      Object.entries(panels).forEach(([key, [panelId, btnId]]) => {
         const active = key === tab;
         document.getElementById(panelId).classList.toggle('hidden', !active);
         document.getElementById(btnId).className = active ? 'px-3 py-2 rounded-lg bg-gold-500 text-navy-950 text-xs font-bold' : 'px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold';
@@ -1627,6 +1626,9 @@
       if (tab === 'bookings') loadBookingsFromDB();
       if (tab === 'rooms') { syncTaxAdminInputs(); renderAdminRooms(); }
       if (tab === 'photos') renderPhotosManager();
+        if (tab === 'promos' && typeof loadAdminPromos === 'function') loadAdminPromos();
+  if (tab === 'audit' && typeof loadAuditLogs === 'function') loadAuditLogs();
+  if (tab === 'ops' && typeof loadAdminOps === 'function') loadAdminOps();
     }
 
     function updateNewRoomPriceLabel() {
