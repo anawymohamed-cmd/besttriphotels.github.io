@@ -720,14 +720,7 @@
           <h3 class="font-extrabold text-base text-navy-900">صلاحيات الموظفين والفروع</h3>
           <p class="text-xs text-gray-500 mt-0.5">ملاحظة: بعد إضافة إيميل الموظف هنا وتحديد فرعه، أنشئ له كلمة المرور من Supabase ← Authentication ← Users. (لا تنس إضافة إيميلك أنت أولاً كـ <strong>مدير عام</strong>).</p>
         </div>
-        <form onsubmit="saveStaffMember(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-          <div><label class="block text-[11px] font-bold text-gray-500 mb-1">إيميل الموظف</label><input type="email" id="staffEmail" required placeholder="staff@besttripbt.com" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" dir="ltr" /></div>
-          <div><label class="block text-[11px] font-bold text-gray-500 mb-1">الاسم</label><input type="text" id="staffName" required placeholder="مثال: موظف استقبال جازان" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" /></div>
-          <div><label class="block text-[11px] font-bold text-gray-500 mb-1">الدور</label><select id="staffRole" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold bg-gray-50"><option value="branch_staff">موظف فرع (الحجوزات فقط)</option><option value="super_admin">مدير عام (كامل الصلاحيات)</option></select></div>
-          <div><label class="block text-[11px] font-bold text-gray-500 mb-1">الفرع المخصص</label><select id="staffBranch" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold bg-gray-50"></select></div>
-          <button type="submit" class="py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">+ حفظ الموظف</button>
-        </form>
-      
+       
         <div id="staffList" class="divide-y divide-gray-100 border border-gray-100 rounded-xl"></div>
       </div>
 
