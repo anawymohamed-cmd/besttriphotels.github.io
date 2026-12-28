@@ -549,6 +549,9 @@
         <div id="successSummary" class="bg-sand rounded-2xl p-4 text-start text-xs space-y-1.5 my-4 border border-gray-200"></div>
         <p data-i18n="bkSucHint" class="text-[11px] text-gold-600 font-bold mb-4">احتفظ برقم الحجز أعلاه؛ يمكنك تعديل أو إلغاء حجزك من زر "إدارة حجزي" في أي وقت.</p>
         <div class="flex flex-col sm:flex-row gap-3">
+          <button type="button" onclick="printGuestSummary()" class="flex-1 py-3 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-bold text-xs flex items-center justify-center gap-2">
+  طباعة / حفظ PDF
+</button>
           <a id="successWhatsappBtn" href="#" target="_blank" data-i18n="bkSucWa" class="flex-1 py-3 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-xs flex items-center justify-center gap-2">إرسال نسخة للواتساب</a>
           <button onclick="closeBookingModal()" data-i18n="bkClose" class="flex-1 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-navy-900 font-bold text-xs">إغلاق</button>
         </div>
@@ -1415,7 +1418,7 @@
       const { error } = await sb.from('bookings').insert([newBooking]);
       btn.disabled = false; btn.textContent = I18N[currentLang].bkSubmit;
       if (error) { showToast(error.message, true); return; }
-
+      lastCreatedBooking = newBooking;
       localStorage.setItem('besttrip_last_booking', JSON.stringify({ id: newBooking.id, phone: newBooking.phone }));
       const durTxt = isMonthlyBranch(branchId) ? monthLabel(Math.max(1, Math.round(nights / 30))) : `${nights} ${en ? 'Nights' : 'ليالٍ'}`;
 
@@ -1981,6 +1984,53 @@ const panels = { bookings: ['adminBookingsPanel', 'tabBookingsBtn'], rooms: ['ad
           <td class="p-3">${esc(l.target_type)}: <strong>${esc(l.target_id)}</strong></td>
           <td class="p-3 text-gray-600">${esc(l.details || '')}</td>
         </tr>`).join('') || '<tr><td colspan="5" class="p-6 text-center text-gray-400">لا توجد سجلات بعد</td></tr>';
+    }
+    let lastCreatedBooking = null;
+
+    function printGuestSummary() {
+      if (!lastCreatedBooking) return;
+      const b = lastCreatedBooking;
+      const branch = BRANCHES.find(x => x.id === b.branch_id) || { name: b.branch_id };
+      const room = roomsState.find(x => x.id === b.room_id) || { title: b.room_title || 'وحدة فندقية' };
+      const logoUrl = photosState['site_logo']?.[0]?.url || '';
+      const total = Number(b.total || 0);
+      const subtotal = taxConfig.enabled ? total / 1.175 : total;
+      const vat = taxConfig.enabled ? subtotal * 0.15 : 0;
+      const cityTax = taxConfig.enabled ? subtotal * 0.025 : 0;
+
+      const w = window.open('', '_blank', 'width=800,height=900');
+      if (!w) return showToast('يرجى السماح بالنوافذ المنبثقة للطباعة', true);
+      w.document.write(`
+        <html dir="rtl" lang="ar"><head><title>ملخص حجز ${esc(b.id)}</title>
+        <style>
+          body{font-family:Cairo,sans-serif;padding:28px;color:#0B132B;background:#fff}
+          .box{border:2px solid #C59B43;border-radius:16px;padding:24px;max-width:650px;margin:auto}
+          .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:13px}
+          .total{font-size:17px;font-weight:900;color:#A8802E;border-bottom:0;margin-top:10px}
+        </style></head><body><div class="box">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #C59B43;padding-bottom:14px;margin-bottom:18px">
+            <div>
+              <h2 style="margin:0">فنادق بيست تريب للضيافة</h2>
+              <div style="font-size:12px;color:#666">ملخص تأكيد الحجز (الدفع عند الوصول)</div>
+            </div>
+            ${logoUrl ? `<img src="${logoUrl}" style="height:54px;border-radius:8px"/>` : `<div style="font-weight:900;font-size:22px;color:#C59B43">BT</div>`}
+          </div>
+          <div class="row"><span>رقم الحجز المرجعي</span><strong>${esc(b.id)}</strong></div>
+          <div class="row"><span>اسم الضيف</span><strong>${esc(b.name)} (${esc(b.phone)})</strong></div>
+          <div class="row"><span>الفرع</span><strong>${esc(branch.name)}</strong></div>
+          <div class="row"><span>الوحدة</span><strong>${esc(room.title)}</strong></div>
+          <div class="row"><span>عدد الضيوف</span><strong>${b.adults} بالغين • ${b.children} أطفال</strong></div>
+          <div class="row"><span>تاريخ الدخول / الخروج</span><strong>${b.check_in} ← ${b.check_out} (${b.nights} ليلة)</strong></div>
+          ${taxConfig.enabled ? `
+            <div class="row"><span>المبلغ قبل الضريبة</span><strong>${subtotal.toFixed(2)} ر.س</strong></div>
+            <div class="row"><span>ضريبة القيمة المضافة (15%)</span><strong>${vat.toFixed(2)} ر.س</strong></div>
+            <div class="row"><span>رسوم الإيواء (2.5%)</span><strong>${cityTax.toFixed(2)} ر.س</strong></div>
+          ` : ''}
+          <div class="row total"><span>الإجمالي المستحق عند الوصول</span><span>${total.toFixed(2)} ر.س</span></div>
+          ${b.notes ? `<div class="row"><span>ملاحظات</span><span>${esc(b.notes)}</span></div>` : ''}
+          <p style="text-align:center;font-size:11px;color:#777;margin-top:22px">احتفظ برقم الحجز لتعديله أو إلغائه من الموقع • للاستفسار: 0547010115</p>
+        </div><script>window.onload=()=>window.print();<\/script></body></html>`);
+      w.document.close();
     }
     
     (async function initApp() {
