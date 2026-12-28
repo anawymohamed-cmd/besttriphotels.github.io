@@ -378,58 +378,32 @@
       <h3 data-i18n="mbTitle" class="text-xl font-extrabold text-navy-900 mt-1 mb-4">الاستعلام أو تعديل / إلغاء الحجز</h3>
 
       <form id="mbSearchForm" onsubmit="lookupGuestBooking(event)" class="space-y-3">
-        <div>
-          <label data-i18n="mbRefLbl" class="block text-xs font-bold text-gray-600 mb-1">رقم الحجز المرجعي</label>
-          <input type="text" id="mbRefInput" required placeholder="BT-2026-XXXX" class="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-xs font-bold uppercase bg-gray-50" dir="ltr" />
-        </div>
-        <div>
-          <label data-i18n="mbPhoneLbl" class="block text-xs font-bold text-gray-600 mb-1">رقم الجوال المسجل</label>
-          <input type="tel" id="mbPhoneInput" required placeholder="05XXXXXXXX" class="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-xs font-bold bg-gray-50" dir="ltr" />
-        </div>
+        <div><label data-i18n="mbRefLbl" class="block text-xs font-bold text-gray-600 mb-1">رقم الحجز المرجعي</label><input type="text" id="mbRefInput" required placeholder="BT-2026-XXXX" class="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-xs font-bold uppercase bg-gray-50" dir="ltr" /></div>
+        <div><label data-i18n="mbPhoneLbl" class="block text-xs font-bold text-gray-600 mb-1">رقم الجوال المسجل</label><input type="tel" id="mbPhoneInput" required placeholder="05XXXXXXXX" class="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-xs font-bold bg-gray-50" dir="ltr" /></div>
         <div id="mbSearchErr" class="hidden text-xs text-red-600 font-bold"></div>
         <button type="submit" id="mbSearchBtn" data-i18n="mbSearchBtn" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs shadow transition">بحث عن الحجز</button>
       </form>
 
       <div id="mbResultBox" class="hidden space-y-4">
         <div class="bg-sand rounded-2xl p-4 border border-gold-500/25 space-y-1.5 text-xs">
-          <div class="flex items-center justify-between gap-2 pb-2 border-b border-gray-200">
-            <strong id="mbResId" class="text-navy-950 text-sm"></strong>
-            <span id="mbStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold"></span>
-          </div>
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-gray-200"><strong id="mbResId" class="text-navy-950 text-sm"></strong><span id="mbStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold"></span></div>
           <div id="mbDetailsHeader" class="space-y-1 pt-1"></div>
         </div>
 
         <form id="mbEditForm" onsubmit="saveGuestBookingEdit(event)" class="space-y-3">
           <div class="grid grid-cols-2 gap-3">
-            <div class="min-w-0">
-              <label data-i18n="lblCheckIn" class="block text-xs font-bold text-gray-600 mb-1">تاريخ الوصول</label>
-              <input type="date" id="mbEditCheckIn" onchange="onManageCheckInChange()" required class="w-full min-w-0 box-border rounded-xl border border-gray-200 px-3 py-2 text-xs font-semibold" />
-            </div>
-            <div id="mbEditCheckOutWrap" class="min-w-0">
-              <label data-i18n="lblCheckOut" class="block text-xs font-bold text-gray-600 mb-1">تاريخ المغادرة</label>
-              <input type="date" id="mbEditCheckOut" onchange="recalcManageTotal()" required class="w-full min-w-0 box-border rounded-xl border border-gray-200 px-3 py-2 text-xs font-semibold" />
-            </div>
-            <div id="mbEditMonthsWrap" class="hidden min-w-0">
-              <label data-i18n="bkMonthsLbl" class="block text-xs font-bold text-gray-600 mb-1">عدد الأشهر</label>
-              <select id="mbEditMonths" onchange="onManageMonthsChange()" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold bg-gray-50"></select>
-            </div>
+            <div class="min-w-0"><label data-i18n="lblCheckIn" class="block text-xs font-bold text-gray-600 mb-1">تاريخ الوصول</label><input type="date" id="mbEditCheckIn" onchange="onManageCheckInChange()" required class="w-full min-w-0 box-border rounded-xl border border-gray-200 px-3 py-2 text-xs font-semibold" /></div>
+            <div id="mbEditCheckOutWrap" class="min-w-0"><label data-i18n="lblCheckOut" class="block text-xs font-bold text-gray-600 mb-1">تاريخ المغادرة</label><input type="date" id="mbEditCheckOut" onchange="recalcManageTotal()" required class="w-full min-w-0 box-border rounded-xl border border-gray-200 px-3 py-2 text-xs font-semibold" /></div>
+            <div id="mbEditMonthsWrap" class="hidden min-w-0"><label data-i18n="bkMonthsLbl" class="block text-xs font-bold text-gray-600 mb-1">عدد الأشهر</label><select id="mbEditMonths" onchange="onManageMonthsChange()" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold bg-gray-50"></select></div>
           </div>
-
           <div class="grid grid-cols-2 gap-3">
             <div><label data-i18n="bkAdultsLbl" class="block text-xs font-bold text-gray-600 mb-1">عدد البالغين</label><select id="mbEditAdults" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-semibold bg-gray-50"></select></div>
             <div><label data-i18n="bkChildrenLbl" class="block text-xs font-bold text-gray-600 mb-1">عدد الأطفال</label><select id="mbEditChildren" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-semibold bg-gray-50"></select></div>
           </div>
-
-          <div>
-            <label data-i18n="bkNotesLbl" class="block text-xs font-bold text-gray-600 mb-1">ملاحظات الوصول</label>
-            <input type="text" id="mbEditNotes" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" />
-          </div>
-
+          <div><label data-i18n="bkNotesLbl" class="block text-xs font-bold text-gray-600 mb-1">ملاحظات الوصول</label><input type="text" id="mbEditNotes" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" /></div>
           <div class="bg-gold-100/70 rounded-xl p-3 flex items-center justify-between text-xs font-extrabold text-navy-900">
-            <span data-i18n="bkTotalLbl">الإجمالي المستحق عند الوصول</span>
-            <span id="mbLiveTotal" class="text-gold-600 text-sm"></span>
+            <span data-i18n="bkTotalLbl">الإجمالي المستحق عند الوصول</span><span id="mbLiveTotal" class="text-gold-600 text-sm"></span>
           </div>
-
           <div class="grid grid-cols-2 gap-2.5 pt-1">
             <button type="submit" id="mbSaveBtn" data-i18n="mbSaveBtn" class="py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs">حفظ التعديلات</button>
             <button type="button" id="mbCancelBtn" onclick="cancelGuestBooking()" data-i18n="mbCancelBtn" class="py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs">إلغاء الحجز</button>
@@ -437,7 +411,6 @@
         </form>
 
         <div id="mbReadOnlyMsg" class="hidden text-center text-xs text-gray-500 bg-gray-50 p-3 rounded-xl border border-gray-200"></div>
-
         <div class="flex gap-2 pt-2 border-t border-gray-100">
           <a id="mbWaBtn" href="#" target="_blank" class="flex-1 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-xs text-center">واتساب الاستقبال</a>
           <button type="button" onclick="resetManageSearch()" data-i18n="mbBackBtn" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-navy-900 font-bold text-xs">بحث آخر</button>
@@ -453,7 +426,7 @@
         <div data-i18n="broHeaderTitle" class="font-extrabold text-sm text-gold-400">البروشور التعريفي — فنادق بيست تريب</div>
         <div class="flex flex-wrap items-center gap-2">
           <a id="brochurePdfDownloadBtn" href="#" target="_blank" data-i18n="broPdfBtn" class="hidden px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 text-xs font-extrabold">تحميل ملف PDF الجاهز</a>
-          <button onclick="window.print()" data-i18n="broPrintBtn" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">طباعة / حفظ كـ PDF</button>
+          <button onclick="printBrochure()" data-i18n="broPrintBtn" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold">طباعة / حفظ كـ PDF</button>
           <button onclick="closeBrochureModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center justify-center">✕</button>
         </div>
       </div>
@@ -463,10 +436,7 @@
           <div class="flex items-center gap-3">
             <img id="brochureLogoImg" src="" alt="Logo" class="hidden w-16 h-16 object-cover rounded-2xl border border-gold-500/40 bg-navy-950" />
             <div id="brochureLogoFallback" class="w-14 h-14 rounded-2xl bg-navy-950 text-gold-400 font-black text-xl flex items-center justify-center">BT</div>
-            <div>
-              <h3 data-i18n="broTitle" class="text-xl sm:text-2xl font-black text-navy-950">فنادق بيست تريب للضيافة</h3>
-              <p data-i18n="broSub" class="text-xs font-bold text-gold-600">Best Trip Hospitality • شقق فندقية ومخدومة في جدة وجازان</p>
-            </div>
+            <div><h3 data-i18n="broTitle" class="text-xl sm:text-2xl font-black text-navy-950">فنادق بيست تريب للضيافة</h3><p data-i18n="broSub" class="text-xs font-bold text-gold-600">Best Trip Hospitality • شقق فندقية ومخدومة في جدة وجازان</p></div>
           </div>
           <div class="text-xs space-y-1 bg-sand p-3 rounded-xl border border-gold-500/20">
             <div><strong data-i18n="broRes24">الحجوزات 24 ساعة:</strong> <span dir="ltr">+966 54 701 0115</span></div>
@@ -474,14 +444,9 @@
             <div><strong data-i18n="broPayLbl">الدفع:</strong> <span data-i18n="broPayVal">عند الوصول بدون بطاقة ائتمان</span></div>
           </div>
         </div>
-
         <div id="brochureBranchesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
-
         <div class="bg-navy-950 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div>
-            <div data-i18n="broServicesTitle" class="font-extrabold text-gold-400 mb-0.5">خدمات شاملة في كل فرع:</div>
-            <div data-i18n="broServicesDesc" class="text-gray-200">استقبال 24/7 • مواقف مجانية • مطبخ مجهز • واي فاي فائق السرعة • دخول ذكي • مساحات حتى 120 م²</div>
-          </div>
+          <div><div data-i18n="broServicesTitle" class="font-extrabold text-gold-400 mb-0.5">خدمات شاملة في كل فرع:</div><div data-i18n="broServicesDesc" class="text-gray-200">استقبال 24/7 • مواقف مجانية • مطبخ مجهز • واي فاي فائق السرعة • دخول ذكي • مساحات حتى 120 م²</div></div>
           <button onclick="closeBrochureModal(); openBookingModal();" data-i18n="navBook" class="px-4 py-2 rounded-xl bg-gold-500 text-navy-950 font-extrabold no-print">احجز الآن</button>
         </div>
       </div>
@@ -497,10 +462,7 @@
       </div>
       <div class="relative h-72 sm:h-[430px] card-fallback flex items-center justify-center">
         <img id="galleryMainImg" src="" alt="" onload="this.style.display='block'; document.getElementById('galleryEmptyState').classList.add('hidden');" onerror="this.style.display='none'; document.getElementById('galleryEmptyState').classList.remove('hidden');" class="w-full h-full object-contain bg-black/40" />
-        <div id="galleryEmptyState" class="hidden text-center px-6 text-white">
-          <div data-i18n="brandName" class="text-gold-400 font-extrabold text-base mb-1">فنادق بيست تريب</div>
-          <div data-i18n="galleryEmpty" class="text-xs text-gray-200">لم تُرفع صور حقيقية لهذا القسم بعد — يمكنك الحجز مباشرة</div>
-        </div>
+        <div id="galleryEmptyState" class="hidden text-center px-6 text-white"><div data-i18n="brandName" class="text-gold-400 font-extrabold text-base mb-1">فنادق بيست تريب</div><div data-i18n="galleryEmpty" class="text-xs text-gray-200">لم تُرفع صور حقيقية لهذا القسم بعد — يمكنك الحجز مباشرة</div></div>
         <button onclick="stepGalleryModal(-1)" id="galleryPrevBtn" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-gold-500 hover:text-navy-950 text-white font-bold flex items-center justify-center transition">‹</button>
         <button onclick="stepGalleryModal(1)" id="galleryNextBtn" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-gold-500 hover:text-navy-950 text-white font-bold flex items-center justify-center transition">›</button>
         <div id="galleryCounter" class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/70 text-white text-xs font-bold">1 / 1</div>
@@ -529,10 +491,7 @@
           </div>
 
           <div id="bkMonthsWrap" class="hidden bg-gold-100/70 border border-gold-500/30 rounded-xl p-3 flex items-center justify-between gap-3">
-            <div>
-              <div data-i18n="bkMonthsLbl" class="text-xs font-extrabold text-navy-900">عدد الأشهر</div>
-              <div data-i18n="bkMonthlyNote" class="text-[11px] text-gray-600">إقامة شهرية بدون عقد سنوي (الشهر = 30 ليلة)</div>
-            </div>
+            <div><div data-i18n="bkMonthsLbl" class="text-xs font-extrabold text-navy-900">عدد الأشهر</div><div data-i18n="bkMonthlyNote" class="text-[11px] text-gray-600">إقامة شهرية بدون عقد سنوي (الشهر = 30 ليلة)</div></div>
             <select id="bkMonths" onchange="applyMonthlyStay()" class="rounded-xl border border-gold-500/40 bg-white px-3 py-2 text-xs font-bold text-navy-950 shrink-0"></select>
           </div>
 
@@ -548,8 +507,18 @@
 
           <div><label data-i18n="bkNotesLbl" class="block text-xs font-bold text-gray-600 mb-1">ملاحظات الوصول (اختياري)</label><input type="text" id="bkNotes" placeholder="مثال: وصول متأخر الساعة ٢ فجراً" class="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-xs" /></div>
 
+          <!-- كود الخصم -->
+          <div class="bg-gray-50 rounded-xl p-2.5 border border-gray-200">
+            <div class="flex gap-2">
+              <input type="text" id="bkPromoInput" placeholder="كود خصم (اختياري)" class="flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-bold uppercase" dir="ltr" />
+              <button type="button" onclick="applyPromoCode()" data-i18n="bkPromoBtn" class="px-4 py-2 rounded-lg bg-gold-500 hover:bg-gold-600 text-navy-950 font-bold text-xs shrink-0">تطبيق</button>
+            </div>
+            <div id="bkPromoMsg" class="hidden text-[11px] font-bold mt-1.5"></div>
+          </div>
+
           <div class="bg-sand rounded-2xl p-4 border border-gray-200 space-y-1.5 text-xs">
             <div class="flex justify-between"><span><span data-i18n="bkDurationLbl">المدة:</span> <strong id="bkNightsLabel">1</strong></span><span class="font-bold" id="bkSubtotalLabel">0.00</span></div>
+            <div id="bkDiscountRow" class="hidden flex justify-between text-green-700 font-bold"><span data-i18n="bkDiscountLbl">الخصم</span><span id="bkDiscountLabel">-0.00</span></div>
             <div id="bkTaxRows" class="space-y-1.5">
               <div class="flex justify-between text-gray-500"><span data-i18n="bkVatLbl">ضريبة القيمة المضافة (15%)</span><span id="bkVatLabel">0.00</span></div>
               <div class="flex justify-between text-gray-500"><span data-i18n="bkCityTaxLbl">رسوم الإيواء (2.5%)</span><span id="bkCityTaxLabel">0.00</span></div>
@@ -581,10 +550,7 @@
   <!-- ==================== نافذة تسجيل دخول الإدارة ==================== -->
   <div id="adminAuthModal" dir="rtl" class="fixed inset-0 z-50 hidden bg-navy-950/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 overflow-y-auto">
     <form onsubmit="loginAdmin(event)" class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl my-8">
-      <div class="text-center mb-4">
-        <h3 class="text-lg font-extrabold text-navy-900">دخول المشرف</h3>
-        <p class="text-xs text-gray-500 mt-1">بوابة خاصة بإدارة فنادق بيست تريب</p>
-      </div>
+      <div class="text-center mb-4"><h3 class="text-lg font-extrabold text-navy-900">دخول المشرف والموظفين</h3><p class="text-xs text-gray-500 mt-1">بوابة إدارة فنادق بيست تريب</p></div>
       <div class="space-y-3 mb-4">
         <div><label class="block text-xs font-bold text-gray-600 mb-1">البريد الإلكتروني</label><input type="email" id="adminEmailInput" required placeholder="admin@besttripbt.com" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs focus:outline-none focus:border-gold-500" dir="ltr" /></div>
         <div><label class="block text-xs font-bold text-gray-600 mb-1">كلمة المرور</label><input type="password" id="adminPassInput" required placeholder="••••••••" class="w-full rounded-xl border border-gray-300 px-3 py-2.5 text-xs focus:outline-none focus:border-gold-500" dir="ltr" /></div>
@@ -596,184 +562,9 @@
       </div>
     </form>
   </div>
-     <div class="bg-gray-50 rounded-xl p-2.5 border border-gray-200">
-            <div class="flex gap-2">
-              <input type="text" id="bkPromoInput" placeholder="كود خصم (اختياري)" class="flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-bold uppercase" dir="ltr" />
-              <button type="button" onclick="applyPromoCode()" data-i18n="bkPromoBtn" class="px-4 py-2 rounded-lg bg-gold-500 hover:bg-gold-600 text-navy-950 font-bold text-xs shrink-0">تطبيق</button>
-            </div>
-            <div id="bkPromoMsg" class="hidden text-[11px] font-bold mt-1.5"></div>
-          </div>
 
-          <div class="bg-sand rounded-2xl p-4 border border-gray-200 space-y-1.5 text-xs">
-            <div class="flex justify-between"><span><span data-i18n="bkDurationLbl">المدة:</span> <strong id="bkNightsLabel">1</strong></span><span class="font-bold" id="bkSubtotalLabel">0.00</span></div>
-            <div id="bkDiscountRow" class="hidden flex justify-between text-green-700 font-bold"><span data-i18n="bkDiscountLbl">الخصم</span><span id="bkDiscountLabel">-0.00</span></div>
-            <div id="bkTaxRows" class="space-y-1.5">
-              <div class="flex justify-between text-gray-500"><span data-i18n="bkVatLbl">ضريبة القيمة المضافة (15%)</span><span id="bkVatLabel">0.00</span></div>
-              <div class="flex justify-between text-gray-500"><span data-i18n="bkCityTaxLbl">رسوم الإيواء (2.5%)</span><span id="bkCityTaxLabel">0.00</span></div>
-            </div>
-            <div class="border-t border-gray-300 pt-2 flex justify-between items-center text-sm font-extrabold text-navy-900">
-              <div><span data-i18n="bkTotalLbl">الإجمالي المستحق عند الوصول</span> <span id="bkTaxStatusTag" class="text-[10px] font-bold text-gold-600"></span></div>
-              <span class="text-gold-600" id="bkTotalLabel">0.00</span>
-            </div>
-          </div>
-
-          <button type="submit" id="bkSubmitBtn" data-i18n="bkSubmit" class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shadow-lg transition">تأكيد الحجز الآن (الدفع في الفرع)</button>
-        </form>
-      </div>
-
-      <div id="bookingSuccessContainer" class="hidden text-center py-4">
-        <div class="w-16 h-16 rounded-full bg-green-100 text-green-600 flex items-center justify-center mx-auto mb-4 text-2xl font-bold">✓</div>
-        <h3 data-i18n="bkSucTitle" class="text-xl font-extrabold text-navy-900">تم تأكيد حجزك بنجاح!</h3>
-        <p class="text-xs text-gray-500 mt-1"><span data-i18n="bkSucRef">رقم الحجز المرجعي:</span> <strong id="successBookingId" class="text-navy-900"></strong></p>
-        <div id="successSummary" class="bg-sand rounded-2xl p-4 text-start text-xs space-y-1.5 my-4 border border-gray-200"></div>
-        <p data-i18n="bkSucHint" class="text-[11px] text-gold-600 font-bold mb-4">احتفظ برقم الحجز أعلاه؛ يمكنك تعديل أو إلغاء حجزك من زر "إدارة حجزي" في أي وقت.</p>
-        <div class="flex flex-col sm:flex-row gap-3">
-          <a id="successWhatsappBtn" href="#" target="_blank" data-i18n="bkSucWa" class="flex-1 py-3 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-xs flex items-center justify-center gap-2">إرسال نسخة للواتساب</a>
-          <button onclick="closeBookingModal()" data-i18n="bkClose" class="flex-1 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-navy-900 font-bold text-xs">إغلاق</button>
-        </div>
-      </div>
-    </div>
-  </div>
-       <div class="bg-gray-50 rounded-xl p-2.5 border border-gray-200">
-            <div class="flex gap-2">
-              <input type="text" id="bkPromoInput" placeholder="كود خصم (اختياري)" class="flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-bold uppercase" dir="ltr" />
-              <button type="button" onclick="applyPromoCode()" data-i18n="bkPromoBtn" class="px-4 py-2 rounded-lg bg-gold-500 hover:bg-gold-600 text-navy-950 font-bold text-xs shrink-0">تطبيق</button>
-            </div>
-            <div id="bkPromoMsg" class="hidden text-[11px] font-bold mt-1.5"></div>
-          </div>
-
-          <div class="bg-sand rounded-2xl p-4 border border-gray-200 space-y-1.5 text-xs">
-            <div class="flex justify-between"><span><span data-i18n="bkDurationLbl">المدة:</span> <strong id="bkNightsLabel">1</strong></span><span class="font-bold" id="bkSubtotalLabel">0.00</span></div>
-            <div id="bkDiscountRow" class="hidden flex justify-between text-green-700 font-bold"><span data-i18n="bkDiscountLbl">الخصم</span><span id="bkDiscountLabel">-0.00</span></div>
-            <div id="bkTaxRows" class="space-y-1.5">
-              <div class="flex justify-between text-gray-500"><span data-i18n="bkVatLbl">ضريبة القيمة المضافة (15%)</span><span id="bkVatLabel">0.00</span></div>
-              <div class="flex justify-between text-gray-500"><span data-i18n="bkCityTaxLbl">رسوم الإيواء (2.5%)</span><span id="bkCityTaxLabel">0.00</span></div>
-            </div>
-            <div class="border-t border-gray-300 pt-2 flex justify-between items-center text-sm font-extrabold text-navy-900">
-              <div><span data-i18n="bkTotalLbl">الإجمالي المستحق عند الوصول</span> <span id="bkTaxStatusTag" class="text-[10px] font-bold text-gold-600"></span></div>
-              <span class="text-gold-600" id="bkTotalLabel">0.00</span>
-            </div>
-          </div>
-
-          <button type="submit" id="bkSubmitBtn" data-i18n="bkSubmit" class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shadow-lg transition">تأكيد الحجز الآن (الدفع في الفرع)</button>
-        </form>
-      </div>
-
-      <div id="bookingSuccessContainer" class="hidden text-center py-4">
-        <div class="w-16 h-16 rounded-full bg-green-100 text-green-600 flex items-center justify-center mx-auto mb-4 text-2xl font-bold">✓</div>
-        <h3 data-i18n="bkSucTitle" class="text-xl font-extrabold text-navy-900">تم تأكيد حجزك بنجاح!</h3>
-        <p class="text-xs text-gray-500 mt-1"><span data-i18n="bkSucRef">رقم الحجز المرجعي:</span> <strong id="successBookingId" class="text-navy-900"></strong></p>
-        <div id="successSummary" class="bg-sand rounded-2xl p-4 text-start text-xs space-y-1.5 my-4 border border-gray-200"></div>
-        <p data-i18n="bkSucHint" class="text-[11px] text-gold-600 font-bold mb-4">احتفظ برقم الحجز أعلاه؛ يمكنك تعديل أو إلغاء حجزك من زر "إدارة حجزي" في أي وقت.</p>
-        <div class="flex flex-col sm:flex-row gap-3">
-          <a id="successWhatsappBtn" href="#" target="_blank" data-i18n="bkSucWa" class="flex-1 py-3 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-xs flex items-center justify-center gap-2">إرسال نسخة للواتساب</a>
-          <button onclick="closeBookingModal()" data-i18n="bkClose" class="flex-1 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-navy-900 font-bold text-xs">إغلاق</button>
-        </div>
-      </div>
-    </div>
-  </div>
   <!-- ==================== لوحة التحكم للإدارة ==================== -->
   <div id="adminDashboard" dir="rtl" class="fixed inset-0 z-50 hidden bg-sand overflow-y-auto">
-    <div class="bg-navy-950 text-white px-4 sm:px-8 py-4 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 shadow-md">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-gold-500 text-navy-950 font-extrabold flex items-center justify-center">BT</div>
-        <div>
-          <h2 class="font-bold text-sm sm:text-base">لوحة التحكم المباشرة — فنادق بيست تريب</h2>
-          <p id="adminUserLabel" class="text-[11px] text-gray-300">متصل بقاعدة البيانات السحابية</p>
-        </div>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button onclick="switchAdminTab('bookings')" id="tabBookingsBtn" class="px-3 py-2 rounded-lg bg-gold-500 text-navy-950 text-xs font-bold">الحجوزات</button>
-        <button onclick="switchAdminTab('rooms')" id="tabRoomsBtn" class="px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold">الشقق والأسعار والضريبة</button>
-        <button onclick="switchAdminTab('photos')" id="tabPhotosBtn" class="px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold">الهوية والصور والبروشور</button>
-        <button onclick="logoutAdmin()" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-amber-300 text-xs font-bold">تسجيل خروج</button>
-        <button onclick="closeAdminDashboard()" class="px-3 py-2 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-200 text-xs font-bold">رجوع للموقع</button>
-      </div>
-    </div>
-
-    <div id="adminBookingsPanel" class="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
-      <div class="flex flex-wrap gap-2 justify-end">
-        <button onclick="loadBookingsFromDB()" class="px-3.5 py-2 rounded-lg bg-white border border-gray-200 text-navy-900 text-xs font-bold hover:bg-gray-50">↻ تحديث القائمة</button>
-        <button onclick="exportBookingsCSV()" class="px-3.5 py-2 rounded-lg bg-white border border-gray-200 text-navy-900 text-xs font-bold hover:bg-gray-50">تصدير Excel / CSV</button>
-        <button onclick="openBookingModal()" class="px-3.5 py-2 rounded-lg bg-navy-900 text-white text-xs font-bold">+ إضافة حجز يدوي</button>
-      </div>
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm"><div class="text-xs text-gray-500 font-semibold">إجمالي الحجوزات</div><div id="kpiTotal" class="text-2xl font-extrabold text-navy-900 mt-1">0</div></div>
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm"><div class="text-xs text-gray-500 font-semibold">بانتظار التأكيد</div><div id="kpiPending" class="text-2xl font-extrabold text-amber-600 mt-1">0</div></div>
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm"><div class="text-xs text-gray-500 font-semibold">مؤكد / تم الدخول</div><div id="kpiConfirmed" class="text-2xl font-extrabold text-green-600 mt-1">0</div></div>
-        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm"><div class="text-xs text-gray-500 font-semibold">الإيرادات المتوقعة</div><div id="kpiRevenue" class="text-xl sm:text-2xl font-extrabold text-gold-600 mt-1">0 ر.س</div></div>
-      </div>
-      <div class="bg-white p-4 rounded-2xl border border-gray-200 flex flex-wrap gap-3">
-        <input type="text" id="adminSearch" oninput="renderAdminTable()" placeholder="ابحث باسم الضيف أو الجوال أو رقم الحجز..." class="min-w-[200px] flex-1 rounded-xl border border-gray-200 px-3.5 py-2 text-xs" />
-        <select id="adminBranchFilter" onchange="renderAdminTable()" class="rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold"><option value="all">كل الفروع</option><option value="andalus">الأندلس تولين</option><option value="paris">بيست تريب باريس</option><option value="milano">بيست تريب ميلانو</option><option value="marsilia">بيست تريب مارسيليا</option><option value="valencia">بيست تريب فالنسيا</option><option value="cityzone">سيتي زون (شهري)</option><option value="istanbul">إسطنبول (شهري)</option></select>
-        <select id="adminStatusFilter" onchange="renderAdminTable()" class="rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold"><option value="all">كل الحالات</option><option value="pending">بانتظار التأكيد</option><option value="confirmed">مؤكد</option><option value="checked_in">تم تسجيل الدخول</option><option value="cancelled">ملغي</option></select>
-      </div>
-      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-right text-xs">
-            <thead class="bg-navy-900 text-white"><tr><th class="p-4">رقم الحجز</th><th class="p-4">الضيف والعدد</th><th class="p-4">الفرع والشقة</th><th class="p-4">التواريخ</th><th class="p-4">الإجمالي</th><th class="p-4">الحالة</th><th class="p-4">إجراءات</th></tr></thead>
-            <tbody id="adminTableBody" class="divide-y divide-gray-100"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <div id="adminRoomsPanel" class="hidden max-w-6xl mx-auto px-4 sm:px-8 py-6 space-y-6">
-      <div class="bg-white p-5 rounded-2xl border-2 border-gold-500/35 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="font-extrabold text-base text-navy-900">إعدادات الضريبة وعرض الأسعار في الموقع</h3>
-            <p class="text-xs text-gray-500 mt-0.5">تحكم في تفعيل أو إلغاء الضريبة (15% قيمة مضافة + 2.5% رسوم الإيواء) وهل تُعرض الأسعار شاملة أم غير شاملة للضريبة.</p>
-          </div>
-          <button onclick="saveTaxSettings()" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-extrabold text-xs shadow">حفظ إعدادات الضريبة</button>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-sand border border-gray-200 cursor-pointer">
-            <div>
-              <div class="font-extrabold text-navy-900">تفعيل احتساب الضريبة (15% + 2.5%)</div>
-              <div class="text-[11px] text-gray-500 mt-0.5">عند الإلغاء تصبح الأسعار المدخلة نهائية بدون زيادة 17.5%</div>
-            </div>
-            <input type="checkbox" id="taxEnabledChk" onchange="toggleTaxSubOptions()" checked class="w-5 h-5 accent-gold-500 rounded" />
-          </label>
-          <div id="taxModeWhenOn" class="p-3.5 rounded-xl bg-sand border border-gray-200 space-y-1.5">
-            <div class="font-extrabold text-navy-900">طريقة عرض جميع الأسعار للعملاء:</div>
-            <select id="taxInclusiveSel" class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-bold">
-              <option value="false">غير شاملة الضريبة (تُضاف 17.5% عند الحجز)</option>
-              <option value="true">شاملة الضريبة (تُعرض شاملة 17.5% مباشرة)</option>
-            </select>
-          </div>
-          <div id="taxModeWhenOff" class="hidden p-3.5 rounded-xl bg-sand border border-gray-200 space-y-1.5">
-            <div class="font-extrabold text-navy-900">العبارة الظاهرة للعملاء تحت السعر:</div>
-            <select id="taxOffLabelSel" class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-bold">
-              <option value="inclusive">عرض "السعر شامل الضريبة"</option>
-              <option value="exclusive">عرض "السعر غير شامل الضريبة"</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-white p-5 rounded-2xl border border-gray-200"><h3 class="font-extrabold text-base text-navy-900">تعديل أسعار وتوفر الشقق الفندقية</h3><p class="text-xs text-gray-500 mt-1">فروع الإقامة الشهرية (سيتي زون وإسطنبول) تُحسب أسعارها شهرياً، وبقية الفروع تُحسب بالليلة.</p></div>
-      <form onsubmit="addNewRoom(event)" class="bg-white p-5 rounded-2xl border border-gray-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
-        <div><label class="block text-[11px] font-bold text-gray-500 mb-1">الفرع</label><select id="newRoomBranch" onchange="updateNewRoomPriceLabel()" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold bg-gray-50"></select></div>
-        <div class="lg:col-span-2"><label class="block text-[11px] font-bold text-gray-500 mb-1">اسم الشقة / الوحدة</label><input type="text" id="newRoomTitle" required placeholder="مثال: جناح ملكي غرفتين" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" /></div>
-        <div><label class="block text-[11px] font-bold text-gray-500 mb-1">المساحة (م²)</label><input type="number" id="newRoomArea" required min="15" value="65" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" /></div>
-        <div><label id="newRoomPriceLbl" class="block text-[11px] font-bold text-gray-500 mb-1">السعر / ليلة (ر.س)</label><input type="number" id="newRoomPrice" required min="1" step="0.5" value="150" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" /></div>
-        <button type="submit" class="py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">+ إضافة وحدة</button>
-        <div class="sm:col-span-2 lg:col-span-6"><input type="text" id="newRoomBeds" placeholder="توزيع الأسرّة (مثال: سرير مزدوج كبير + سرير أريكة)" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" /></div>
-      </form>
-      <div id="adminRoomsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-    </div>
-
-    <div id="adminPhotosPanel" class="hidden max-w-6xl mx-auto px-4 sm:px-8 py-6 space-y-6">
-      <div class="bg-white p-5 rounded-2xl border-2 border-gold-500/30 space-y-4">
-        <div><h3 class="font-extrabold text-base text-navy-900">هوية الشركة (الشعار + خلفية الموقع + البروشور)</h3><p class="text-xs text-gray-500 mt-0.5">تظهر هذه الملفات في الموقع الرئيسي لجميع الزوار فور رفعها.</p></div>
-        <div id="brandingAssetsList" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
-      </div>
-      <div class="bg-white p-5 rounded-2xl border border-gray-200"><h3 class="font-extrabold text-base text-navy-900 mb-1">معرض صور الفروع والشقق</h3><p class="text-xs text-gray-600">ارفع عدة صور لكل فرع وشقة، أو أضف روابط صور مباشرة.</p></div>
-      <div id="photosManagerList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-    </div>
-  </div>
-   <div id="adminDashboard" dir="rtl" class="fixed inset-0 z-50 hidden bg-sand overflow-y-auto">
     <div class="bg-navy-950 text-white px-4 sm:px-8 py-4 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 shadow-md">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-lg bg-gold-500 text-navy-950 font-extrabold flex items-center justify-center">BT</div>
@@ -903,7 +694,9 @@
         </form>
         <div id="staffList" class="divide-y divide-gray-100 border border-gray-100 rounded-xl"></div>
       </div>
-       <div class="bg-navy-950 text-white p-5 rounded-2xl space-y-2 text-xs">
+
+      <!-- تنبيهات الجوال الخارجية الآمنة -->
+      <div class="bg-navy-950 text-white p-5 rounded-2xl space-y-2 text-xs">
         <div class="font-extrabold text-gold-400 text-sm">📱 إشعارات الجوال التلقائية (تيليجرام / إيميل عند كل حجز جديد)</div>
         <p class="text-gray-300 leading-relaxed">لأمان مفاتيحك، لا توضع رموز البوت في كود الصفحة؛ لتصلك رسالة فورية على جوالك حتى لو أغلقت اللوحة: افتح <strong>Supabase ← Database ← Webhooks ← Create a new hook</strong> واختر جدول <code>bookings</code> عند حدث <code>Insert</code> واربطه بـ Make.com أو Zapier ليرسل لك إشعاراً فورياً على تيليجرام أو الإيميل.</p>
       </div>
@@ -915,7 +708,9 @@
       </div>
     </div>
   </div>
-    <div id="invoicePrintArea" dir="rtl" class="hidden text-navy-950"></div>
+
+  <!-- ==================== نموذج الفاتورة الرسمي للطباعة (مخفي حتى الضغط على فاتورة) ==================== -->
+  <div id="invoicePrintArea" dir="rtl" class="hidden text-navy-950"></div>
   <!-- ==================== البيانات والمنطق البرمجي ==================== -->
   <script>
     const SUPABASE_URL = 'https://hgzpkzzxmhjjuhfpbxvc.supabase.co';
@@ -1857,7 +1652,9 @@
       btn.classList.add('bg-navy-900', 'text-white'); btn.classList.remove('text-gray-600');
       renderAdminTable();
     }
-     async function loadPromoCodes() {
+
+    // ---- تبويب الخصومات والموظفين والسجل ----
+    async function loadPromoCodes() {
       const { data } = await sb.from('promo_codes').select('*').order('created_at', { ascending: false });
       document.getElementById('promoCodesList').innerHTML = (data && data.length) ? data.map(p => `
         <div class="p-3 rounded-xl bg-sand border border-gray-200 flex items-center justify-between gap-2 text-xs">
@@ -1977,25 +1774,4 @@
             <div class="flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-bold text-xs text-navy-900 truncate">${esc(item.label)}</div><div class="text-[11px] text-gray-500 truncate">${esc(item.sub)} • ${savedList.length ? `${savedList.length} صور` : 'بدون صور'}</div></div><label class="cursor-pointer px-3 py-1.5 rounded-lg bg-gold-100 text-gold-600 text-[11px] font-bold shrink-0">+ رفع<input type="file" accept="image/*" multiple onchange="uploadPhotosToStorage('${item.key}', this)" class="hidden" /></label></div>
             <div class="flex gap-2 overflow-x-auto pb-1">${savedList.length ? savedList.map(p => `<div class="relative w-16 h-16 rounded-xl overflow-hidden card-fallback shrink-0"><img src="${p.url}" class="w-full h-full object-cover" /><button onclick="deletePhotoFromDB(${p.id})" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold">✕</button></div>`).join('') : `<div class="w-16 h-16 rounded-xl overflow-hidden card-fallback shrink-0"><img src="${item.fallback}" onerror="this.style.display='none'" class="w-full h-full object-cover opacity-70" /></div>`}</div>
             <div class="flex gap-1.5"><input type="text" id="url_${item.key}" placeholder="رابط صورة..." class="flex-1 min-w-0 rounded-lg border border-gray-200 px-2.5 py-1.5 text-[11px]" dir="ltr" /><button onclick="addPhotoUrlToDB('${item.key}')" class="px-3 py-1.5
-    function exportBookingsCSV() {
-      const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const rows = [['رقم الحجز', 'الاسم', 'الجوال', 'البالغين', 'الأطفال', 'الفرع', 'الشقة', 'الوصول', 'المغادرة', 'الليالي', 'الإجمالي', 'الحالة', 'ملاحظات']];
-      bookingsState.forEach(b => {
-        const bName = BRANCHES.find(x => x.id === b.branchId)?.name || b.branchId, rName = roomsState.find(x => x.id === b.roomId)?.title || b.roomTitle || '';
-        rows.push([b.id, b.name, b.phone, b.adults ?? 2, b.children ?? 0, bName, rName, b.checkIn, b.checkOut, b.nights, b.total, b.status, b.notes || '']);
-      });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }));
-      a.download = 'besttrip-bookings.csv'; a.click();
-    }
-
-    (async function initApp() {
-      initPwaAssets();
-      setDefaultDates();
-      applyLanguage(currentLang);
-      await Promise.all([loadTaxSettingsFromDB(), loadRoomsFromDB(), loadPhotosFromDB(), checkAdminSession()]);
-      if (new URLSearchParams(location.search).get('admin') === '1' || location.hash === '#admin') openAdminAuth();
-    })();
-  </script>
-</body>
-</html>
+            
