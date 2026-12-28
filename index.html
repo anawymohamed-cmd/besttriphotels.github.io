@@ -1580,29 +1580,6 @@
 
     async function logoutAdmin() { await sb.auth.signOut(); currentUser = null; bookingsState = []; updatePendingBadge(); closeAdminDashboard(); }
     function closeAdminDashboard() { document.getElementById('adminDashboard').classList.add('hidden'); syncFloatingWa(); }
-function () {
-  const target = document.getElementById('staffBranch');
-  if (!target) return;
-
-  let optionsHtml = '<option value="">اختر الفرع</option><option value="all">كل الفروع</option>';
-  const roomBranchSelect = document.getElementById('newRoomBranch');
-
-  if (roomBranchSelect && roomBranchSelect.options.length > 0) {
-    optionsHtml += Array.from(roomBranchSelect.options)
-      .filter((opt) => opt.value)
-      .map((opt) => `<option value="${opt.value}">${opt.textContent}</option>`)
-      .join('');
-  } else {
-    const source = window.BRANCHES || window.branches || window.ROOMS_BY_BRANCH || {};
-    const list = Array.isArray(source)
-      ? source
-      : Object.keys(source).map((id) => ({ id, name: source[id]?.name || id }));
-
-    optionsHtml += list
-      .map((b) => `<option value="${b.id}">${b.name}</option>`)
-      .join('');
-  target.innerHTML = optionsHtml;
-}
     function switchAdminTab(tab) {
 const panels = { bookings: ['adminBookingsPanel', 'tabBookingsBtn'], rooms: ['adminRoomsPanel', 'tabRoomsBtn'], photos: ['adminPhotosPanel', 'tabPhotosBtn'], promos: ['adminPromosPanel', 'tabPromosBtn'], audit: ['adminAuditPanel', 'tabAuditBtn'], ops: ['adminOpsPanel', 'tabOpsBtn'] };      Object.entries(panels).forEach(([key, [panelId, btnId]]) => {
         const active = key === tab;
