@@ -64,7 +64,6 @@
   <header class="sticky top-0 z-40 bg-navy-950/95 backdrop-blur-md text-white border-b border-gold-500/20 shadow-xl">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16 sm:h-20 gap-2">
-        <!-- الشعار (5 نقرات سريعة تفتح الإدارة سراً) -->
         <div onclick="handleSecretLogoTap()" class="flex items-center gap-2 sm:gap-3 min-w-0 cursor-pointer select-none touch-manipulation">
           <div class="w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-xl bg-navy-950 border border-gold-500/50 shadow-lg overflow-hidden flex items-center justify-center">
             <img id="headerLogoImg" src="" alt="Best Trip Logo" class="hidden w-full h-full object-cover" />
@@ -76,11 +75,11 @@
           </div>
         </div>
 
-        <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-gray-200">
+        <nav class="hidden lg:flex items-center gap-5 text-sm font-semibold text-gray-200">
           <a href="#branches" data-i18n="navBranches" class="hover:text-gold-400 transition">فروعنا</a>
           <a href="#rooms" data-i18n="navRooms" class="hover:text-gold-400 transition">الشقق والأسعار</a>
           <a href="#landmarks" data-i18n="navLandmarks" class="hover:text-gold-400 transition">المعالم القريبة</a>
-          <a href="#facilities" data-i18n="navFacilities" class="hover:text-gold-400 transition">المرافق</a>
+          <button onclick="openManageBookingModal()" data-i18n="navManageBooking" class="hover:text-gold-400 transition">إدارة حجزي</button>
           <button onclick="openBrochureModal()" class="text-gold-400 hover:text-gold-300 transition flex items-center gap-1.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
             <span data-i18n="navBrochure">البروشور</span>
@@ -89,12 +88,10 @@
         </nav>
 
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <!-- زر تبديل اللغة -->
           <button onclick="toggleLanguage()" id="langToggleBtn" class="px-2.5 py-1.5 sm:py-2 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] sm:text-xs font-extrabold text-gold-400 border border-white/15 transition">
             EN
           </button>
 
-          <!-- يظهر فقط للمشرف بعد تسجيل الدخول -->
           <button id="adminLoggedInPill" onclick="openAdminAuth()" title="لوحة الإدارة" class="hidden items-center gap-1 px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-gold-400 border border-gold-500/30 transition">
             <span class="hidden sm:inline">المشرف</span>
             <span id="navPendingBadge" class="bg-gold-500 text-navy-950 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
@@ -116,7 +113,7 @@
       <a href="#branches" onclick="toggleMobileMenu(false)" data-i18n="mobBranches" class="block py-2.5 px-3 rounded-lg hover:bg-white/10 hover:text-gold-400 transition">فروعنا (7 فروع)</a>
       <a href="#rooms" onclick="toggleMobileMenu(false)" data-i18n="navRooms" class="block py-2.5 px-3 rounded-lg hover:bg-white/10 hover:text-gold-400 transition">الشقق والأسعار</a>
       <a href="#landmarks" onclick="toggleMobileMenu(false)" data-i18n="navLandmarks" class="block py-2.5 px-3 rounded-lg hover:bg-white/10 hover:text-gold-400 transition">المعالم القريبة</a>
-      <a href="#facilities" onclick="toggleMobileMenu(false)" data-i18n="mobFacilities" class="block py-2.5 px-3 rounded-lg hover:bg-white/10 hover:text-gold-400 transition">المرافق والخدمات</a>
+      <button onclick="toggleMobileMenu(false); openManageBookingModal();" data-i18n="mobManageBooking" class="w-full text-start py-2.5 px-3 rounded-lg hover:bg-white/10 text-gold-400 transition">إدارة / إلغاء حجزي</button>
       <button onclick="toggleMobileMenu(false); openBrochureModal();" data-i18n="mobBrochure" class="w-full text-start py-2.5 px-3 rounded-lg hover:bg-white/10 text-gold-400 transition">بروشور الفنادق (PDF)</button>
       <button onclick="toggleMobileMenu(false); openPwaInstallGuide();" data-i18n="mobPwa" class="w-full text-start py-2.5 px-3 rounded-lg hover:bg-white/10 text-green-400 transition">تثبيت كتطبيق على الجوال</button>
       <a href="#faq" onclick="toggleMobileMenu(false)" data-i18n="navFaq" class="block py-2.5 px-3 rounded-lg hover:bg-white/10 hover:text-gold-400 transition">الأسئلة الشائعة</a>
@@ -144,14 +141,16 @@
             <button onclick="openBookingModal()" data-i18n="heroCta" class="px-6 py-3 rounded-xl bg-gradient-to-l from-gold-500 to-gold-400 hover:from-gold-600 hover:to-gold-500 text-navy-950 font-extrabold text-sm shadow-xl transition">
               احجز شقتك الآن
             </button>
-            <button onclick="openBrochureModal()" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold text-sm backdrop-blur transition flex items-center gap-2">
+            <button onclick="openManageBookingModal()" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-gold-400/40 text-gold-400 font-bold text-sm backdrop-blur transition">
+              <span data-i18n="navManageBooking">إدارة حجزي</span>
+            </button>
+            <button onclick="openBrochureModal()" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold text-sm backdrop-blur transition flex items-center gap-2">
               <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
               <span data-i18n="heroBrochure">تصفح البروشور التعريفي</span>
             </button>
           </div>
         </div>
 
-        <!-- يظهر فقط على شاشات الكمبيوتر الكبيرة بإطار أفقي متناسق -->
         <div id="heroLogoCard" class="hidden w-72 h-44 rounded-3xl bg-black/50 backdrop-blur-md border border-gold-400/40 p-2 items-center justify-center shadow-2xl shrink-0 overflow-hidden">
           <img id="heroLogoImg" src="" alt="Best Trip Logo" class="w-full h-full object-cover rounded-2xl" />
         </div>
@@ -322,7 +321,7 @@
           <div class="flex flex-wrap gap-4 text-xs">
             <a href="#branches" data-i18n="navBranches" class="hover:text-gold-400">فروعنا</a>
             <a href="#rooms" data-i18n="navRooms" class="hover:text-gold-400">الشقق</a>
-            <a href="#landmarks" data-i18n="navLandmarks" class="hover:text-gold-400">المعالم القريبة</a>
+            <button onclick="openManageBookingModal()" data-i18n="navManageBooking" class="text-gold-400 hover:underline font-bold">إدارة حجزي</button>
             <button onclick="openBrochureModal()" data-i18n="navBrochure" class="text-gold-400 hover:underline font-bold">البروشور</button>
             <button onclick="openPwaInstallGuide()" data-i18n="ftrPwa" class="text-green-400 hover:underline font-bold">تثبيت التطبيق</button>
             <a href="#faq" data-i18n="navFaq" class="hover:text-gold-400">الأسئلة الشائعة</a>
@@ -369,6 +368,84 @@
         </div>
       </div>
       <button onclick="closePwaGuideModal()" data-i18n="btnClosePwa" class="w-full mt-4 py-2.5 rounded-xl bg-navy-900 text-white font-bold text-xs">فهمت، إغلاق</button>
+    </div>
+  </div>
+
+  <!-- ==================== نافذة إدارة / تعديل / إلغاء الحجز للعملاء ==================== -->
+  <div id="manageBookingModal" class="fixed inset-0 z-50 hidden bg-navy-950/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto" onclick="if(event.target===this) closeManageBookingModal()">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl relative my-4 sm:my-8">
+      <button onclick="closeManageBookingModal()" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 font-bold text-xs">✕</button>
+      <span data-i18n="mbTag" class="text-xs font-bold text-gold-600">إدارة الحجز الذاتية</span>
+      <h3 data-i18n="mbTitle" class="text-xl font-extrabold text-navy-900 mt-1 mb-4">الاستعلام أو تعديل / إلغاء الحجز</h3>
+
+      <!-- نموذج البحث عن الحجز -->
+      <form id="mbSearchForm" onsubmit="lookupGuestBooking(event)" class="space-y-3">
+        <div>
+          <label data-i18n="mbRefLbl" class="block text-xs font-bold text-gray-600 mb-1">رقم الحجز المرجعي</label>
+          <input type="text" id="mbRefInput" required placeholder="BT-2026-XXXX" class="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-xs font-bold uppercase bg-gray-50" dir="ltr" />
+        </div>
+        <div>
+          <label data-i18n="mbPhoneLbl" class="block text-xs font-bold text-gray-600 mb-1">رقم الجوال المسجل</label>
+          <input type="tel" id="mbPhoneInput" required placeholder="05XXXXXXXX" class="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-xs font-bold bg-gray-50" dir="ltr" />
+        </div>
+        <div id="mbSearchErr" class="hidden text-xs text-red-600 font-bold"></div>
+        <button type="submit" id="mbSearchBtn" data-i18n="mbSearchBtn" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs shadow transition">بحث عن الحجز</button>
+      </form>
+
+      <!-- تفاصيل الحجز بعد العثور عليه -->
+      <div id="mbResultBox" class="hidden space-y-4">
+        <div class="bg-sand rounded-2xl p-4 border border-gold-500/25 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-gray-200">
+            <strong id="mbResId" class="text-navy-950 text-sm"></strong>
+            <span id="mbStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold"></span>
+          </div>
+          <div id="mbDetailsHeader" class="space-y-1 pt-1"></div>
+        </div>
+
+        <form id="mbEditForm" onsubmit="saveGuestBookingEdit(event)" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="min-w-0">
+              <label data-i18n="lblCheckIn" class="block text-xs font-bold text-gray-600 mb-1">تاريخ الوصول</label>
+              <input type="date" id="mbEditCheckIn" onchange="onManageCheckInChange()" required class="w-full min-w-0 box-border rounded-xl border border-gray-200 px-3 py-2 text-xs font-semibold" />
+            </div>
+            <div id="mbEditCheckOutWrap" class="min-w-0">
+              <label data-i18n="lblCheckOut" class="block text-xs font-bold text-gray-600 mb-1">تاريخ المغادرة</label>
+              <input type="date" id="mbEditCheckOut" onchange="recalcManageTotal()" required class="w-full min-w-0 box-border rounded-xl border border-gray-200 px-3 py-2 text-xs font-semibold" />
+            </div>
+            <div id="mbEditMonthsWrap" class="hidden min-w-0">
+              <label data-i18n="bkMonthsLbl" class="block text-xs font-bold text-gray-600 mb-1">عدد الأشهر</label>
+              <select id="mbEditMonths" onchange="onManageMonthsChange()" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold bg-gray-50"></select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div><label data-i18n="bkAdultsLbl" class="block text-xs font-bold text-gray-600 mb-1">عدد البالغين</label><select id="mbEditAdults" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-semibold bg-gray-50"></select></div>
+            <div><label data-i18n="bkChildrenLbl" class="block text-xs font-bold text-gray-600 mb-1">عدد الأطفال</label><select id="mbEditChildren" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-semibold bg-gray-50"></select></div>
+          </div>
+
+          <div>
+            <label data-i18n="bkNotesLbl" class="block text-xs font-bold text-gray-600 mb-1">ملاحظات الوصول</label>
+            <input type="text" id="mbEditNotes" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" />
+          </div>
+
+          <div class="bg-gold-100/70 rounded-xl p-3 flex items-center justify-between text-xs font-extrabold text-navy-900">
+            <span data-i18n="bkTotalLbl">الإجمالي المستحق عند الوصول</span>
+            <span id="mbLiveTotal" class="text-gold-600 text-sm"></span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button type="submit" id="mbSaveBtn" data-i18n="mbSaveBtn" class="py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs">حفظ التعديلات</button>
+            <button type="button" id="mbCancelBtn" onclick="cancelGuestBooking()" data-i18n="mbCancelBtn" class="py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs">إلغاء الحجز</button>
+          </div>
+        </form>
+
+        <div id="mbReadOnlyMsg" class="hidden text-center text-xs text-gray-500 bg-gray-50 p-3 rounded-xl border border-gray-200"></div>
+
+        <div class="flex gap-2 pt-2 border-t border-gray-100">
+          <a id="mbWaBtn" href="#" target="_blank" class="flex-1 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-xs text-center">واتساب الاستقبال</a>
+          <button type="button" onclick="resetManageSearch()" data-i18n="mbBackBtn" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-navy-900 font-bold text-xs">بحث آخر</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -450,13 +527,17 @@
           </div>
 
           <div class="grid grid-cols-2 gap-3">
-            <div class="min-w-0"><label data-i18n="lblCheckIn" class="block text-xs font-bold text-gray-600 mb-1">تاريخ الوصول</label><input type="date" id="bkCheckIn" onchange="syncDatePair('bkCheckIn','bkCheckOut'); recalculateBooking();" required class="w-full min-w-0 box-border rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-semibold" /></div>
+            <div class="min-w-0"><label data-i18n="lblCheckIn" class="block text-xs font-bold text-gray-600 mb-1">تاريخ الوصول</label><input type="date" id="bkCheckIn" onchange="onBookingCheckInChange()" required class="w-full min-w-0 box-border rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-semibold" /></div>
             <div class="min-w-0"><label data-i18n="lblCheckOut" class="block text-xs font-bold text-gray-600 mb-1">تاريخ المغادرة</label><input type="date" id="bkCheckOut" onchange="ensureValidCheckout('bkCheckIn','bkCheckOut'); recalculateBooking();" required class="w-full min-w-0 box-border rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-semibold" /></div>
           </div>
 
-          <div id="monthlyQuickBar" class="hidden bg-gold-100/70 border border-gold-500/30 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
-            <span data-i18n="bkMonthlyNote" class="font-semibold text-navy-900">هذا الفرع مخصص للإقامات الشهرية بدون عقد سنوي</span>
-            <button type="button" onclick="applyMonthlyStay()" data-i18n="bkMonthlyBtn" class="px-3 py-1.5 rounded-lg bg-navy-900 text-white font-bold text-[11px] shrink-0">تحديد 30 ليلة</button>
+          <!-- اختيار عدد الأشهر لفروع الإقامة الشهرية -->
+          <div id="bkMonthsWrap" class="hidden bg-gold-100/70 border border-gold-500/30 rounded-xl p-3 flex items-center justify-between gap-3">
+            <div>
+              <div data-i18n="bkMonthsLbl" class="text-xs font-extrabold text-navy-900">عدد الأشهر</div>
+              <div data-i18n="bkMonthlyNote" class="text-[11px] text-gray-600">إقامة شهرية بدون عقد سنوي (الشهر = 30 ليلة)</div>
+            </div>
+            <select id="bkMonths" onchange="applyMonthlyStay()" class="rounded-xl border border-gold-500/40 bg-white px-3 py-2 text-xs font-bold text-navy-950 shrink-0"></select>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
@@ -486,7 +567,8 @@
         <div class="w-16 h-16 rounded-full bg-green-100 text-green-600 flex items-center justify-center mx-auto mb-4 text-2xl font-bold">✓</div>
         <h3 data-i18n="bkSucTitle" class="text-xl font-extrabold text-navy-900">تم تأكيد حجزك بنجاح!</h3>
         <p class="text-xs text-gray-500 mt-1"><span data-i18n="bkSucRef">رقم الحجز المرجعي:</span> <strong id="successBookingId" class="text-navy-900"></strong></p>
-        <div id="successSummary" class="bg-sand rounded-2xl p-4 text-start text-xs space-y-1.5 my-5 border border-gray-200"></div>
+        <div id="successSummary" class="bg-sand rounded-2xl p-4 text-start text-xs space-y-1.5 my-4 border border-gray-200"></div>
+        <p data-i18n="bkSucHint" class="text-[11px] text-gold-600 font-bold mb-4">احتفظ برقم الحجز أعلاه؛ يمكنك تعديل أو إلغاء حجزك من زر "إدارة حجزي" في أي وقت.</p>
         <div class="flex flex-col sm:flex-row gap-3">
           <a id="successWhatsappBtn" href="#" target="_blank" data-i18n="bkSucWa" class="flex-1 py-3 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-xs flex items-center justify-center gap-2">إرسال نسخة للواتساب</a>
           <button onclick="closeBookingModal()" data-i18n="bkClose" class="flex-1 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-navy-900 font-bold text-xs">إغلاق</button>
@@ -495,7 +577,7 @@
     </div>
   </div>
 
-  <!-- ==================== نافذة تسجيل دخول الإدارة (بالعربية دائماً للمالك) ==================== -->
+  <!-- ==================== نافذة تسجيل دخول الإدارة ==================== -->
   <div id="adminAuthModal" dir="rtl" class="fixed inset-0 z-50 hidden bg-navy-950/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 overflow-y-auto">
     <form onsubmit="loginAdmin(event)" class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl my-8">
       <div class="text-center mb-4">
@@ -514,7 +596,7 @@
     </form>
   </div>
 
-  <!-- ==================== لوحة التحكم للإدارة (بالعربية دائماً للمالك) ==================== -->
+  <!-- ==================== لوحة التحكم للإدارة ==================== -->
   <div id="adminDashboard" dir="rtl" class="fixed inset-0 z-50 hidden bg-sand overflow-y-auto">
     <div class="bg-navy-950 text-white px-4 sm:px-8 py-4 sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 shadow-md">
       <div class="flex items-center gap-3">
@@ -561,12 +643,12 @@
     </div>
 
     <div id="adminRoomsPanel" class="hidden max-w-6xl mx-auto px-4 sm:px-8 py-6 space-y-6">
-      <div class="bg-white p-5 rounded-2xl border border-gray-200"><h3 class="font-extrabold text-base text-navy-900">تعديل أسعار وتوفر الشقق الفندقية</h3><p class="text-xs text-gray-500 mt-1">أي تعديل يُحفظ في قاعدة البيانات ويظهر فوراً لجميع العملاء.</p></div>
+      <div class="bg-white p-5 rounded-2xl border border-gray-200"><h3 class="font-extrabold text-base text-navy-900">تعديل أسعار وتوفر الشقق الفندقية</h3><p class="text-xs text-gray-500 mt-1">فروع الإقامة الشهرية (سيتي زون وإسطنبول) تُحسب أسعارها شهرياً، وبقية الفروع تُحسب بالليلة.</p></div>
       <form onsubmit="addNewRoom(event)" class="bg-white p-5 rounded-2xl border border-gray-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
-        <div><label class="block text-[11px] font-bold text-gray-500 mb-1">الفرع</label><select id="newRoomBranch" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold bg-gray-50"></select></div>
+        <div><label class="block text-[11px] font-bold text-gray-500 mb-1">الفرع</label><select id="newRoomBranch" onchange="updateNewRoomPriceLabel()" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold bg-gray-50"></select></div>
         <div class="lg:col-span-2"><label class="block text-[11px] font-bold text-gray-500 mb-1">اسم الشقة / الوحدة</label><input type="text" id="newRoomTitle" required placeholder="مثال: جناح ملكي غرفتين" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" /></div>
         <div><label class="block text-[11px] font-bold text-gray-500 mb-1">المساحة (م²)</label><input type="number" id="newRoomArea" required min="15" value="65" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" /></div>
-        <div><label class="block text-[11px] font-bold text-gray-500 mb-1">السعر / ليلة (ر.س)</label><input type="number" id="newRoomPrice" required min="1" step="0.5" value="150" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" /></div>
+        <div><label id="newRoomPriceLbl" class="block text-[11px] font-bold text-gray-500 mb-1">السعر / ليلة (ر.س)</label><input type="number" id="newRoomPrice" required min="1" step="0.5" value="150" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" /></div>
         <button type="submit" class="py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">+ إضافة وحدة</button>
         <div class="sm:col-span-2 lg:col-span-6"><input type="text" id="newRoomBeds" placeholder="توزيع الأسرّة (مثال: سرير مزدوج كبير + سرير أريكة)" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" /></div>
       </form>
@@ -589,12 +671,13 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let currentLang = localStorage.getItem('besttrip_lang') || 'ar';
+    const isMonthlyBranch = id => id === 'cityzone' || id === 'istanbul';
 
     const I18N = {
       ar: {
         brandName: 'فنادق بيست تريب', brandSub: 'Best Trip Hospitality • جدة وجازان',
-        navBranches: 'فروعنا', navRooms: 'الشقق والأسعار', navLandmarks: 'المعالم القريبة', navFacilities: 'المرافق', navBrochure: 'البروشور', navFaq: 'الأسئلة الشائعة', navBook: 'احجز الآن',
-        mobBranches: 'فروعنا (7 فروع)', mobFacilities: 'المرافق والخدمات', mobBrochure: 'بروشور الفنادق (PDF)', mobPwa: 'تثبيت كتطبيق على الجوال',
+        navBranches: 'فروعنا', navRooms: 'الشقق والأسعار', navLandmarks: 'المعالم القريبة', navManageBooking: 'إدارة حجزي', navBrochure: 'البروشور', navFaq: 'الأسئلة الشائعة', navBook: 'احجز الآن',
+        mobBranches: 'فروعنا (7 فروع)', mobManageBooking: 'إدارة / إلغاء حجزي', mobBrochure: 'بروشور الفنادق (PDF)', mobPwa: 'تثبيت كتطبيق على الجوال',
         heroBadge: '٧ فروع في جدة وجازان • استقبال ٢٤ ساعة • الدفع عند الوصول',
         heroTitle: 'ضيافة فندقية فاخرة تجمع بين <span class="text-gold-400">رحابة المنزل</span> وفخامة الإقامة',
         heroDesc: 'من الاستوديوهات الأنيقة إلى الشقق العائلية بـ ٣ غرف نوم حتى ١٢٠ م²، لإقاماتكم اليومية والشهرية في جدة وجازان مع مواقف مجانية ومطبخ مجهز وتأكيد فوري بدون بطاقة ائتمان.',
@@ -624,21 +707,24 @@
         pwaIosTitle: '📱 على الآيفون (Safari):', pwaIosSteps: '<li>اضغط زر <strong>المشاركة (↑)</strong> أسفل المتصفح.</li><li>اختر <strong>إضافة إلى الصفحة الرئيسية (Add to Home Screen)</strong>.</li><li>اضغط <strong>إضافة (Add)</strong> بالأعلى.</li>',
         pwaAndTitle: '🤖 على الأندرويد (Chrome):', pwaAndSteps: '<li>اضغط النقاط الثلاث <strong>(⋮)</strong> أعلى المتصفح.</li><li>اختر <strong>الإضافة إلى الشاشة الرئيسية</strong> أو <strong>تثبيت التطبيق</strong>.</li>',
         btnClosePwa: 'فهمت، إغلاق',
+        mbTag: 'إدارة الحجز الذاتية', mbTitle: 'الاستعلام أو تعديل / إلغاء الحجز', mbRefLbl: 'رقم الحجز المرجعي', mbPhoneLbl: 'رقم الجوال المسجل',
+        mbSearchBtn: 'بحث عن الحجز', mbSaveBtn: 'حفظ التعديلات', mbCancelBtn: 'إلغاء الحجز', mbBackBtn: 'بحث آخر',
         broHeaderTitle: 'البروشور التعريفي — فنادق بيست تريب', broPdfBtn: 'تحميل ملف PDF الجاهز', broPrintBtn: 'طباعة / حفظ كـ PDF',
         broTitle: 'فنادق بيست تريب للضيافة', broSub: 'Best Trip Hospitality • شقق فندقية ومخدومة في جدة وجازان',
         broRes24: 'الحجوزات 24 ساعة:', broEmailLbl: 'البريد:', broPayLbl: 'الدفع:', broPayVal: 'عند الوصول بدون بطاقة ائتمان',
         broServicesTitle: 'خدمات شاملة في كل فرع:', broServicesDesc: 'استقبال 24/7 • مواقف مجانية • مطبخ مجهز • واي فاي فائق السرعة • دخول ذكي • مساحات حتى 120 م²',
         galleryEmpty: 'لم تُرفع صور حقيقية لهذا القسم بعد — يمكنك الحجز مباشرة',
         bkTag: 'تأكيد فوري • الدفع عند الوصول', bkTitle: 'إتمام طلب الحجز', bkBranchLbl: 'الفرع', bkRoomLbl: 'نوع الشقة',
-        bkMonthlyNote: 'هذا الفرع مخصص للإقامات الشهرية بدون عقد سنوي', bkMonthlyBtn: 'تحديد 30 ليلة',
+        bkMonthsLbl: 'عدد الأشهر', bkMonthlyNote: 'إقامة شهرية بدون عقد سنوي (الشهر = 30 ليلة)',
         bkAdultsLbl: 'عدد البالغين', bkChildrenLbl: 'عدد الأطفال', bkNameLbl: 'الاسم الكامل للضيف', bkPhoneLbl: 'رقم الجوال (واتساب)', bkNotesLbl: 'ملاحظات الوصول (اختياري)',
         bkDurationLbl: 'المدة:', bkVatLbl: 'ضريبة القيمة المضافة (15%)', bkCityTaxLbl: 'الضريبة البلدية (2.5%)', bkTotalLbl: 'الإجمالي المستحق عند الوصول',
-        bkSubmit: 'تأكيد الحجز الآن (الدفع في الفرع)', bkSucTitle: 'تم تأكيد حجزك بنجاح!', bkSucRef: 'رقم الحجز المرجعي:', bkSucWa: 'إرسال نسخة للواتساب', bkClose: 'إغلاق'
+        bkSubmit: 'تأكيد الحجز الآن (الدفع في الفرع)', bkSucTitle: 'تم تأكيد حجزك بنجاح!', bkSucRef: 'رقم الحجز المرجعي:',
+        bkSucHint: 'احتفظ برقم الحجز أعلاه؛ يمكنك تعديل أو إلغاء حجزك من زر "إدارة حجزي" في أي وقت.', bkSucWa: 'إرسال نسخة للواتساب', bkClose: 'إغلاق'
       },
       en: {
         brandName: 'Best Trip Hotels', brandSub: 'Best Trip Hospitality • Jeddah & Jazan',
-        navBranches: 'Branches', navRooms: 'Apartments & Rates', navLandmarks: 'Nearby Landmarks', navFacilities: 'Facilities', navBrochure: 'Brochure', navFaq: 'FAQ', navBook: 'Book Now',
-        mobBranches: 'Our Branches (7)', mobFacilities: 'Facilities & Reviews', mobBrochure: 'Hotel Brochure (PDF)', mobPwa: 'Install Mobile App',
+        navBranches: 'Branches', navRooms: 'Apartments & Rates', navLandmarks: 'Landmarks', navManageBooking: 'My Booking', navBrochure: 'Brochure', navFaq: 'FAQ', navBook: 'Book Now',
+        mobBranches: 'Our Branches (7)', mobManageBooking: 'Manage / Cancel Booking', mobBrochure: 'Hotel Brochure (PDF)', mobPwa: 'Install Mobile App',
         heroBadge: '7 Branches in Jeddah & Jazan • 24/7 Reception • Pay at Property',
         heroTitle: 'Serviced Hotel Apartments Blending <span class="text-gold-400">Home Space</span> with Hotel Luxury',
         heroDesc: 'From smart studios to spacious 3-bedroom family apartments up to 120 m² for daily and monthly stays in Jeddah & Jazan, with free parking, kitchenettes, and instant booking with no credit card required.',
@@ -668,16 +754,19 @@
         pwaIosTitle: '📱 On iPhone (Safari):', pwaIosSteps: '<li>Tap the <strong>Share button (↑)</strong> at the bottom.</li><li>Select <strong>Add to Home Screen</strong>.</li><li>Tap <strong>Add</strong> at the top right.</li>',
         pwaAndTitle: '🤖 On Android (Chrome):', pwaAndSteps: '<li>Tap the three dots <strong>(⋮)</strong> at the top right.</li><li>Select <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li>',
         btnClosePwa: 'Got it, Close',
+        mbTag: 'Self-Service Booking', mbTitle: 'Manage or Cancel Booking', mbRefLbl: 'Booking Reference ID', mbPhoneLbl: 'Registered Mobile Number',
+        mbSearchBtn: 'Find Booking', mbSaveBtn: 'Save Changes', mbCancelBtn: 'Cancel Booking', mbBackBtn: 'Another Search',
         broHeaderTitle: 'Official Brochure — Best Trip Hotels', broPdfBtn: 'Download Official PDF', broPrintBtn: 'Print / Save as PDF',
         broTitle: 'Best Trip Hospitality', broSub: 'Serviced Hotel Apartments in Jeddah & Jazan',
         broRes24: '24/7 Reservations:', broEmailLbl: 'Email:', broPayLbl: 'Payment:', broPayVal: 'Pay on Arrival (No Card Required)',
         broServicesTitle: 'Included at Every Branch:', broServicesDesc: '24/7 Reception • Free Parking • Equipped Kitchenette • High-Speed Wi-Fi • Smart Entry • Up to 120 m²',
         galleryEmpty: 'No real photos uploaded for this unit yet — you can book directly',
         bkTag: 'Instant Confirmation • Pay on Arrival', bkTitle: 'Complete Your Reservation', bkBranchLbl: 'Branch', bkRoomLbl: 'Apartment Type',
-        bkMonthlyNote: 'Dedicated monthly-stay branch with no annual lease', bkMonthlyBtn: 'Select 30 Nights',
+        bkMonthsLbl: 'Number of Months', bkMonthlyNote: 'Monthly stay with no annual lease (1 Month = 30 Nights)',
         bkAdultsLbl: 'Adults', bkChildrenLbl: 'Children', bkNameLbl: 'Guest Full Name', bkPhoneLbl: 'Mobile (WhatsApp)', bkNotesLbl: 'Arrival Notes (Optional)',
         bkDurationLbl: 'Duration:', bkVatLbl: 'VAT (15%)', bkCityTaxLbl: 'Municipality Tax (2.5%)', bkTotalLbl: 'Total Payable on Arrival',
-        bkSubmit: 'Confirm Booking (Pay at Hotel)', bkSucTitle: 'Booking Confirmed!', bkSucRef: 'Reference Number:', bkSucWa: 'Send Copy to WhatsApp', bkClose: 'Close'
+        bkSubmit: 'Confirm Booking (Pay at Hotel)', bkSucTitle: 'Booking Confirmed!', bkSucRef: 'Reference Number:',
+        bkSucHint: 'Save your booking reference above; you can modify or cancel anytime via "My Booking".', bkSucWa: 'Send Copy to WhatsApp', bkClose: 'Close'
       }
     };
 
@@ -713,8 +802,8 @@
     ];
 
     const DEFAULT_ROOMS = [
-      { id: 'r1', branchId: 'istanbul', title: 'شقة غرفة نوم واحدة', area: 80, beds: 'سريران منفصلان', price: 84, available: true, img: 'images/room-istanbul-1br.jpg' },
-      { id: 'r2', branchId: 'cityzone', title: 'استوديو مدمج', area: 40, beds: 'سرير مزدوج واحد', price: 70, available: true, img: 'images/room-cityzone-studio.jpg' },
+      { id: 'r1', branchId: 'istanbul', title: 'شقة غرفة نوم واحدة', area: 80, beds: 'سريران منفصلان', price: 2520, available: true, img: 'images/room-istanbul-1br.jpg' },
+      { id: 'r2', branchId: 'cityzone', title: 'استوديو مدمج', area: 40, beds: 'سرير مزدوج واحد', price: 2100, available: true, img: 'images/room-cityzone-studio.jpg' },
       { id: 'r3', branchId: 'paris', title: 'شقة غرفة نوم واحدة (أسرّة منفصلة)', area: 70, beds: 'سريران منفصلان', price: 128, available: true, img: 'images/room-paris-twin.jpg' },
       { id: 'r4', branchId: 'paris', title: 'شقة غرفة نوم واحدة (سرير مزدوج)', area: 70, beds: 'سرير مزدوج واحد', price: 128, available: true, img: 'images/room-paris-king.jpg' },
       { id: 'r5', branchId: 'marsilia', title: 'استوديو قياسي', area: 40, beds: 'سريران منفصلان', price: 94, available: true, img: 'images/room-marsilia-studio.jpg' },
@@ -757,11 +846,12 @@
     const FAQS = [
       ['ما هي أوقات تسجيل الوصول والمغادرة؟', 'يبدأ تسجيل الوصول ٣ مساءً وتسجيل المغادرة ١٢ ظهراً في جميع الفروع. مكتب الاستقبال يعمل ٢٤ ساعة لاستقبال الرحلات المتأخرة.', 'What are check-in and check-out times?', 'Check-in starts at 3:00 PM and check-out is by 12:00 PM across all branches. Our front desk operates 24/7 for late arrivals.'],
       ['هل يمكنني الحجز مباشرة والدفع في الفرع؟', 'نعم، احجز عبر الموقع واحصل على تأكيد فوري مع إلغاء مجاني على السعر القياسي، وادفع عند الوصول في الفرع بدون الحاجة لإدخال بطاقة ائتمان.', 'Can I book online and pay at the hotel?', 'Yes, book directly for instant confirmation with free cancellation on standard rates, and pay upon arrival with no credit card required.'],
-      ['ما الهوية المطلوبة عند تسجيل الوصول؟', 'الهوية الوطنية السعودية أو الإقامة السارية، أو جواز السفر لحاملي تأشيرة السياحة أو العمرة وفق أنظمة وزارة السياحة.', 'What ID is required at check-in?', 'Saudi National ID, valid Iqama, or passport for Tourist/Umrah visa holders as per Ministry of Tourism regulations.'],
+      ['هل أستطيع تعديل أو إلغاء حجزي من الموقع؟', 'نعم، اضغط على زر "إدارة حجزي" وأدخل رقم الحجز ورقم جوالك لتعديل التواريخ أو عدد الضيوف أو إلغاء الحجز مجاناً في أي وقت قبل تسجيل الدخول.', 'Can I modify or cancel my booking online?', 'Yes, click "My Booking", enter your Booking Reference ID and phone number to update dates, guests, or cancel for free anytime before check-in.'],
       ['أي فرع هو الأقرب لمطار الملك عبدالعزيز بجدة؟', 'بيست تريب باريس (للحجز اليومي) وبيست تريب سيتي زون (للإقامة الشهرية) في حي النزهة على بعد ٧ إلى ٨ دقائق فقط من المطار.', 'Which branch is closest to Jeddah Airport?', 'Best Trip Paris (daily stays) and City Zone (monthly stays) in Al-Nuzhah District are only 7–8 minutes from the airport.']
     ];
 
     let roomsState = [...DEFAULT_ROOMS], photosState = {}, bookingsState = [], currentUser = null;
+    let activeGuestBooking = null;
     const slideIndexes = {};
     let currentBranchFilter = 'all', activeGalleryPhotos = [], activeGalleryIndex = 0, activeLandmarkId = 'andalus';
     let secretTapCount = 0, secretTapTimer = null, toastTimer = null;
@@ -772,14 +862,17 @@
     function rTitle(r) { return currentLang === 'en' ? (ROOM_EN[r.id]?.[0] || r.title) : r.title; }
     function rBeds(r) { return currentLang === 'en' ? (ROOM_EN[r.id]?.[1] || r.beds) : r.beds; }
     function curLabel() { return currentLang === 'en' ? 'SAR' : 'ر.س'; }
+    function monthLabel(m) {
+      if (currentLang === 'en') return `${m} ${m === 1 ? 'Month' : 'Months'} (${m * 30} Nights)`;
+      return `${m === 1 ? 'شهر واحد' : (m === 2 ? 'شهران' : (m <= 10 ? m + ' أشهر' : m + ' شهراً'))} (${m * 30} ليلة)`;
+    }
 
     function populateLanguageSelects() {
       const en = currentLang === 'en';
       const curHeroB = document.getElementById('heroBranch').value || 'all';
       const curRmB = document.getElementById('roomBranchFilter').value || 'all';
-      const branchOpts = `<option value="all">${en ? 'All Branches (7)' : 'جميع الفروع (7 فروع)'}</option>` +
+      document.getElementById('heroBranch').innerHTML = `<option value="all">${en ? 'All Branches (7)' : 'جميع الفروع (7 فروع)'}</option>` +
         BRANCHES.map(b => `<option value="${b.id}">${bName(b)} — ${bCity(b)} (${en ? b.stayLabelEn : b.stayLabel})</option>`).join('');
-      document.getElementById('heroBranch').innerHTML = branchOpts;
       document.getElementById('heroBranch').value = curHeroB;
 
       document.getElementById('roomBranchFilter').innerHTML = `<option value="all">${en ? 'All Branches' : 'كل الفروع'}</option>` +
@@ -788,8 +881,11 @@
 
       const adOpts = [1,2,3,4,5,6].map(n => `<option value="${n}" ${n===2?'selected':''}>${n} ${en ? (n===1?'Adult':'Adults') : (n===1?'بالغ':'بالغين')}</option>`).join('');
       const chOpts = [0,1,2,3,4].map(n => `<option value="${n}" ${n===0?'selected':''}>${n} ${en ? (n===1?'Child':'Children') : (n===1?'طفل':'أطفال')}</option>`).join('');
-      ['heroAdults', 'bkAdults'].forEach(id => { const el = document.getElementById(id), v = el.value || '2'; el.innerHTML = adOpts; el.value = v; });
-      ['heroChildren', 'bkChildren'].forEach(id => { const el = document.getElementById(id), v = el.value || '0'; el.innerHTML = chOpts; el.value = v; });
+      ['heroAdults', 'bkAdults', 'mbEditAdults'].forEach(id => { const el = document.getElementById(id); if (el) { const v = el.value || '2'; el.innerHTML = adOpts; el.value = v; } });
+      ['heroChildren', 'bkChildren', 'mbEditChildren'].forEach(id => { const el = document.getElementById(id); if (el) { const v = el.value || '0'; el.innerHTML = chOpts; el.value = v; } });
+
+      const mOpts = Array.from({length: 12}, (_, i) => i + 1).map(m => `<option value="${m}">${monthLabel(m)}</option>`).join('');
+      ['bkMonths', 'mbEditMonths'].forEach(id => { const el = document.getElementById(id); if (el) { const v = el.value || '1'; el.innerHTML = mOpts; el.value = v; } });
 
       document.getElementById('bkName').placeholder = en ? 'e.g. Abdullah Al-Otaibi' : 'مثال: عبدالله العتيبي';
       document.getElementById('bkNotes').placeholder = en ? 'e.g. Late arrival at 2:00 AM' : 'مثال: وصول متأخر الساعة ٢ فجراً';
@@ -825,7 +921,7 @@
     }
 
     function syncFloatingWa() {
-      const ids = ['brochureModal', 'galleryModal', 'bookingModal', 'pwaGuideModal', 'adminAuthModal', 'adminDashboard'];
+      const ids = ['brochureModal', 'galleryModal', 'bookingModal', 'manageBookingModal', 'pwaGuideModal', 'adminAuthModal', 'adminDashboard'];
       document.getElementById('floatingWaBtn').classList.toggle('hidden', ids.some(id => !document.getElementById(id).classList.contains('hidden')));
     }
 
@@ -836,8 +932,7 @@
     }
 
     function handleSecretLogoTap() {
-      secretTapCount++;
-      clearTimeout(secretTapTimer);
+      secretTapCount++; clearTimeout(secretTapTimer);
       if (secretTapCount >= 5) { secretTapCount = 0; openAdminAuth(); return; }
       secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1600);
     }
@@ -861,28 +956,14 @@
     function closePwaGuideModal() { document.getElementById('pwaGuideModal').classList.add('hidden'); syncFloatingWa(); }
 
     function applyBrandAssets() {
-      const logoUrl = photosState['site_logo']?.[0]?.url || '';
-      const heroBgUrl = photosState['hero_bg']?.[0]?.url || '';
-      const brochurePdfUrl = photosState['brochure_pdf']?.[0]?.url || '';
-
+      const logoUrl = photosState['site_logo']?.[0]?.url || '', heroBgUrl = photosState['hero_bg']?.[0]?.url || '', brochurePdfUrl = photosState['brochure_pdf']?.[0]?.url || '';
       initPwaAssets(logoUrl);
-
-      ['headerLogoImg', 'footerLogoImg', 'brochureLogoImg'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) { el.src = logoUrl; el.classList.toggle('hidden', !logoUrl); }
-      });
-      ['headerLogoFallback', 'footerLogoFallback', 'brochureLogoFallback'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.toggle('hidden', !!logoUrl);
-      });
-
+      ['headerLogoImg', 'footerLogoImg', 'brochureLogoImg'].forEach(id => { const el = document.getElementById(id); if (el) { el.src = logoUrl; el.classList.toggle('hidden', !logoUrl); } });
+      ['headerLogoFallback', 'footerLogoFallback', 'brochureLogoFallback'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !!logoUrl); });
       const heroLogoCard = document.getElementById('heroLogoCard'), heroLogoImg = document.getElementById('heroLogoImg');
-      if (logoUrl) { heroLogoImg.src = logoUrl; heroLogoCard.classList.add('lg:flex'); }
-      else { heroLogoCard.classList.remove('lg:flex'); }
-
+      if (logoUrl) { heroLogoImg.src = logoUrl; heroLogoCard.classList.add('lg:flex'); } else heroLogoCard.classList.remove('lg:flex');
       const heroBgEl = document.getElementById('heroBgImg');
       if (heroBgUrl) { heroBgEl.src = heroBgUrl; heroBgEl.classList.remove('hidden'); } else heroBgEl.classList.add('hidden');
-
       const pdfBtn = document.getElementById('brochurePdfDownloadBtn');
       if (brochurePdfUrl) { pdfBtn.href = brochurePdfUrl; pdfBtn.classList.remove('hidden'); } else pdfBtn.classList.add('hidden');
     }
@@ -916,9 +997,7 @@
         data.forEach(p => { if (!grouped[p.target_key]) grouped[p.target_key] = []; grouped[p.target_key].push({ id: p.id, url: p.url }); });
         photosState = grouped;
       }
-      applyBrandAssets();
-      renderBranches();
-      renderRooms();
+      applyBrandAssets(); renderBranches(); renderRooms();
       if (!document.getElementById('adminDashboard').classList.contains('hidden')) renderPhotosManager();
     }
 
@@ -931,8 +1010,7 @@
           adults: b.adults, children: b.children, checkIn: b.check_in, checkOut: b.check_out, nights: b.nights,
           total: Number(b.total), status: b.status, notes: b.notes || ''
         }));
-        updatePendingBadge();
-        renderAdminTable();
+        updatePendingBadge(); renderAdminTable();
       }
     }
 
@@ -956,12 +1034,9 @@
     }
 
     function openGalleryModal(key, title, fallback) {
-      activeGalleryPhotos = getPhotoUrls(key, fallback);
-      activeGalleryIndex = slideIndexes[key] || 0;
+      activeGalleryPhotos = getPhotoUrls(key, fallback); activeGalleryIndex = slideIndexes[key] || 0;
       document.getElementById('galleryTitle').textContent = title;
-      updateGalleryModal();
-      document.getElementById('galleryModal').classList.remove('hidden');
-      syncFloatingWa();
+      updateGalleryModal(); document.getElementById('galleryModal').classList.remove('hidden'); syncFloatingWa();
     }
     function updateGalleryModal() {
       const img = document.getElementById('galleryMainImg');
@@ -977,11 +1052,9 @@
 
     function renderBranches(filter = currentBranchFilter) {
       currentBranchFilter = filter;
-      const en = currentLang === 'en';
-      const items = filter === 'all' ? BRANCHES : BRANCHES.filter(b => b.stayType === filter);
+      const en = currentLang === 'en', items = filter === 'all' ? BRANCHES : BRANCHES.filter(b => b.stayType === filter);
       document.getElementById('branchesGrid').innerHTML = items.map(b => {
-        const photos = getPhotoUrls(b.id, b.img), idx = (slideIndexes[b.id] || 0) % photos.length, multi = photos.length > 1;
-        const hList = en ? b.highlightsEn : b.highlights;
+        const photos = getPhotoUrls(b.id, b.img), idx = (slideIndexes[b.id] || 0) % photos.length, multi = photos.length > 1, hList = en ? b.highlightsEn : b.highlights;
         return `
         <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-gold-500/15 hover:shadow-xl transition flex flex-col">
           <div onclick="openGalleryModal('${b.id}', '${esc(bName(b))}', '${b.img}')" class="aspect-[16/10] w-full card-fallback relative flex items-end p-4 text-white overflow-hidden cursor-pointer group">
@@ -1025,13 +1098,13 @@
     }
 
     function renderRooms() {
-      const en = currentLang === 'en';
-      const filter = document.getElementById('roomBranchFilter').value || 'all';
+      const en = currentLang === 'en', filter = document.getElementById('roomBranchFilter').value || 'all';
       const list = filter === 'all' ? roomsState : roomsState.filter(r => r.branchId === filter);
       document.getElementById('roomsGrid').innerHTML = list.map(r => {
         const branch = BRANCHES.find(b => b.id === r.branchId) || { name: r.branchId, nameEn: r.branchId, city: '', cityEn: '', stayType: 'daily' };
         const photos = getPhotoUrls(r.id, r.img), idx = (slideIndexes[r.id] || 0) % photos.length, multi = photos.length > 1;
-        const isAvailable = r.available !== false, isMonthly = branch.stayType === 'monthly';
+        const isAvailable = r.available !== false, monthly = branch.stayType === 'monthly';
+        const unitLbl = monthly ? (en ? 'month' : 'شهر') : (en ? 'night' : 'ليلة');
         return `
           <div class="bg-sand rounded-2xl overflow-hidden border border-gold-500/20 hover:border-gold-500 transition flex flex-col justify-between ${!isAvailable ? 'opacity-75' : ''}">
             <div>
@@ -1052,12 +1125,12 @@
                 <div class="text-[11px] font-bold text-gold-600 mb-1">${bName(branch)} • ${bCity(branch)}</div>
                 <h3 class="font-extrabold text-base text-navy-900 mb-2">${esc(rTitle(r))}</h3>
                 <div class="text-xs text-gray-600 mb-2">${en ? 'Bedding:' : 'توزيع الأسرّة:'} <strong class="text-navy-900">${esc(rBeds(r))}</strong></div>
-                ${isMonthly ? `<div class="text-[11px] text-navy-800 bg-gold-100 inline-block px-2.5 py-1 rounded-md font-semibold">${en ? 'Monthly est. (30 nights):' : 'تقدير الشهر (30 ليلة):'} ${(Number(r.price) * 30).toFixed(0)} ${curLabel()} ${en ? 'excl. tax' : 'قبل الضريبة'}</div>` : ''}
+                ${monthly ? `<div class="text-[11px] text-navy-800 bg-gold-100 inline-block px-2.5 py-1 rounded-md font-semibold">${en ? 'Monthly Rate (30 Nights) • No Annual Lease' : 'إيجار شهري (30 ليلة) • بدون عقد سنوي'}</div>` : ''}
               </div>
             </div>
             <div class="px-5 pb-5 pt-3 border-t border-gray-200/70 flex items-center justify-between">
               <div>
-                <div class="text-lg font-extrabold text-navy-900">${Number(r.price).toFixed(2)} <span class="text-xs font-bold">${curLabel()} / ${en ? 'night' : 'ليلة'}</span></div>
+                <div class="text-lg font-extrabold text-navy-900">${Number(r.price).toFixed(2)} <span class="text-xs font-bold">${curLabel()} / ${unitLbl}</span></div>
                 <div class="text-[10px] text-gray-500">${en ? '+ 15% VAT + 2.5% City Tax' : '+ 15% ضريبة قيمة مضافة + 2.5% بلدية'}</div>
               </div>
               ${isAvailable
@@ -1069,8 +1142,7 @@
     }
 
     function renderLandmarks(activeId = activeLandmarkId) {
-      activeLandmarkId = activeId;
-      const en = currentLang === 'en';
+      activeLandmarkId = activeId; const en = currentLang === 'en';
       document.getElementById('landmarkTabs').innerHTML = Object.keys(LANDMARKS).map(id => {
         const branch = BRANCHES.find(b => b.id === id);
         const shortName = en ? bName(branch).replace('Best Trip ', '').replace(' Serviced Apartments', '').replace(' Hotel', '') : branch.name.replace('بيست تريب ', '').replace(' للشقق المخدومة', '');
@@ -1096,8 +1168,8 @@
     function setDefaultDates() {
       const today = new Date(), tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
       const tStr = formatLocalDate(today), tmStr = formatLocalDate(tomorrow);
-      ['heroCheckIn', 'bkCheckIn'].forEach(id => { const el = document.getElementById(id); el.min = tStr; el.value = tStr; });
-      ['heroCheckOut', 'bkCheckOut'].forEach(id => { const el = document.getElementById(id); el.min = tmStr; el.value = tmStr; });
+      ['heroCheckIn', 'bkCheckIn', 'mbEditCheckIn'].forEach(id => { const el = document.getElementById(id); if (el) { el.min = tStr; el.value = tStr; } });
+      ['heroCheckOut', 'bkCheckOut', 'mbEditCheckOut'].forEach(id => { const el = document.getElementById(id); if (el) { el.min = tmStr; el.value = tmStr; } });
     }
 
     function syncDatePair(inId, outId) {
@@ -1117,8 +1189,7 @@
 
     function handleHeroSearch(e) {
       e.preventDefault();
-      const en = currentLang === 'en';
-      const b = document.getElementById('heroBranch').value, checkIn = document.getElementById('heroCheckIn').value, checkOut = document.getElementById('heroCheckOut').value;
+      const en = currentLang === 'en', b = document.getElementById('heroBranch').value, checkIn = document.getElementById('heroCheckIn').value, checkOut = document.getElementById('heroCheckOut').value;
       const adults = document.getElementById('heroAdults').value, children = document.getElementById('heroChildren').value;
       document.getElementById('bkCheckIn').value = checkIn; document.getElementById('bkCheckOut').value = checkOut;
       document.getElementById('bkAdults').value = adults; document.getElementById('bkChildren').value = children;
@@ -1130,6 +1201,7 @@
       document.getElementById('rooms').scrollIntoView({ behavior: 'smooth' });
     }
 
+    // ==================== نظام الحجز (يومي + شهري) ====================
     function openBookingModal(branchId = 'paris', roomId = null) {
       document.getElementById('bookingFormContainer').classList.remove('hidden');
       document.getElementById('bookingSuccessContainer').classList.add('hidden');
@@ -1148,37 +1220,56 @@
     }
 
     function syncRoomOptions(preferredRoomId = null) {
-      const en = currentLang === 'en';
-      const bId = document.getElementById('bkBranch').value, branch = BRANCHES.find(b => b.id === bId);
-      document.getElementById('monthlyQuickBar').classList.toggle('hidden', branch?.stayType !== 'monthly');
+      const en = currentLang === 'en', bId = document.getElementById('bkBranch').value, monthly = isMonthlyBranch(bId);
+      document.getElementById('bkMonthsWrap').classList.toggle('hidden', !monthly);
+      const outEl = document.getElementById('bkCheckOut');
+      outEl.readOnly = monthly;
+      outEl.classList.toggle('bg-gray-100', monthly);
+
       const branchRooms = roomsState.filter(r => r.branchId === bId && r.available !== false);
       const list = branchRooms.length ? branchRooms : roomsState.filter(r => r.available !== false);
       const bkRoom = document.getElementById('bkRoom'), submitBtn = document.getElementById('bkSubmitBtn');
+      const unitTxt = monthly ? (en ? '/mo' : '/شهر') : (en ? '/night' : '/ليلة');
       if (!list.length) { bkRoom.innerHTML = `<option value="">${en ? 'No units available' : 'لا توجد وحدات متاحة حالياً'}</option>`; submitBtn.disabled = true; }
       else {
-        bkRoom.innerHTML = list.map(r => `<option value="${r.id}">${esc(rTitle(r))} (${r.price} ${curLabel()})</option>`).join('');
+        bkRoom.innerHTML = list.map(r => `<option value="${r.id}">${esc(rTitle(r))} (${r.price} ${curLabel()}${unitTxt})</option>`).join('');
         if (preferredRoomId && list.some(r => r.id === preferredRoomId)) bkRoom.value = preferredRoomId;
         submitBtn.disabled = false;
       }
-      recalculateBooking();
+      if (monthly) applyMonthlyStay(); else recalculateBooking();
+    }
+
+    function onBookingCheckInChange() {
+      if (isMonthlyBranch(document.getElementById('bkBranch').value)) applyMonthlyStay();
+      else { syncDatePair('bkCheckIn', 'bkCheckOut'); recalculateBooking(); }
     }
 
     function applyMonthlyStay() {
       const inEl = document.getElementById('bkCheckIn'), outEl = document.getElementById('bkCheckOut');
+      const months = Number(document.getElementById('bkMonths').value || 1);
       const dIn = new Date((inEl.value || formatLocalDate(new Date())) + 'T00:00:00'), dOut = new Date(dIn);
-      dOut.setDate(dOut.getDate() + 30); outEl.value = formatLocalDate(dOut);
+      dOut.setDate(dOut.getDate() + (months * 30));
+      outEl.value = formatLocalDate(dOut);
       recalculateBooking();
     }
 
     function recalculateBooking() {
-      const en = currentLang === 'en', cur = curLabel();
+      const en = currentLang === 'en', cur = curLabel(), bId = document.getElementById('bkBranch').value, monthly = isMonthlyBranch(bId);
       const room = roomsState.find(r => r.id === document.getElementById('bkRoom').value);
       if (!room) return { nights: 1, total: 0 };
-      const d1 = new Date(document.getElementById('bkCheckIn').value + 'T00:00:00'), d2 = new Date(document.getElementById('bkCheckOut').value + 'T00:00:00');
-      let nights = Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24));
-      if (isNaN(nights) || nights < 1) nights = 1;
-      const subtotal = Number(room.price) * nights, vat = subtotal * 0.15, cityTax = subtotal * 0.025, total = subtotal + vat + cityTax;
-      document.getElementById('bkNightsLabel').textContent = en ? `${nights} ${nights === 1 ? 'Night' : 'Nights'}` : `${nights} ${nights === 1 ? 'ليلة' : (nights <= 10 ? 'ليالٍ' : 'ليلة')}`;
+      let nights = 1, qty = 1;
+      if (monthly) {
+        qty = Number(document.getElementById('bkMonths').value || 1);
+        nights = qty * 30;
+        document.getElementById('bkNightsLabel').textContent = monthLabel(qty);
+      } else {
+        const d1 = new Date(document.getElementById('bkCheckIn').value + 'T00:00:00'), d2 = new Date(document.getElementById('bkCheckOut').value + 'T00:00:00');
+        nights = Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24));
+        if (isNaN(nights) || nights < 1) nights = 1;
+        qty = nights;
+        document.getElementById('bkNightsLabel').textContent = en ? `${nights} ${nights === 1 ? 'Night' : 'Nights'}` : `${nights} ${nights === 1 ? 'ليلة' : (nights <= 10 ? 'ليالٍ' : 'ليلة')}`;
+      }
+      const subtotal = Number(room.price) * qty, vat = subtotal * 0.15, cityTax = subtotal * 0.025, total = subtotal + vat + cityTax;
       document.getElementById('bkSubtotalLabel').textContent = `${subtotal.toFixed(2)} ${cur}`;
       document.getElementById('bkVatLabel').textContent = `${vat.toFixed(2)} ${cur}`;
       document.getElementById('bkCityTaxLabel').textContent = `${cityTax.toFixed(2)} ${cur}`;
@@ -1205,6 +1296,9 @@
       btn.disabled = false; btn.textContent = I18N[currentLang].bkSubmit;
       if (error) { showToast(error.message, true); return; }
 
+      localStorage.setItem('besttrip_last_booking', JSON.stringify({ id: newBooking.id, phone: newBooking.phone }));
+      const durTxt = isMonthlyBranch(branchId) ? monthLabel(Math.max(1, Math.round(nights / 30))) : `${nights} ${en ? 'Nights' : 'ليالٍ'}`;
+
       document.getElementById('bookingFormContainer').classList.add('hidden');
       document.getElementById('bookingSuccessContainer').classList.remove('hidden');
       document.getElementById('successBookingId').textContent = newBooking.id;
@@ -1213,22 +1307,174 @@
         <div><strong>Unit:</strong> ${esc(rTitle(room))}</div>
         <div><strong>Guest:</strong> ${esc(newBooking.name)} (${esc(newBooking.phone)})</div>
         <div><strong>Guests:</strong> ${newBooking.adults} Adults • ${newBooking.children} Children</div>
-        <div><strong>Dates:</strong> ${newBooking.check_in} to ${newBooking.check_out} (${nights} Nights)</div>
+        <div><strong>Dates:</strong> ${newBooking.check_in} to ${newBooking.check_out} (${durTxt})</div>
         <div><strong>Total Incl. Taxes:</strong> <span class="text-gold-600 font-bold">${newBooking.total.toFixed(2)} ${cur}</span> (Pay on Arrival)</div>` : `
         <div><strong>الفرع:</strong> ${esc(branch.name)}</div>
         <div><strong>الوحدة:</strong> ${esc(room.title)}</div>
         <div><strong>الضيف:</strong> ${esc(newBooking.name)} (${esc(newBooking.phone)})</div>
         <div><strong>عدد الضيوف:</strong> ${newBooking.adults} بالغين • ${newBooking.children} أطفال</div>
-        <div><strong>من:</strong> ${newBooking.check_in} <strong>إلى:</strong> ${newBooking.check_out} (${nights} ${nights === 1 ? 'ليلة' : 'ليالٍ'})</div>
+        <div><strong>من:</strong> ${newBooking.check_in} <strong>إلى:</strong> ${newBooking.check_out} (${durTxt})</div>
         <div><strong>الإجمالي شامل الضرائب:</strong> <span class="text-gold-600 font-bold">${newBooking.total.toFixed(2)} ${cur}</span> (الدفع عند الوصول)</div>`;
       const waMsg = encodeURIComponent(en
-        ? `Hello Best Trip Hotels, Booking Ref: ${newBooking.id}\nBranch: ${bName(branch)}\nUnit: ${rTitle(room)}\nName: ${newBooking.name}\nGuests: ${newBooking.adults} Adults, ${newBooking.children} Children\nDates: ${newBooking.check_in} to ${newBooking.check_out} (${nights} Nights)\nTotal: ${newBooking.total.toFixed(2)} SAR`
-        : `مرحباً فنادق بيست تريب، تأكيد حجز رقم ${newBooking.id}\nالفرع: ${branch.name}\nالشقة: ${room.title}\nالاسم: ${newBooking.name}\nالضيوف: ${newBooking.adults} بالغين، ${newBooking.children} أطفال\nالوصول: ${newBooking.checkIn || newBooking.check_in} | المغادرة: ${newBooking.check_out} (${nights} ليلة)\nالإجمالي: ${newBooking.total.toFixed(2)} ر.س`);
+        ? `Hello Best Trip Hotels, Booking Ref: ${newBooking.id}\nBranch: ${bName(branch)}\nUnit: ${rTitle(room)}\nName: ${newBooking.name}\nGuests: ${newBooking.adults} Adults, ${newBooking.children} Children\nDates: ${newBooking.check_in} to ${newBooking.check_out} (${durTxt})\nTotal: ${newBooking.total.toFixed(2)} SAR`
+        : `مرحباً فنادق بيست تريب، تأكيد حجز رقم ${newBooking.id}\nالفرع: ${branch.name}\nالشقة: ${room.title}\nالاسم: ${newBooking.name}\nالضيوف: ${newBooking.adults} بالغين، ${newBooking.children} أطفال\nالوصول: ${newBooking.check_in} | المغادرة: ${newBooking.check_out} (${durTxt})\nالإجمالي: ${newBooking.total.toFixed(2)} ر.س`);
       document.getElementById('successWhatsappBtn').href = `https://wa.me/966547010115?text=${waMsg}`;
       if (currentUser) await loadBookingsFromDB();
     }
     function closeBookingModal() { document.getElementById('bookingModal').classList.add('hidden'); syncFloatingWa(); }
 
+    // ==================== إدارة الحجز الذاتية للعملاء ====================
+    function openManageBookingModal() {
+      resetManageSearch();
+      try {
+        const last = JSON.parse(localStorage.getItem('besttrip_last_booking') || 'null');
+        if (last?.id) document.getElementById('mbRefInput').value = last.id;
+        if (last?.phone) document.getElementById('mbPhoneInput').value = last.phone;
+      } catch {}
+      document.getElementById('manageBookingModal').classList.remove('hidden');
+      syncFloatingWa();
+    }
+    function closeManageBookingModal() { document.getElementById('manageBookingModal').classList.add('hidden'); syncFloatingWa(); }
+    function resetManageSearch() {
+      activeGuestBooking = null;
+      document.getElementById('mbSearchErr').classList.add('hidden');
+      document.getElementById('mbSearchForm').classList.remove('hidden');
+      document.getElementById('mbResultBox').classList.add('hidden');
+    }
+
+    async function lookupGuestBooking(e) {
+      if (e) e.preventDefault();
+      const en = currentLang === 'en', errEl = document.getElementById('mbSearchErr'), btn = document.getElementById('mbSearchBtn');
+      const ref = document.getElementById('mbRefInput').value.trim(), phone = document.getElementById('mbPhoneInput').value.trim();
+      errEl.classList.add('hidden'); btn.disabled = true; btn.textContent = en ? 'Searching...' : 'جاري البحث...';
+      const { data, error } = await sb.rpc('guest_lookup_booking', { p_booking_id: ref, p_phone: phone });
+      btn.disabled = false; btn.textContent = I18N[currentLang].mbSearchBtn;
+      const row = Array.isArray(data) ? data[0] : data;
+      if (error || !row) {
+        errEl.textContent = en ? 'No matching booking found. Check your Reference ID and phone number.' : 'لم يتم العثور على حجز مطابق. تأكد من رقم الحجز ورقم الجوال.';
+        errEl.classList.remove('hidden'); return;
+      }
+      activeGuestBooking = { ...row, searchPhone: phone };
+      renderManageResult();
+    }
+
+    function renderManageResult() {
+      const b = activeGuestBooking, en = currentLang === 'en', cur = curLabel();
+      const branch = BRANCHES.find(x => x.id === b.branch_id) || { name: b.branch_id, nameEn: b.branch_id };
+      const room = roomsState.find(x => x.id === b.room_id) || { title: b.room_title, id: b.room_id, price: Number(b.total) / 1.175 };
+      const statusMap = {
+        pending: [en ? 'Pending Confirmation' : 'بانتظار التأكيد', 'bg-amber-100 text-amber-800'],
+        confirmed: [en ? 'Confirmed' : 'مؤكد', 'bg-green-100 text-green-800'],
+        checked_in: [en ? 'Checked In' : 'تم تسجيل الدخول', 'bg-blue-100 text-blue-800'],
+        cancelled: [en ? 'Cancelled' : 'ملغي', 'bg-red-100 text-red-800']
+      };
+      const [stText, stCls] = statusMap[b.status] || statusMap.pending;
+      document.getElementById('mbResId').textContent = b.id;
+      const badge = document.getElementById('mbStatusBadge');
+      badge.textContent = stText; badge.className = `px-2.5 py-1 rounded-full text-[11px] font-extrabold ${stCls}`;
+
+      const monthly = isMonthlyBranch(b.branch_id);
+      const durTxt = monthly ? monthLabel(Math.max(1, Math.round(b.nights / 30))) : `${b.nights} ${en ? 'Nights' : 'ليالٍ'}`;
+      document.getElementById('mbDetailsHeader').innerHTML = `
+        <div><strong>${en ? 'Guest:' : 'الضيف:'}</strong> ${esc(b.name)}</div>
+        <div><strong>${en ? 'Branch:' : 'الفرع:'}</strong> ${esc(bName(branch))}</div>
+        <div><strong>${en ? 'Unit:' : 'الوحدة:'}</strong> ${esc(rTitle(room))}</div>
+        <div><strong>${en ? 'Stay:' : 'الإقامة:'}</strong> ${b.check_in} → ${b.check_out} (${durTxt})</div>
+        <div><strong>${en ? 'Total:' : 'الإجمالي:'}</strong> <span class="text-gold-600 font-extrabold">${Number(b.total).toFixed(2)} ${cur}</span></div>`;
+
+      const editable = b.status === 'pending' || b.status === 'confirmed';
+      document.getElementById('mbEditForm').classList.toggle('hidden', !editable);
+      document.getElementById('mbReadOnlyMsg').classList.toggle('hidden', editable);
+      if (editable) {
+        document.getElementById('mbEditCheckIn').value = b.check_in;
+        document.getElementById('mbEditCheckOutWrap').classList.toggle('hidden', monthly);
+        document.getElementById('mbEditMonthsWrap').classList.toggle('hidden', !monthly);
+        if (monthly) {
+          document.getElementById('mbEditMonths').value = String(Math.max(1, Math.min(12, Math.round(b.nights / 30))));
+          onManageMonthsChange();
+        } else {
+          document.getElementById('mbEditCheckOut').value = b.check_out;
+          syncDatePair('mbEditCheckIn', 'mbEditCheckOut');
+          recalcManageTotal();
+        }
+        document.getElementById('mbEditAdults').value = String(b.adults || 2);
+        document.getElementById('mbEditChildren').value = String(b.children || 0);
+        document.getElementById('mbEditNotes').value = b.notes || '';
+      } else {
+        document.getElementById('mbReadOnlyMsg').textContent = b.status === 'cancelled'
+          ? (en ? 'This booking has been cancelled.' : 'تم إلغاء هذا الحجز مسبقاً.')
+          : (en ? 'Guest already checked in. Please contact reception for changes.' : 'تم تسجيل الدخول — لأي تعديل يرجى التواصل مع الاستقبال.');
+      }
+
+      const waTxt = encodeURIComponent(en ? `Hello, inquiring about booking ${b.id}` : `مرحباً، استفسار بخصوص الحجز رقم ${b.id}`);
+      document.getElementById('mbWaBtn').href = `https://wa.me/966547010115?text=${waTxt}`;
+      document.getElementById('mbSearchForm').classList.add('hidden');
+      document.getElementById('mbResultBox').classList.remove('hidden');
+    }
+
+    function onManageCheckInChange() {
+      if (isMonthlyBranch(activeGuestBooking.branch_id)) onManageMonthsChange();
+      else { syncDatePair('mbEditCheckIn', 'mbEditCheckOut'); recalcManageTotal(); }
+    }
+
+    function onManageMonthsChange() {
+      const m = Number(document.getElementById('mbEditMonths').value || 1);
+      const dIn = new Date((document.getElementById('mbEditCheckIn').value || formatLocalDate(new Date())) + 'T00:00:00'), dOut = new Date(dIn);
+      dOut.setDate(dOut.getDate() + (m * 30));
+      document.getElementById('mbEditCheckOut').value = formatLocalDate(dOut);
+      recalcManageTotal();
+    }
+
+    function recalcManageTotal() {
+      if (!activeGuestBooking) return;
+      const b = activeGuestBooking, room = roomsState.find(r => r.id === b.room_id);
+      const monthly = isMonthlyBranch(b.branch_id);
+      const basePrice = room ? Number(room.price) : (Number(b.total) / 1.175 / (monthly ? Math.max(1, Math.round(b.nights / 30)) : Math.max(1, b.nights)));
+      let qty = 1;
+      if (monthly) qty = Number(document.getElementById('mbEditMonths').value || 1);
+      else {
+        const d1 = new Date(document.getElementById('mbEditCheckIn').value + 'T00:00:00'), d2 = new Date(document.getElementById('mbEditCheckOut').value + 'T00:00:00');
+        qty = Math.max(1, Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24)) || 1);
+      }
+      document.getElementById('mbLiveTotal').textContent = `${(basePrice * qty * 1.175).toFixed(2)} ${curLabel()}`;
+    }
+
+    async function saveGuestBookingEdit(e) {
+      e.preventDefault();
+      const en = currentLang === 'en', btn = document.getElementById('mbSaveBtn');
+      btn.disabled = true;
+      const { data: newTotal, error } = await sb.rpc('guest_modify_booking', {
+        p_booking_id: activeGuestBooking.id,
+        p_phone: activeGuestBooking.searchPhone,
+        p_check_in: document.getElementById('mbEditCheckIn').value,
+        p_check_out: document.getElementById('mbEditCheckOut').value,
+        p_adults: Number(document.getElementById('mbEditAdults').value || 2),
+        p_children: Number(document.getElementById('mbEditChildren').value || 0),
+        p_notes: document.getElementById('mbEditNotes').value.trim()
+      });
+      btn.disabled = false;
+      if (error || newTotal === null) {
+        showToast(en ? 'Could not update booking. Ensure dates are valid.' : 'تعذر تعديل الحجز، تأكد من صحة التواريخ.', true); return;
+      }
+      showToast(en ? 'Booking updated successfully ✓' : 'تم تحديث حجزك بنجاح ✓');
+      await lookupGuestBooking();
+      if (currentUser) await loadBookingsFromDB();
+    }
+
+    async function cancelGuestBooking() {
+      const en = currentLang === 'en';
+      if (!confirm(en ? 'Are you sure you want to cancel this booking?' : 'هل أنت متأكد من إلغاء هذا الحجز؟')) return;
+      const btn = document.getElementById('mbCancelBtn');
+      btn.disabled = true;
+      const { data: ok, error } = await sb.rpc('guest_cancel_booking', { p_booking_id: activeGuestBooking.id, p_phone: activeGuestBooking.searchPhone });
+      btn.disabled = false;
+      if (error || !ok) { showToast(en ? 'Could not cancel booking.' : 'تعذر إلغاء الحجز.', true); return; }
+      showToast(en ? 'Booking cancelled ✓' : 'تم إلغاء الحجز بنجاح ✓');
+      await lookupGuestBooking();
+      if (currentUser) await loadBookingsFromDB();
+    }
+
+    // ==================== مصادقة وإدارة المشرف ====================
     async function checkAdminSession() {
       const { data: { session } } = await sb.auth.getSession();
       currentUser = session?.user || null;
@@ -1239,14 +1485,11 @@
     async function openAdminAuth() {
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
-        currentUser = session.user;
-        document.getElementById('adminUserLabel').textContent = `مسجل كـ: ${currentUser.email}`;
-        document.getElementById('adminDashboard').classList.remove('hidden');
-        syncFloatingWa(); switchAdminTab('bookings'); return;
+        currentUser = session.user; document.getElementById('adminUserLabel').textContent = `مسجل كـ: ${currentUser.email}`;
+        document.getElementById('adminDashboard').classList.remove('hidden'); syncFloatingWa(); switchAdminTab('bookings'); return;
       }
       document.getElementById('adminLoginError').classList.add('hidden');
-      document.getElementById('adminAuthModal').classList.remove('hidden');
-      syncFloatingWa();
+      document.getElementById('adminAuthModal').classList.remove('hidden'); syncFloatingWa();
     }
     function closeAdminAuth() { document.getElementById('adminAuthModal').classList.add('hidden'); syncFloatingWa(); }
 
@@ -1257,18 +1500,12 @@
       const { data, error } = await sb.auth.signInWithPassword({ email: document.getElementById('adminEmailInput').value.trim(), password: document.getElementById('adminPassInput').value });
       btn.disabled = false; btn.textContent = 'دخول للوحة';
       if (error || !data.user) { errEl.textContent = 'البريد الإلكتروني أو كلمة المرور غير صحيحة'; errEl.classList.remove('hidden'); return; }
-      currentUser = data.user;
-      document.getElementById('adminUserLabel').textContent = `مسجل كـ: ${currentUser.email}`;
-      document.getElementById('adminAuthModal').classList.add('hidden');
-      document.getElementById('adminDashboard').classList.remove('hidden');
+      currentUser = data.user; document.getElementById('adminUserLabel').textContent = `مسجل كـ: ${currentUser.email}`;
+      document.getElementById('adminAuthModal').classList.add('hidden'); document.getElementById('adminDashboard').classList.remove('hidden');
       syncFloatingWa(); switchAdminTab('bookings');
     }
 
-    async function logoutAdmin() {
-      await sb.auth.signOut();
-      currentUser = null; bookingsState = [];
-      updatePendingBadge(); closeAdminDashboard();
-    }
+    async function logoutAdmin() { await sb.auth.signOut(); currentUser = null; bookingsState = []; updatePendingBadge(); closeAdminDashboard(); }
     function closeAdminDashboard() { document.getElementById('adminDashboard').classList.add('hidden'); syncFloatingWa(); }
 
     function switchAdminTab(tab) {
@@ -1283,10 +1520,16 @@
       if (tab === 'photos') renderPhotosManager();
     }
 
+    function updateNewRoomPriceLabel() {
+      const bId = document.getElementById('newRoomBranch').value;
+      document.getElementById('newRoomPriceLbl').textContent = isMonthlyBranch(bId) ? 'السعر / شهر (ر.س)' : 'السعر / ليلة (ر.س)';
+    }
+
     function renderAdminRooms() {
       document.getElementById('newRoomBranch').innerHTML = BRANCHES.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      updateNewRoomPriceLabel();
       document.getElementById('adminRoomsList').innerHTML = roomsState.map(r => {
-        const branch = BRANCHES.find(b => b.id === r.branchId) || { name: r.branchId }, avail = r.available !== false;
+        const branch = BRANCHES.find(b => b.id === r.branchId) || { name: r.branchId }, avail = r.available !== false, monthly = isMonthlyBranch(r.branchId);
         return `
           <div class="bg-white p-4 rounded-2xl border border-gray-200 space-y-3">
             <div class="flex items-center justify-between gap-2">
@@ -1295,7 +1538,7 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <div class="sm:col-span-2"><label class="block text-[10px] text-gray-500 font-bold mb-0.5">اسم الوحدة</label><input type="text" id="rmTitle_${r.id}" value="${esc(r.title)}" class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-bold" /></div>
-              <div><label class="block text-[10px] text-gray-500 font-bold mb-0.5">السعر / ليلة</label><input type="number" step="0.5" min="1" id="rmPrice_${r.id}" value="${r.price}" class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-bold text-navy-900" /></div>
+              <div><label class="block text-[10px] text-gray-500 font-bold mb-0.5">${monthly ? 'السعر / شهر (ر.س)' : 'السعر / ليلة (ر.س)'}</label><input type="number" step="0.5" min="1" id="rmPrice_${r.id}" value="${r.price}" class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-bold text-navy-900" /></div>
             </div>
             <div class="grid grid-cols-3 gap-2">
               <div><label class="block text-[10px] text-gray-500 font-bold mb-0.5">المساحة م²</label><input type="number" min="10" id="rmArea_${r.id}" value="${r.area}" class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs" /></div>
@@ -1341,11 +1584,7 @@
         return `
           <div class="p-4 rounded-2xl bg-sand border border-gray-200 space-y-2.5">
             <div><div class="font-bold text-xs text-navy-900">${item.label}</div><div class="text-[11px] text-gray-500">${item.sub}</div></div>
-            ${cur ? `
-              <div class="flex items-center justify-between bg-navy-950 p-2 rounded-xl border border-gray-200">
-                ${item.key === 'brochure_pdf' ? `<a href="${cur.url}" target="_blank" class="text-[11px] font-bold text-gold-400 underline px-2">عرض PDF المرفوع ✓</a>` : `<img src="${cur.url}" class="h-12 w-24 object-cover rounded" />`}
-                <button onclick="deletePhotoFromDB(${cur.id})" class="text-[11px] text-red-400 font-bold hover:underline px-2">حذف</button>
-              </div>` : `<div class="text-[11px] text-gray-400">لم يتم الرفع بعد</div>`}
+            ${cur ? `<div class="flex items-center justify-between bg-navy-950 p-2 rounded-xl border border-gray-200">${item.key === 'brochure_pdf' ? `<a href="${cur.url}" target="_blank" class="text-[11px] font-bold text-gold-400 underline px-2">عرض PDF المرفوع ✓</a>` : `<img src="${cur.url}" class="h-12 w-24 object-cover rounded" />`}<button onclick="deletePhotoFromDB(${cur.id})" class="text-[11px] text-red-400 font-bold hover:underline px-2">حذف</button></div>` : `<div class="text-[11px] text-gray-400">لم يتم الرفع بعد</div>`}
             <label class="block text-center cursor-pointer px-3 py-1.5 rounded-lg bg-navy-900 text-white text-[11px] font-bold hover:bg-navy-800">${cur ? 'تغيير الملف' : 'رفع ملف'}<input type="file" accept="${item.accept}" onchange="uploadBrandAsset('${item.key}', this)" class="hidden" /></label>
             <div class="flex gap-1"><input type="text" id="url_${item.key}" placeholder="أو الصق رابطاً مباشراً..." class="flex-1 min-w-0 rounded-lg border border-gray-200 px-2 py-1 text-[11px]" dir="ltr" /><button onclick="setSingleBrandUrl('${item.key}')" class="px-2.5 py-1 rounded-lg bg-gold-500 text-navy-950 text-[11px] font-bold">حفظ</button></div>
           </div>`;
@@ -1360,9 +1599,7 @@
               <div class="min-w-0"><div class="font-bold text-xs text-navy-900 truncate">${esc(item.label)}</div><div class="text-[11px] text-gray-500 truncate">${esc(item.sub)} • ${savedList.length ? `${savedList.length} صور مرفوعة` : 'بدون صور مرفوعة'}</div></div>
               <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-gold-100 text-gold-600 text-[11px] font-bold hover:bg-gold-500 hover:text-navy-950 transition shrink-0">+ رفع للسحابة<input type="file" accept="image/*" multiple onchange="uploadPhotosToStorage('${item.key}', this)" class="hidden" /></label>
             </div>
-            <div class="flex gap-2 overflow-x-auto pb-1">
-              ${savedList.length ? savedList.map(p => `<div class="relative w-16 h-16 rounded-xl overflow-hidden card-fallback shrink-0 border border-gray-200"><img src="${p.url}" class="w-full h-full object-cover" /><button onclick="deletePhotoFromDB(${p.id})" title="حذف" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center shadow">✕</button></div>`).join('') : `<div class="w-16 h-16 rounded-xl overflow-hidden card-fallback shrink-0 border border-gray-200"><img src="${item.fallback}" onerror="this.style.display='none'" class="w-full h-full object-cover opacity-70" /></div>`}
-            </div>
+            <div class="flex gap-2 overflow-x-auto pb-1">${savedList.length ? savedList.map(p => `<div class="relative w-16 h-16 rounded-xl overflow-hidden card-fallback shrink-0 border border-gray-200"><img src="${p.url}" class="w-full h-full object-cover" /><button onclick="deletePhotoFromDB(${p.id})" title="حذف" class="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center shadow">✕</button></div>`).join('') : `<div class="w-16 h-16 rounded-xl overflow-hidden card-fallback shrink-0 border border-gray-200"><img src="${item.fallback}" onerror="this.style.display='none'" class="w-full h-full object-cover opacity-70" /></div>`}</div>
             <div class="flex gap-1.5"><input type="text" id="url_${item.key}" placeholder="أو الصق رابط صورة مباشر (https://...)" class="flex-1 min-w-0 rounded-lg border border-gray-200 px-2.5 py-1.5 text-[11px]" dir="ltr" /><button onclick="addPhotoUrlToDB('${item.key}')" class="px-3 py-1.5 rounded-lg bg-navy-900 text-white text-[11px] font-bold shrink-0">إضافة</button></div>
           </div>`;
       }).join('');
@@ -1387,13 +1624,11 @@
     }
 
     async function uploadBrandAsset(key, input) {
-      const file = input.files?.[0];
-      if (!file) return;
+      const file = input.files?.[0]; if (!file) return;
       showToast('جاري رفع الملف للسحابة...');
       const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
       const payloadFile = isPdf ? file : await compressImageToBlob(file, true);
-      const ext = isPdf ? 'pdf' : (file.type === 'image/png' ? 'png' : 'jpg');
-      const path = `brand/${key}-${Date.now()}.${ext}`;
+      const ext = isPdf ? 'pdf' : (file.type === 'image/png' ? 'png' : 'jpg'), path = `brand/${key}-${Date.now()}.${ext}`;
       const { error: upErr } = await sb.storage.from('hotel-photos').upload(path, payloadFile, { contentType: isPdf ? 'application/pdf' : (payloadFile.type || 'image/jpeg') });
       if (upErr) { showToast('خطأ في الرفع: ' + upErr.message, true); return; }
       const { data: pub } = sb.storage.from('hotel-photos').getPublicUrl(path);
@@ -1404,20 +1639,17 @@
     }
 
     async function setSingleBrandUrl(key) {
-      const el = document.getElementById(`url_${key}`), url = el.value.trim();
-      if (!url) return;
+      const el = document.getElementById(`url_${key}`), url = el.value.trim(); if (!url) return;
       await sb.from('gallery_photos').delete().eq('target_key', key);
       const { error } = await sb.from('gallery_photos').insert([{ target_key: key, url }]);
       if (error) showToast(error.message, true); else { el.value = ''; await loadPhotosFromDB(); showToast('تم الحفظ بنجاح ✓'); }
     }
 
     async function uploadPhotosToStorage(key, input) {
-      const files = Array.from(input.files || []);
-      if (!files.length) return;
+      const files = Array.from(input.files || []); if (!files.length) return;
       showToast('جاري رفع الصور...');
       for (const file of files) {
-        const blob = await compressImageToBlob(file);
-        const path = `${key}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+        const blob = await compressImageToBlob(file), path = `${key}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
         const { error: upErr } = await sb.storage.from('hotel-photos').upload(path, blob, { contentType: 'image/jpeg' });
         if (upErr) { showToast('خطأ في الرفع: ' + upErr.message, true); continue; }
         const { data: pub } = sb.storage.from('hotel-photos').getPublicUrl(path);
@@ -1427,8 +1659,7 @@
     }
 
     async function addPhotoUrlToDB(key) {
-      const el = document.getElementById(`url_${key}`), url = el.value.trim();
-      if (!url) return;
+      const el = document.getElementById(`url_${key}`), url = el.value.trim(); if (!url) return;
       const { error } = await sb.from('gallery_photos').insert([{ target_key: key, url }]);
       if (error) showToast(error.message, true); else { el.value = ''; await loadPhotosFromDB(); showToast('تمت إضافة الصورة ✓'); }
     }
@@ -1461,13 +1692,14 @@
       document.getElementById('adminTableBody').innerHTML = filtered.length ? filtered.map(b => {
         const branch = BRANCHES.find(x => x.id === b.branchId) || { name: b.branchId }, room = roomsState.find(x => x.id === b.roomId) || { title: b.roomTitle || 'وحدة فندقية' };
         const guestPhoneClean = b.phone.replace(/^0/, '966'), guestsLabel = `${b.adults || 2} بالغين` + (b.children ? ` • ${b.children} أطفال` : '');
+        const dur = isMonthlyBranch(b.branchId) ? `${Math.max(1, Math.round(b.nights / 30))} شهر (${b.nights} ليلة)` : `${b.nights} ليالٍ`;
         const waConfirm = encodeURIComponent(`مرحباً ${b.name}، نؤكد لكم حجزكم رقم ${b.id} في ${branch.name} بتاريخ ${b.checkIn}. نتمنى لكم إقامة سعيدة.`);
         return `
           <tr class="hover:bg-sand/60">
             <td class="p-4 font-bold text-navy-900">${esc(b.id)}</td>
             <td class="p-4"><div class="font-bold">${esc(b.name)}</div><div class="text-gray-500" dir="ltr">${esc(b.phone)}</div><div class="text-[11px] text-navy-700 font-semibold mt-0.5">${guestsLabel}</div>${b.notes ? `<div class="text-[11px] text-amber-700 mt-0.5">ملاحظة: ${esc(b.notes)}</div>` : ''}</td>
             <td class="p-4"><div class="font-bold">${esc(branch.name)}</div><div class="text-gray-500">${esc(room.title)}</div></td>
-            <td class="p-4"><div>دخول: <strong>${b.checkIn}</strong></div><div>خروج: <strong>${b.checkOut}</strong> (${b.nights} ليالٍ)</div></td>
+            <td class="p-4"><div>دخول: <strong>${b.checkIn}</strong></div><div>خروج: <strong>${b.checkOut}</strong> (${dur})</div></td>
             <td class="p-4 font-extrabold text-gold-600">${Number(b.total).toFixed(2)} ر.س</td>
             <td class="p-4"><select onchange="updateBookingStatus('${b.id}', this.value)" class="px-2.5 py-1.5 rounded-lg font-bold text-[11px] ${statusBadge[b.status] || statusBadge.pending} border-0 cursor-pointer"><option value="pending" ${b.status === 'pending' ? 'selected' : ''}>بانتظار التأكيد</option><option value="confirmed" ${b.status === 'confirmed' ? 'selected' : ''}>مؤكد</option><option value="checked_in" ${b.status === 'checked_in' ? 'selected' : ''}>تم تسجيل الدخول</option><option value="cancelled" ${b.status === 'cancelled' ? 'selected' : ''}>ملغي</option></select></td>
             <td class="p-4"><div class="flex items-center gap-2"><a href="https://wa.me/${guestPhoneClean}?text=${waConfirm}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-green-600 text-white font-bold text-[11px] hover:bg-green-700">واتساب</a><button onclick="deleteBooking('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold text-[11px] hover:bg-red-100">حذف</button></div></td>
@@ -1484,8 +1716,7 @@
       });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }));
-      a.download = 'besttrip-bookings.csv';
-      a.click();
+      a.download = 'besttrip-bookings.csv'; a.click();
     }
 
     (async function initApp() {
