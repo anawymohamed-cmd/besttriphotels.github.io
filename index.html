@@ -598,6 +598,7 @@
         <button onclick="switchAdminTab('photos')" id="tabPhotosBtn" class="px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold">الهوية والصور</button>
         <button onclick="switchAdminTab('promos')" id="tabPromosBtn" class="admin-super-only px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold">أكواد الخصم</button>
 <button onclick="switchAdminTab('audit')" id="tabAuditBtn" class="admin-super-only px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold">سجل المراقبة</button>
+        <button type="button" data-admin-tab="reviews" onclick="switchAdminTab('reviews')" class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-100 text-navy-900">التقييمات</button>
         <button onclick="switchAdminTab('ops')" id="tabOpsBtn" class="px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold">الخصومات والموظفين</button>
         <button onclick="logoutAdmin()" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-amber-300 text-xs font-bold">خروج</button>
         <button onclick="closeAdminDashboard()" class="px-3 py-2 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-200 text-xs font-bold">الموقع</button>
@@ -1634,6 +1635,9 @@ const panels = { bookings: ['adminBookingsPanel', 'tabBookingsBtn'], rooms: ['ad
   if (tab === 'audit' && typeof loadAuditLogs === 'function') loadAuditLogs();
   if (tab === 'ops' && typeof loadAdminOps === 'function') loadAdminOps();
     }
+    const reviewsPanel = document.getElementById('adminTabReviews');
+if (reviewsPanel) reviewsPanel.classList.toggle('hidden', tab !== 'reviews');
+if (tab === 'reviews') loadAdminReviews();
 
     function updateNewRoomPriceLabel() {
       const bId = document.getElementById('newRoomBranch').value;
@@ -2105,6 +2109,71 @@ async function submitGuestReview(e) {
   await loadReviews();
   if (typeof renderBranches === 'function') renderBranches();
   showToast('شكراً لتقييمك ✓');
+}
+async function loadAdminReviews() {
+  const box = document.getElementById('adminReviewsList');
+  if (!box || !sb) return;
+  const { data, error } = await sb
+    .from('reviews')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (error) {
+    box.innerHTML = `<div class="py-3 text-red-600">${esc(error.message)}</div>`;
+    return;
+  }
+  if (!data || !data.length) {
+    box.innerHTML = `<div class="py-4 text-gray-500">لا توجد تقييمات حتى الآن.</div>`;
+    return;
+  }
+  box.innerHTML = data.map(r => {
+    const branch = BRANCHES.find(b => b.id === r.branch_id)?.name || r.branch_id || '-';
+    const badge = r.is_approved
+      ? '<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-700 font-bold">ظاهر</span>'
+      : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">مخفي</span>';
+    return `
+      <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="space-y-1">
+          <div class="font-bold text-navy-950">${esc(r.guest_name || 'ضيف')} • ★ ${Number(r.rating || 0)}/5 ${badge}</div>
+          <div class="text-gray-500">الفرع: ${esc(branch)}${r.booking_id ? ` • حجز: ${esc(r.booking_id)}` : ''}</div>
+          ${r.comment ? `<div class="text-gray-700">${esc(r.comment)}</div>` : ''}
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="toggleReviewApproval('${esc(r.id)}', ${!r.is_approved})" class="px-3 py-1.5 rounded-lg bg-navy-900 text-white font-bold">
+            ${r.is_approved ? 'إخفاء' : 'اعتماد'}
+          </button>
+          <button type="button" onclick="deleteReview('${esc(r.id)}')" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 font-bold">حذف</button>
+        </div>
+      </div>
+      <div id="adminTabReviews" data-admin-panel="reviews" class="hidden space-y-3">
+  <div class="bg-white p-5 rounded-2xl border border-gray-200 space-y-3">
+    <div class="flex items-center justify-between">
+      <h3 class="font-extrabold text-base text-navy-900">إدارة التقييمات</h3>
+      <button type="button" onclick="loadAdminReviews()" class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-navy-900 text-xs font-bold">تحديث</button>
+    </div>
+    <div id="adminReviewsList" class="divide-y divide-gray-100 text-xs"></div>
+  </div>
+</div>
+    `;
+  }).join('');
+}
+
+async function toggleReviewApproval(id, nextState) {
+  if (!sb) return;
+  const { error } = await sb.from('reviews').update({ is_approved: nextState }).eq('id', id);
+  if (error) return showToast(error.message, true);
+  await Promise.all([loadReviews(), loadAdminReviews()]);
+  if (typeof renderBranches === 'function') renderBranches();
+  showToast(nextState ? 'تم اعتماد التقييم' : 'تم إخفاء التقييم');
+}
+
+async function deleteReview(id) {
+  if (!sb) return;
+  const { error } = await sb.from('reviews').delete().eq('id', id);
+  if (error) return showToast(error.message, true);
+  await Promise.all([loadReviews(), loadAdminReviews()]);
+  if (typeof renderBranches === 'function') renderBranches();
+  showToast('تم حذف التقييم');
 }
     
     (async function initApp() {
