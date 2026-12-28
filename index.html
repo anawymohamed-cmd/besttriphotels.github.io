@@ -1635,10 +1635,7 @@ const panels = { bookings: ['adminBookingsPanel', 'tabBookingsBtn'], rooms: ['ad
   if (tab === 'audit' && typeof loadAuditLogs === 'function') loadAuditLogs();
   if (tab === 'ops' && typeof loadAdminOps === 'function') loadAdminOps();
     }
-    const reviewsPanel = document.getElementById('adminTabReviews');
-if (reviewsPanel) reviewsPanel.classList.toggle('hidden', tab !== 'reviews');
-if (tab === 'reviews') loadAdminReviews();
-
+    
     function updateNewRoomPriceLabel() {
       const bId = document.getElementById('newRoomBranch').value;
       document.getElementById('newRoomPriceLbl').textContent = isMonthlyBranch(bId) ? 'السعر / شهر (ر.س)' : 'السعر / ليلة (ر.س)';
