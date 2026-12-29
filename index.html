@@ -1218,6 +1218,10 @@ if (!error && data && data.length) roomsState = data.map(r => ({ id: r.id, branc
         const sOut = document.getElementById('heroCheckOut')?.value;
         const availUnits = getRoomAvailableUnitsForRange(r, sIn, sOut);
         const isAvailable = (r.available !== false) && availUnits > 0;
+        const monthly = branch.stayType === 'monthly' || isMonthlyBranch(r.branchId);
+const unitLbl = monthly ? (en ? 'month' : 'شهر') : (en ? 'night' : 'ليلة');
+const shownPrice = typeof getDisplayedUnitPrice === 'function' ? getDisplayedUnitPrice(r.price) : r.price;
+
         return `<div class="bg-sand rounded-2xl overflow-hidden border border-gold-500/20 hover:border-gold-500 transition flex flex-col justify-between ${!isAvailable ? 'opacity-75' : ''}">
           <div>
             <div onclick="openGalleryModal('${r.id}', '${esc(rTitle(r))}', '${r.img}')" class="aspect-[16/10] w-full card-fallback relative flex items-end p-4 text-white cursor-pointer overflow-hidden group">
