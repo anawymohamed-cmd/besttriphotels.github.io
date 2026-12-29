@@ -1675,7 +1675,8 @@ if (!error && data && data.length) roomsState = data.map(r => ({ id: r.id, branc
     }
     async function addNewRoom(e) {
       e.preventDefault();
-      const row = { id: 'r_' + Date.now(), branch_id: document.getElementById('newRoomBranch').value, title: document.getElementById('newRoomTitle').value.trim(), area: Number(document.getElementById('newRoomArea').value) || 60, price: Number(document.getElementById('newRoomPrice').value) || 120, beds: document.getElementById('newRoomBeds').value.trim() || 'سرير مزدوج', available: true, img: 'images/paris.jpg' units_count: 5};
+      const row = { id: 'r_' + Date.now(), branch_id: document.getElementById('newRoomBranch').value, title: document.getElementById('newRoomTitle').value.trim(), area: Number(document.getElementById('newRoomArea').value) || 60, price: Number(document.getElementById('newRoomPrice').value) || 120, beds: document.getElementById('newRoomBeds').value.trim() || 'سرير مزدوج', available: true, img: 'images/paris.jpg', units_count: 5};
+
       const { error } = await sb.from('rooms').insert([row]);
       if (error) showToast(error.message, true); else { e.target.reset(); await loadRoomsFromDB(); await logAudit('إضافة شقة', row.title); showToast('تمت الإضافة ✓'); }
     }
