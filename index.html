@@ -649,6 +649,43 @@
             <input type="date" id="adminDateTo" onchange="renderAdminTable()" class="rounded-xl border border-gray-200 px-3 py-1.5 text-xs font-semibold">
           </div>
           <button type="button" onclick="clearAdminDateFilter()" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-navy-900 font-bold text-xs">مسح التاريخ</button>
+          <!-- بطاقات الإحصائيات -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+  <div class="bg-white rounded-2xl border border-gray-200 p-4">
+    <div class="text-xs text-gray-500">إجمالي الحجوزات</div>
+    <div id="kpiTotal" class="text-xl font-extrabold text-navy-900 mt-1">0</div>
+  </div>
+  <div class="bg-white rounded-2xl border border-gray-200 p-4">
+    <div class="text-xs text-gray-500">بانتظار التأكيد</div>
+    <div id="kpiPending" class="text-xl font-extrabold text-amber-700 mt-1">0</div>
+  </div>
+  <div class="bg-white rounded-2xl border border-gray-200 p-4">
+    <div class="text-xs text-gray-500">مؤكد / مقيم</div>
+    <div id="kpiConfirmed" class="text-xl font-extrabold text-green-700 mt-1">0</div>
+  </div>
+  <div class="bg-white rounded-2xl border border-gray-200 p-4">
+    <div class="text-xs text-gray-500">الإيرادات</div>
+    <div id="kpiRevenue" class="text-xl font-extrabold text-navy-900 mt-1">0.00 ر.س</div>
+  </div>
+</div>
+
+<!-- جدول الحجوزات -->
+<div class="overflow-x-auto bg-white rounded-2xl border border-gray-200">
+  <table class="w-full text-right text-xs">
+    <thead class="bg-sand text-navy-900 border-b border-gray-200">
+      <tr>
+        <th class="p-4">رقم الحجز</th>
+        <th class="p-4">الضيف</th>
+        <th class="p-4">الفرع والوحدة</th>
+        <th class="p-4">الدخول / الخروج</th>
+        <th class="p-4">الإجمالي</th>
+        <th class="p-4">الحالة</th>
+        <th class="p-4">إجراءات</th>
+      </tr>
+    </thead>
+    <tbody id="adminTableBody"></tbody>
+  </table>
+</div>
         </div>
       </div>
     </div>
