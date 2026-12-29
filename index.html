@@ -719,36 +719,6 @@
       <div id="adminRoomsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </div>
 
-    <!-- إتاحة الغرف لعدد أيام تختاره -->
-      <div class="bg-white p-5 rounded-2xl border-2 border-navy-900/15 space-y-4">
-        <div>
-          <h3 class="font-extrabold text-base text-navy-900">إتاحة الغرف لعدد أيام محدد</h3>
-          <p class="text-xs text-gray-500 mt-0.5">اختر الشقة وتاريخ البداية وعدد الأيام وحدد عدد الوحدات المتاحة خلالها (اكتب 0 لإغلاق الشقة في هذه الأيام).</p>
-        </div>
-        <form onsubmit="saveDateRangeAvailability(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-          <div class="lg:col-span-2">
-            <label class="block text-[11px] font-bold text-gray-500 mb-1">الشقة / الوحدة</label>
-            <select id="availRoomSel" onchange="renderRoomAvailPreview()" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold bg-gray-50"></select>
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-gray-500 mb-1">تاريخ البداية</label>
-            <input type="date" id="availStartDate" required class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-semibold">
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-gray-500 mb-1">عدد الأيام</label>
-            <input type="number" id="availDaysCount" required min="1" max="365" value="7" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold">
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-gray-500 mb-1">العدد المتاح</label>
-            <input type="number" id="availUnitsCount" required min="0" value="3" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-extrabold bg-gold-100/40">
-          </div>
-          <div class="sm:col-span-2 lg:col-span-5 flex flex-wrap gap-2">
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">حفظ الإتاحة للأيام المحددة</button>
-            <button type="button" onclick="clearDateRangeAvailability()" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-navy-900 text-xs font-bold">إرجاع هذه الأيام للافتراضي</button>
-          </div>
-        </form>
-        <div id="roomAvailPreview" class="flex flex-wrap gap-2 pt-2 border-t border-gray-100 text-xs"></div>
-      </div>
     <!-- تبويب 3: الهوية والصور -->
     <div id="adminPhotosPanel" class="hidden max-w-6xl mx-auto px-4 sm:px-8 py-6 space-y-6">
       <div class="bg-white p-5 rounded-2xl border-2 border-gold-500/30 space-y-4">
