@@ -1829,13 +1829,17 @@ const shownPrice = typeof getDisplayedUnitPrice === 'function' ? getDisplayedUni
 
     function renderAdminTable() {
       const filtered = getFilteredBookings();
-      document.getElementById('kpiTotal').textContent = filtered.length;
-      document.getElementById('kpiPending').textContent = filtered.filter(b => b.status === 'pending').length;
-      document.getElementById('kpiConfirmed').textContent = filtered.filter(b => b.status === 'confirmed' || b.status === 'checked_in').length;
-      document.getElementById('kpiRevenue').textContent = filtered.filter(b => b.status !== 'cancelled').reduce((sum, b) => sum + Number(b.total || 0), 0).toFixed(2) + ' ر.س';
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+setText('kpiTotal', filtered.length);
+setText('kpiPending', filtered.filter(b => b.status === 'pending').length);
+setText('kpiConfirmed', filtered.filter(b => b.status === 'confirmed' || b.status === 'checked_in').length);
+setText('kpiRevenue', filtered.filter(b => b.status !== 'cancelled').reduce((sum, b) => sum + Number(b.total || 0), 0).toFixed(2) + ' ر.س');
 
-      const statusBadge = { pending: 'bg-amber-100 text-amber-800', confirmed: 'bg-green-100 text-green-800', checked_in: 'bg-blue-100 text-blue-800', cancelled: 'bg-red-100 text-red-800' };
-      document.getElementById('adminTableBody').innerHTML = filtered.length ? filtered.map(b => {
+const statusBadge = { pending: 'bg-amber-100 text-amber-800', confirmed: 'bg-green-100 text-green-800', checked_in: 'bg-blue-100 text-blue-800', cancelled: 'bg-red-100 text-red-800' };
+const adminBody = document.getElementById('adminTableBody');
+if (!adminBody) return;
+adminBody.innerHTML = filtered.length ? filtered.map(b => {
+
         const branch = BRANCHES.find(x => x.id === b.branchId) || { name: b.branchId }, room = roomsState.find(x => x.id === b.roomId) || { title: b.roomTitle || 'وحدة فندقية' };
         const guestPhoneClean = b.phone.replace(/^0/, '966'), guestsLabel = `${b.adults || 2} بالغين` + (b.children ? ` • ${b.children} أطفال` : '');
         const dur = isMonthlyBranch(b.branchId) ? `${Math.max(1, Math.round(b.nights / 30))} شهر (${b.nights} ليلة)` : `${b.nights} ليالٍ`;
