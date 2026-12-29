@@ -716,7 +716,47 @@
         <button type="submit" class="py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">+ إضافة وحدة</button>
         <div class="sm:col-span-2 lg:col-span-6"><input type="text" id="newRoomBeds" placeholder="توزيع الأسرّة (مثال: سرير مزدوج كبير + سرير أريكة)" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" /></div>
       </form>
-      <div id="adminRoomsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div id="adminRoomsByBranchWrapper" class="space-y-4">
+  <div id="branchSubTabs" class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-gray-200"></div>
+
+  <div id="branchAvailabilityBox" class="bg-white p-5 rounded-2xl border-2 border-navy-900/15 space-y-4">
+    <div>
+      <h3 class="font-extrabold text-base text-navy-900">
+        إتاحة الغرف لعدد أيام محدد — <span id="activeBranchAvailName" class="text-amber-700"></span>
+      </h3>
+      <p class="text-xs text-gray-500 mt-0.5">
+        اختر وحدة هذا الفرع وتاريخ البداية وعدد الأيام (0 لإغلاق الوحدة خلال الفترة).
+      </p>
+    </div>
+
+    <form onsubmit="saveDateRangeAvailability(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+      <div class="lg:col-span-2">
+        <label class="block text-[11px] font-bold text-gray-500 mb-1">الشقة / الوحدة</label>
+        <select id="availRoomSel" onchange="renderRoomAvailPreview()" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold bg-gray-50"></select>
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-gray-500 mb-1">تاريخ البداية</label>
+        <input type="date" id="availStartDate" required class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-semibold">
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-gray-500 mb-1">عدد الأيام</label>
+        <input type="number" id="availDaysCount" required min="1" max="365" value="7" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold">
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-gray-500 mb-1">العدد المتاح</label>
+        <input type="number" id="availUnitsCount" required min="0" value="3" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-extrabold bg-amber-50">
+      </div>
+      <div class="sm:col-span-2 lg:col-span-5 flex flex-wrap gap-2">
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">حفظ الإتاحة للأيام المحددة</button>
+        <button type="button" onclick="clearDateRangeAvailability()" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-navy-900 text-xs font-bold">إرجاع هذه الأيام للافتراضي</button>
+      </div>
+    </form>
+
+    <div id="roomAvailPreview" class="flex flex-wrap gap-2 pt-3 border-t border-gray-100 text-xs"></div>
+  </div>
+
+  <div id="adminBranchRoomsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+</div>
     </div>
 
     <!-- تبويب 3: الهوية والصور -->
@@ -1833,6 +1873,98 @@ const shownPrice = typeof getDisplayedUnitPrice === 'function' ? getDisplayedUni
         return true;
       });
     }
+    let activeAdminBranchId = null;
+
+function renderAdminRoomsByBranch() {
+  const tabsEl = document.getElementById('branchSubTabs');
+  const gridEl = document.getElementById('adminBranchRoomsGrid');
+  const selEl = document.getElementById('availRoomSel');
+  const titleEl = document.getElementById('activeBranchAvailName');
+  if (!tabsEl || !gridEl || !selEl) return;
+
+  const branches = Array.isArray(BRANCHES) ? BRANCHES : [];
+  if (!activeAdminBranchId && branches.length) {
+    activeAdminBranchId = branches[0].id;
+  }
+
+  tabsEl.innerHTML = branches.map(b => {
+    const count = (roomsState || []).filter(r => r.branchId === b.id).length;
+    const active = b.id === activeAdminBranchId;
+    return `
+      <button type="button" onclick="selectAdminBranch('${b.id}')"
+        class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+          active ? 'bg-navy-900 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+        }">
+        ${esc(b.name || b.id)} (${count})
+      </button>
+    `;
+  }).join('');
+
+  const currentBranch = branches.find(b => b.id === activeAdminBranchId);
+  if (titleEl) titleEl.textContent = currentBranch ? (currentBranch.name || currentBranch.id) : '';
+
+  const branchRooms = (roomsState || []).filter(r => r.branchId === activeAdminBranchId);
+
+  const prevVal = selEl.value;
+  selEl.innerHTML = branchRooms.map(r =>
+    `<option value="${r.id}">${esc(r.title || r.id)}</option>`
+  ).join('');
+  if (branchRooms.some(r => String(r.id) === String(prevVal))) {
+    selEl.value = prevVal;
+  }
+
+  const startInput = document.getElementById('availStartDate');
+  if (startInput && !startInput.value) {
+    startInput.value = new Date().toISOString().slice(0, 10);
+  }
+
+  gridEl.innerHTML = branchRooms.length ? branchRooms.map(r => `
+    <div class="bg-white p-5 rounded-2xl border border-gray-200 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="font-extrabold text-sm text-amber-700">${esc(currentBranch?.name || r.branchId)}</div>
+        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800">
+          متاح ${Number(r.units_count ?? 0)} وحدات
+        </span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="block text-[11px] text-gray-500 mb-1">اسم الوحدة</label>
+          <input id="roomTitle_${r.id}" value="${esc(r.title || '')}" class="w-full rounded-xl border border-gray-200 px-3 py-2 font-bold">
+        </div>
+        <div>
+          <label class="block text-[11px] text-gray-500 mb-1">السعر / ليلة (ر.س)</label>
+          <input id="roomPrice_${r.id}" type="number" step="0.5" value="${Number(r.price || 0)}" class="w-full rounded-xl border border-gray-200 px-3 py-2 font-bold">
+        </div>
+        <div>
+          <label class="block text-[11px] text-gray-500 mb-1">العدد المتاح</label>
+          <input id="roomUnits_${r.id}" type="number" min="0" value="${Number(r.units_count ?? 0)}" class="w-full rounded-xl border border-gray-200 px-3 py-2 font-bold">
+        </div>
+        <div>
+          <label class="block text-[11px] text-gray-500 mb-1">المساحة م²</label>
+          <input id="roomArea_${r.id}" type="number" value="${Number(r.area || 0)}" class="w-full rounded-xl border border-gray-200 px-3 py-2 font-bold">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-[11px] text-gray-500 mb-1">توزيع الأسرة</label>
+          <input id="roomBeds_${r.id}" value="${esc(r.beds || '')}" class="w-full rounded-xl border border-gray-200 px-3 py-2 font-bold">
+        </div>
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t border-gray-100">
+        <button type="button" onclick="saveRoomAdmin('${r.id}')" class="px-4 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold">حفظ التعديلات</button>
+        <button type="button" onclick="deleteRoomAdmin('${r.id}')" class="text-xs font-bold text-red-600 hover:underline">حذف الوحدة</button>
+      </div>
+    </div>
+  `).join('') : '<div class="col-span-full text-center text-gray-400 py-8">لا توجد وحدات مسجلة لهذا الفرع.</div>';
+
+  if (typeof renderRoomAvailPreview === 'function') {
+    renderRoomAvailPreview();
+  }
+}
+
+function selectAdminBranch(branchId) {
+  activeAdminBranchId = branchId;
+  renderAdminRoomsByBranch();
+}
+
 
     function renderAdminTable() {
       const filtered = getFilteredBookings();
