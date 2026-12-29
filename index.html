@@ -1715,11 +1715,6 @@ if (!error && data && data.length) roomsState = data.map(r => ({ id: r.id, branc
     async function toggleReviewApproval(id, approved) { await sb.from('reviews').update({ approved }).eq('id', id); await loadReviewsFromDB(); showToast(approved ? 'تم نشر التقييم ✓' : 'تم إخفاء التقييم ✓'); }
     async function deleteReview(id) { if (!confirm('حذف التقييم؟')) return; await sb.from('reviews').delete().eq('id', id); await loadReviewsFromDB(); showToast('تم الحذف ✓'); }
 
-    let reviewsState = [];
-    function printGuestBookingSummary() {
-      const b = window.lastGuestBookingForPrint; if (!b) return;
-      bookingsState = bookingsState.some(x => x.id === b.id) ? bookingsState : [b, ...bookingsState];
-      printBookingInvoice(b.id);
     }
     async function loadReviewsFromDB() {
       const { data } = await sb.from('reviews').select('*').order('created_at', { ascending: false });
