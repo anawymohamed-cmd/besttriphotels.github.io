@@ -1715,51 +1715,6 @@ if (!error && data && data.length) roomsState = data.map(r => ({ id: r.id, branc
     async function toggleReviewApproval(id, approved) { await sb.from('reviews').update({ approved }).eq('id', id); await loadReviewsFromDB(); showToast(approved ? 'تم نشر التقييم ✓' : 'تم إخفاء التقييم ✓'); }
     async function deleteReview(id) { if (!confirm('حذف التقييم؟')) return; await sb.from('reviews').delete().eq('id', id); await loadReviewsFromDB(); showToast('تم الحذف ✓'); }
 
-    }
-    async function loadReviewsFromDB() {
-      const { data } = await sb.from('reviews').select('*').order('created_at', { ascending: false });
-      reviewsState = data || [];
-      renderPublicReviews();
-      if (!document.getElementById('adminDashboard').classList.contains('hidden')) renderAdminReviews();
-    }
-    function renderPublicReviews() {
-      const en = currentLang === 'en', approved = reviewsState.filter(r => r.approved);
-      const listEl = document.getElementById('publicReviewsList'); if (!listEl) return;
-      listEl.innerHTML = approved.length ? approved.slice(0, 4).map(r => {
-        const br = BRANCHES.find(b => b.id === r.branch_id);
-        return `<div class="bg-white/10 backdrop-blur border border-white/10 rounded-2xl p-5"><div class="text-gold-400 text-sm mb-1">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div><p class="text-sm text-gray-200 leading-relaxed">"${esc(r.comment)}"</p><div class="text-xs text-gray-400 mt-2 font-semibold">— ${esc(r.guest_name)}${br ? ' • ' + esc(bName(br)) : ''}</div></div>`;
-      }).join('') : `<div class="text-xs text-gray-400">${en ? 'No reviews yet.' : 'كن أول من يقيّم إقامته معنا!'}</div>`;
-    }
-    function openReviewModal() {
-      document.getElementById('revBranchInput').innerHTML = `<option value="all">عام</option>` + BRANCHES.map(b => `<option value="${b.id}">${bName(b)}</option>`).join('');
-      document.getElementById('reviewModal').classList.remove('hidden'); syncFloatingWa();
-    }
-    function closeReviewModal() { document.getElementById('reviewModal').classList.add('hidden'); syncFloatingWa(); }
-    async function submitGuestReview(e) {
-      e.preventDefault();
-      const row = { guest_name: document.getElementById('revNameInput').value.trim(), branch_id: document.getElementById('revBranchInput').value, rating: Number(document.getElementById('revRatingInput').value), comment: document.getElementById('revCommentInput').value.trim(), approved: false };
-      const { error } = await sb.from('reviews').insert([row]);
-      if (error) showToast(error.message, true); else { e.target.reset(); closeReviewModal(); showToast('شكراً لتقييمك! سيظهر بعد مراجعة الإدارة ✓'); }
-    }
-    function renderAdminReviews() {
-      document.getElementById('admRevBranch').innerHTML = `<option value="all">عام</option>` + BRANCHES.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
-      document.getElementById('adminReviewsList').innerHTML = reviewsState.length ? reviewsState.map(r => {
-        const br = BRANCHES.find(b => b.id === r.branch_id)?.name || 'عام';
-        return `<div class="bg-white p-4 rounded-2xl border border-gray-200 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div class="flex-1 min-w-[220px]"><div class="font-bold text-navy-900">${esc(r.guest_name)} • <span class="text-gold-600">${'★'.repeat(r.rating)}</span> • <span class="text-gray-500">${br}</span></div><p class="text-gray-600 mt-1">${esc(r.comment)}</p></div>
-          <div class="flex items-center gap-2"><button onclick="toggleReviewApproval(${r.id}, ${!r.approved})" class="px-3 py-1.5 rounded-lg font-bold ${r.approved ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}">${r.approved ? 'منشور ✓ (إخفاء)' : 'بانتظار الموافقة (نشر)'}</button><button onclick="deleteReview(${r.id})" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold">حذف</button></div>
-        </div>`;
-      }).join('') : '<div class="text-center text-xs text-gray-400 py-6">لا توجد تقييمات بعد</div>';
-    }
-    async function addAdminReview(e) {
-      e.preventDefault();
-      const row = { guest_name: document.getElementById('admRevName').value.trim(), branch_id: document.getElementById('admRevBranch').value, rating: Number(document.getElementById('admRevStars').value), comment: document.getElementById('admRevComment').value.trim(), approved: true };
-      const { error } = await sb.from('reviews').insert([row]);
-      if (error) showToast(error.message, true); else { e.target.reset(); await loadReviewsFromDB(); showToast('تم نشر التقييم ✓'); }
-    }
-    async function toggleReviewApproval(id, approved) { await sb.from('reviews').update({ approved }).eq('id', id); await loadReviewsFromDB(); showToast(approved ? 'تم نشر التقييم ✓' : 'تم إخفاء التقييم ✓'); }
-    async function deleteReview(id) { if (!confirm('حذف التقييم؟')) return; await sb.from('reviews').delete().eq('id', id); await loadReviewsFromDB(); showToast('تم الحذف ✓'); }
-
     (async function initApp() {
       initPwaAssets(); setDefaultDates(); applyLanguage(currentLang);
       await Promise.all([loadTaxSettingsFromDB(), loadRoomsFromDB(), loadPhotosFromDB(), loadReviewsFromDB(), checkAdminSession()]);
