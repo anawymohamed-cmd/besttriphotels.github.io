@@ -1640,12 +1640,9 @@ const shownPrice = typeof getDisplayedUnitPrice === 'function' ? getDisplayedUni
     branchSel.innerHTML = BRANCHES.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
     if (typeof updateNewRoomPriceLabel === 'function') {
       updateNewRoomPriceLabel();
-    }
+      if (typeof renderAdminRoomsByBranch === 'function') renderAdminRoomsByBranch();
   }
 
-  if (typeof renderAdminRoomsByBranch === 'function') {
-    renderAdminRoomsByBranch();
-  }
     function renderRoomAvailManager() {
       const sel = document.getElementById('availRoomSel');
       if (!sel) return;
