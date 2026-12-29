@@ -277,10 +277,11 @@
           </div>
         </div>
         <div class="space-y-4">
-          <h3 data-i18n="revHeading" class="text-lg font-bold text-gold-400">ماذا يقول ضيوفنا؟</h3>
-          <div class="bg-white/10 backdrop-blur border border-white/10 rounded-2xl p-5"><div class="text-gold-400 text-sm mb-1">★★★★★</div><p data-i18n="rev1Text" class="text-sm text-gray-200 leading-relaxed">"وصلنا الساعة ٢ فجراً من مطار جدة وكان الاستقبال في بيست تريب باريس سريعاً جداً. الشقة نظيفة وواسعة وموقعها قريب من مول العرب."</p><div data-i18n="rev1Author" class="text-xs text-gray-400 mt-2 font-semibold">— فهد القحطاني • إقامة عائلية</div></div>
-          <div class="bg-white/10 backdrop-blur border border-white/10 rounded-2xl p-5"><div class="text-gold-400 text-sm mb-1">★★★★★</div><p data-i18n="rev2Text" class="text-sm text-gray-200 leading-relaxed">"سكنت شهرين في سيتي زون لظروف عملي. وجود ركن المطبخ والغسالة والمواقف بدون تعقيد العقود السنوية كان ممتازاً."</p><div data-i18n="rev2Author" class="text-xs text-gray-400 mt-2 font-semibold">— م. طارق الغامدي • إقامة شهرية</div></div>
-        </div>
+          <div class="flex items-center justify-between gap-3">
+            <h3 data-i18n="revHeading" class="text-lg font-bold text-gold-400">ماذا يقول ضيوفنا؟</h3>
+            <button onclick="openReviewModal()" class="px-3.5 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-extrabold text-xs">+ أضف تقييمك</button>
+          </div>
+          <div id="publicReviewsList" class="space-y-3"></div>
       </div>
     </div>
   </section>
@@ -539,9 +540,10 @@
         <p class="text-xs text-gray-500 mt-1"><span data-i18n="bkSucRef">رقم الحجز المرجعي:</span> <strong id="successBookingId" class="text-navy-900"></strong></p>
         <div id="successSummary" class="bg-sand rounded-2xl p-4 text-start text-xs space-y-1.5 my-4 border border-gray-200"></div>
         <p data-i18n="bkSucHint" class="text-[11px] text-gold-600 font-bold mb-4">احتفظ برقم الحجز أعلاه؛ يمكنك تعديل أو إلغاء حجزك من زر "إدارة حجزي" في أي وقت.</p>
-        <div class="flex flex-col sm:flex-row gap-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button onclick="printGuestBookingSummary()" class="flex-1 py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs">طباعة / حفظ الملخص</button>
           <a id="successWhatsappBtn" href="#" target="_blank" data-i18n="bkSucWa" class="flex-1 py-3 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-xs flex items-center justify-center gap-2">إرسال نسخة للواتساب</a>
-          <button onclick="closeBookingModal()" data-i18n="bkClose" class="flex-1 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-navy-900 font-bold text-xs">إغلاق</button>
+          <button onclick="closeBookingModal()" data-i18n="bkClose" class="py-3 px-4 rounded-xl bg-gray-100 hover:bg-gray-200 text-navy-900 font-bold text-xs">إغلاق</button>
         </div>
       </div>
     </div>
@@ -578,6 +580,7 @@
         <button onclick="switchAdminTab('rooms')" id="tabRoomsBtn" class="px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold">الشقق والضريبة</button>
         <button onclick="switchAdminTab('photos')" id="tabPhotosBtn" class="px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold">الهوية والصور</button>
         <button onclick="switchAdminTab('ops')" id="tabOpsBtn" class="px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold">الخصومات والموظفين</button>
+        <button onclick="switchAdminTab('reviews')" id="tabReviewsBtn" class="px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold">التقييمات</button>
         <button onclick="logoutAdmin()" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-amber-300 text-xs font-bold">خروج</button>
         <button onclick="closeAdminDashboard()" class="px-3 py-2 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-200 text-xs font-bold">الموقع</button>
       </div>
@@ -707,9 +710,37 @@
         <div id="auditLogsList" class="divide-y divide-gray-100 max-h-80 overflow-y-auto text-xs"></div>
       </div>
     </div>
+    <!-- تبويب 5: التقييمات -->
+    <div id="adminReviewsPanel" class="hidden max-w-5xl mx-auto px-4 sm:px-8 py-6 space-y-6">
+      <div class="bg-white p-5 rounded-2xl border border-gray-200 flex flex-wrap items-center justify-between gap-2">
+        <div><h3 class="font-extrabold text-base text-navy-900">إدارة تقييمات الضيوف</h3><p class="text-xs text-gray-500">اعتمد التقييمات لتظهر في الموقع، أو أضف تقييماً جديداً.</p></div>
+      </div>
+      <form onsubmit="addAdminReview(event)" class="bg-white p-5 rounded-2xl border border-gray-200 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+        <div><label class="block text-[11px] font-bold text-gray-500 mb-1">اسم الضيف</label><input type="text" id="admRevName" required class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" /></div>
+        <div><label class="block text-[11px] font-bold text-gray-500 mb-1">الفرع</label><select id="admRevBranch" class="w-full rounded-xl border border-gray-200 px-2.5 py-2 text-xs font-bold bg-gray-50"></select></div>
+        <div><label class="block text-[11px] font-bold text-gray-500 mb-1">النجوم</label><select id="admRevStars" class="w-full rounded-xl border border-gray-200 px-2.5 py-2 text-xs font-bold bg-gray-50"><option value="5">5 نجوم</option><option value="4">4 نجوم</option><option value="3">3 نجوم</option></select></div>
+        <button type="submit" class="py-2.5 px-4 rounded-xl bg-gold-500 text-navy-950 font-bold text-xs">+ إضافة ونشر</button>
+        <div class="sm:col-span-4"><input type="text" id="admRevComment" required placeholder="نص التقييم..." class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" /></div>
+      </form>
+      <div id="adminReviewsList" class="space-y-3"></div>
+    </div>
   </div>
 
   <!-- ==================== نموذج الفاتورة الرسمي للطباعة (مخفي حتى الضغط على فاتورة) ==================== -->
+<!-- نافذة إضافة تقييم للعميل -->
+  <div id="reviewModal" class="fixed inset-0 z-50 hidden bg-navy-950/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closeReviewModal()">
+    <form onsubmit="submitGuestReview(event)" class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative my-8 space-y-3">
+      <button type="button" onclick="closeReviewModal()" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-bold text-xs">✕</button>
+      <h3 class="text-lg font-extrabold text-navy-900">شاركنا تقييمك لإقامتك</h3>
+      <div><label class="block text-xs font-bold text-gray-600 mb-1">اسمك</label><input type="text" id="revNameInput" required placeholder="مثال: خالد العتيبي" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" /></div>
+      <div class="grid grid-cols-2 gap-2">
+        <div><label class="block text-xs font-bold text-gray-600 mb-1">الفرع</label><select id="revBranchInput" class="w-full rounded-xl border border-gray-200 px-2.5 py-2 text-xs font-bold bg-gray-50"></select></div>
+        <div><label class="block text-xs font-bold text-gray-600 mb-1">التقييم</label><select id="revRatingInput" class="w-full rounded-xl border border-gray-200 px-2.5 py-2 text-xs font-bold bg-gray-50"><option value="5">★★★★★ (5)</option><option value="4">★★★★ (4)</option><option value="3">★★★ (3)</option><option value="2">★★ (2)</option><option value="1">★ (1)</option></select></div>
+      </div>
+      <div><label class="block text-xs font-bold text-gray-600 mb-1">تعليقك</label><textarea id="revCommentInput" required rows="3" placeholder="اكتب رأيك في الخدمة والشقة..." class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs"></textarea></div>
+      <button type="submit" class="w-full py-3 rounded-xl bg-navy-900 text-white font-bold text-xs">إرسال التقييم</button>
+    </form>
+  </div>  
   <div id="invoicePrintArea" dir="rtl" class="hidden text-navy-950"></div>
   <!-- ==================== البيانات والمنطق البرمجي ==================== -->
   <script>
@@ -1012,8 +1043,7 @@
 
     async function loadRoomsFromDB() {
       const { data, error } = await sb.from('rooms').select('*').order('created_at', { ascending: true });
-      if (!error && data && data.length) roomsState = data.map(r => ({ id: r.id, branchId: r.branch_id, title: r.title, area: Number(r.area), beds: r.beds, price: Number(r.price), available: r.available !== false, img: r.img }));
-      renderRooms();
+if (!error && data && data.length) roomsState = data.map(r => ({ id: r.id, branchId: r.branch_id, title: r.title, area: Number(r.area), beds: r.beds, price: Number(r.price), unitsCount: Number(r.units_count ?? (r.available === false ? 0 : 5)), available: (r.available !== false) && Number(r.units_count ?? 1) > 0, img: r.img }));      renderRooms();
       if (!document.getElementById('adminDashboard').classList.contains('hidden')) renderAdminRooms();
     }
     async function loadPhotosFromDB() {
@@ -1103,7 +1133,7 @@
               <img id="cardImg_${r.id}" src="${photos[idx]}" alt="${esc(rTitle(r))}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition duration-500" />
               <div class="absolute inset-0 bg-gradient-to-t from-navy-950/85 to-transparent"></div>
               ${multi ? `<button onclick="stepCardSlide('${r.id}', -1, '${r.img}', event)" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/50 hover:bg-gold-500 hover:text-navy-950 text-white text-xs font-bold flex items-center justify-center">‹</button><button onclick="stepCardSlide('${r.id}', 1, '${r.img}', event)" class="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/50 hover:bg-gold-500 hover:text-navy-950 text-white text-xs font-bold flex items-center justify-center">›</button><span id="cardSlideCount_${r.id}" class="absolute top-2.5 left-2.5 z-20 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">${idx + 1}/${photos.length}</span>` : ''}
-              <div class="relative z-10 flex items-center justify-between w-full"><span class="text-xs font-bold bg-white/20 backdrop-blur px-2.5 py-1 rounded-lg">${r.area} ${en ? 'm²' : 'م²'}</span>${!isAvailable ? `<span class="text-[11px] font-bold bg-red-600 text-white px-2.5 py-1 rounded-lg">${en ? 'Sold Out' : 'مكتمل الحجز'}</span>` : ''}</div>
+              <div class="relative z-10 flex items-center justify-between w-full"><span class="text-xs font-bold bg-white/20 backdrop-blur px-2.5 py-1 rounded-lg">${r.area} ${en ? 'm²' : 'م²'}</span>${!isAvailable ? `<span class="text-[11px] font-bold bg-red-600 text-white px-2.5 py-1 rounded-lg">${en ? 'Sold Out' : 'مكتمل الحجز'}</span>` : `<span class="text-[11px] font-bold bg-gold-500 text-navy-950 px-2.5 py-1 rounded-lg">${en ? `${r.unitsCount ?? 5} left` : `متاح ${r.unitsCount ?? 5}`}</span>`}
             </div>
             <div class="p-5">
               <div class="text-[11px] font-bold text-gold-600 mb-1">${bName(branch)} • ${bCity(branch)}</div>
@@ -1252,7 +1282,9 @@
       const finalNights = res.nights, finalTotal = Number(res.total), finalDisc = Number(res.discount || 0);
       localStorage.setItem('besttrip_last_booking', JSON.stringify({ id: refId, phone: guestPhone }));
       const durTxt = isMonthlyBranch(branchId) ? monthLabel(Math.max(1, Math.round(finalNights / 30))) : `${finalNights} ${en ? 'Nights' : 'ليالٍ'}`;
-      document.getElementById('bookingFormContainer').classList.add('hidden'); document.getElementById('bookingSuccessContainer').classList.remove('hidden');
+      document.getElementById('bookingFormContainer').classList.add('hidden'); document.getElementById('bookingSuccessContainer').classList.remove('hidden');window.lastGuestBookingForPrint = { id: refId, branchId, roomId, roomTitle: room.title, name: guestName, phone: guestPhone, adults, children, checkIn, checkOut, nights: finalNights, total: finalTotal, discountAmount: finalDisc, promoCode: activePromo.code };
+      document.getElementById('bookingModal').scrollTop = 0;
+      loadRoomsFromDB();
       document.getElementById('successBookingId').textContent = refId;
       document.getElementById('successSummary').innerHTML = en
         ? `<div><strong>Branch:</strong> ${esc(bName(branch))}</div><div><strong>Unit:</strong> ${esc(rTitle(room))}</div><div><strong>Guest:</strong> ${esc(guestName)} (${esc(guestPhone)})</div><div><strong>Dates:</strong> ${checkIn} to ${checkOut} (${durTxt})</div>${finalDisc > 0 ? `<div class="text-green-700"><strong>Discount:</strong> -${finalDisc.toFixed(2)} ${cur}</div>` : ''}<div><strong>Total:</strong> <span class="text-gold-600 font-bold">${finalTotal.toFixed(2)} ${cur}</span></div>`
@@ -1366,7 +1398,7 @@
       staffProfile = { isSuper: Boolean(isSuper), role: isSuper ? 'super_admin' : (row?.role || 'branch_staff'), branchId: isSuper ? 'all' : (row?.branch_id || 'paris'), name: row?.name || currentUser.email };
       const brObj = BRANCHES.find(b => b.id === staffProfile.branchId);
       document.getElementById('adminUserLabel').textContent = staffProfile.isSuper ? `المدير العام: ${staffProfile.name}` : `موظف فرع (${brObj?.name || staffProfile.branchId}): ${staffProfile.name}`;
-      ['tabRoomsBtn', 'tabPhotosBtn', 'tabOpsBtn'].forEach(id => document.getElementById(id).classList.toggle('hidden', !staffProfile.isSuper));
+      ['tabRoomsBtn', 'tabPhotosBtn', 'tabOpsBtn', 'tabReviewsBtn'].forEach(id => document.getElementById(id).classList.toggle('hidden', !staffProfile.isSuper));
       const bf = document.getElementById('adminBranchFilter');
       if (!staffProfile.isSuper) { bf.value = staffProfile.branchId; bf.disabled = true; } else bf.disabled = false;
     }
@@ -1400,7 +1432,7 @@
 
     function switchAdminTab(tab) {
       if (!staffProfile.isSuper && tab !== 'bookings') tab = 'bookings';
-      const panels = { bookings: ['adminBookingsPanel', 'tabBookingsBtn'], rooms: ['adminRoomsPanel', 'tabRoomsBtn'], photos: ['adminPhotosPanel', 'tabPhotosBtn'], ops: ['adminOpsPanel', 'tabOpsBtn'] };
+      const panels = { bookings: ['adminBookingsPanel', 'tabBookingsBtn'], rooms: ['adminRoomsPanel', 'tabRoomsBtn'], photos: ['adminPhotosPanel', 'tabPhotosBtn'], ops: ['adminOpsPanel', 'tabOpsBtn'], reviews: ['adminReviewsPanel', 'tabReviewsBtn'] };
       Object.entries(panels).forEach(([k, [pId, bId]]) => {
         const active = k === tab; document.getElementById(pId).classList.toggle('hidden', !active);
         document.getElementById(bId).className = active ? 'px-3 py-2 rounded-lg bg-gold-500 text-navy-950 text-xs font-bold' : 'px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold';
@@ -1409,6 +1441,7 @@
       if (tab === 'rooms') { syncTaxAdminInputs(); renderAdminRooms(); }
       if (tab === 'photos') renderPhotosManager();
       if (tab === 'ops') { loadPromoCodes(); loadStaffList(); loadAuditLogs(); }
+      if (tab === 'reviews') loadReviewsFromDB();
     }
 
     function setQuickFilter(mode, btn) {
@@ -1450,19 +1483,20 @@
     function renderAdminRooms() {
       document.getElementById('newRoomBranch').innerHTML = BRANCHES.map(b => `<option value="${b.id}">${b.name}</option>`).join(''); updateNewRoomPriceLabel();
       document.getElementById('adminRoomsList').innerHTML = roomsState.map(r => {
-        const branch = BRANCHES.find(b => b.id === r.branchId) || { name: r.branchId }, avail = r.available !== false, monthly = isMonthlyBranch(r.branchId);
+        const branch = BRANCHES.find(b => b.id === r.branchId) || { name: r.branchId }, monthly = isMonthlyBranch(r.branchId), cnt = Number(r.unitsCount ?? (r.available ? 5 : 0));
         return `<div class="bg-white p-4 rounded-2xl border border-gray-200 space-y-3">
-          <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-bold text-gold-600">${branch.name}</span><label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold ${avail ? 'text-green-700' : 'text-red-600'}"><input type="checkbox" ${avail ? 'checked' : ''} onchange="toggleRoomAvailability('${r.id}', this.checked)" class="rounded accent-gold-500" /><span>${avail ? 'متاحة للحجز' : 'مكتملة / مخفية'}</span></label></div>
+          <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-bold text-gold-600">${branch.name}</span><span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${cnt > 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'}">${cnt > 0 ? `متاح ${cnt} وحدات` : 'مكتمل (0)'}</span></div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><div class="sm:col-span-2"><label class="block text-[10px] text-gray-500 font-bold mb-0.5">اسم الوحدة</label><input type="text" id="rmTitle_${r.id}" value="${esc(r.title)}" class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-bold" /></div><div><label class="block text-[10px] text-gray-500 font-bold mb-0.5">${monthly ? 'السعر / شهر (ر.س)' : 'السعر / ليلة (ر.س)'}</label><input type="number" step="0.5" min="1" id="rmPrice_${r.id}" value="${r.price}" class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-bold text-navy-900" /></div></div>
-          <div class="grid grid-cols-3 gap-2"><div><label class="block text-[10px] text-gray-500 font-bold mb-0.5">المساحة م²</label><input type="number" min="10" id="rmArea_${r.id}" value="${r.area}" class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs" /></div><div class="col-span-2"><label class="block text-[10px] text-gray-500 font-bold mb-0.5">توزيع الأسرّة</label><input type="text" id="rmBeds_${r.id}" value="${esc(r.beds)}" class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs" /></div></div>
+          <div class="grid grid-cols-3 gap-2"><div><label class="block text-[10px] text-gray-500 font-bold mb-0.5">العدد المتاح</label><input type="number" min="0" id="rmCount_${r.id}" value="${cnt}" class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-extrabold text-navy-900 bg-gold-100/40" /></div><div><label class="block text-[10px] text-gray-500 font-bold mb-0.5">المساحة م²</label><input type="number" min="10" id="rmArea_${r.id}" value="${r.area}" class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs" /></div><div><label class="block text-[10px] text-gray-500 font-bold mb-0.5">توزيع الأسرّة</label><input type="text" id="rmBeds_${r.id}" value="${esc(r.beds)}" class="w-full rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs" /></div></div>
           <div class="flex justify-between items-center pt-2 border-t border-gray-100"><button onclick="deleteRoom('${r.id}')" class="text-[11px] text-red-600 font-bold hover:underline">حذف الوحدة</button><button onclick="saveRoomEdit('${r.id}')" class="px-4 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">حفظ التعديلات</button></div>
         </div>`;
       }).join('');
     }
     async function saveRoomEdit(id) {
-      const u = { title: document.getElementById(`rmTitle_${id}`).value.trim(), price: Number(document.getElementById(`rmPrice_${id}`).value), area: Number(document.getElementById(`rmArea_${id}`).value), beds: document.getElementById(`rmBeds_${id}`).value.trim() };
+      const cnt = Math.max(0, Number(document.getElementById(`rmCount_${id}`).value || 0));
+      const u = { title: document.getElementById(`rmTitle_${id}`).value.trim(), price: Number(document.getElementById(`rmPrice_${id}`).value), area: Number(document.getElementById(`rmArea_${id}`).value), beds: document.getElementById(`rmBeds_${id}`).value.trim(), units_count: cnt, available: cnt > 0 };
       const { error } = await sb.from('rooms').update(u).eq('id', id);
-      if (error) showToast(error.message, true); else { await loadRoomsFromDB(); await logAudit('تعديل شقة', `${u.title} (${u.price})`); showToast('تم الحفظ ✓'); }
+      if (error) showToast(error.message, true); else { await loadRoomsFromDB(); await logAudit('تعديل شقة', `${u.title} | السعر: ${u.price} | العدد: ${cnt}`); showToast('تم الحفظ ✓'); }
     }
     async function toggleRoomAvailability(id, checked) {
       const { error } = await sb.from('rooms').update({ available: checked }).eq('id', id);
@@ -1631,9 +1665,109 @@
       a.download = 'besttrip-bookings.csv'; a.click();
     }
 
+    let reviewsState = [];
+    function printGuestBookingSummary() {
+      const b = window.lastGuestBookingForPrint; if (!b) return;
+      bookingsState = bookingsState.some(x => x.id === b.id) ? bookingsState : [b, ...bookingsState];
+      printBookingInvoice(b.id);
+    }
+    async function loadReviewsFromDB() {
+      const { data } = await sb.from('reviews').select('*').order('created_at', { ascending: false });
+      reviewsState = data || [];
+      renderPublicReviews();
+      if (!document.getElementById('adminDashboard').classList.contains('hidden')) renderAdminReviews();
+    }
+    function renderPublicReviews() {
+      const en = currentLang === 'en', approved = reviewsState.filter(r => r.approved);
+      const listEl = document.getElementById('publicReviewsList'); if (!listEl) return;
+      listEl.innerHTML = approved.length ? approved.slice(0, 4).map(r => {
+        const br = BRANCHES.find(b => b.id === r.branch_id);
+        return `<div class="bg-white/10 backdrop-blur border border-white/10 rounded-2xl p-5"><div class="text-gold-400 text-sm mb-1">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div><p class="text-sm text-gray-200 leading-relaxed">"${esc(r.comment)}"</p><div class="text-xs text-gray-400 mt-2 font-semibold">— ${esc(r.guest_name)}${br ? ' • ' + esc(bName(br)) : ''}</div></div>`;
+      }).join('') : `<div class="text-xs text-gray-400">${en ? 'No reviews yet.' : 'كن أول من يقيّم إقامته معنا!'}</div>`;
+    }
+    function openReviewModal() {
+      document.getElementById('revBranchInput').innerHTML = `<option value="all">عام</option>` + BRANCHES.map(b => `<option value="${b.id}">${bName(b)}</option>`).join('');
+      document.getElementById('reviewModal').classList.remove('hidden'); syncFloatingWa();
+    }
+    function closeReviewModal() { document.getElementById('reviewModal').classList.add('hidden'); syncFloatingWa(); }
+    async function submitGuestReview(e) {
+      e.preventDefault();
+      const row = { guest_name: document.getElementById('revNameInput').value.trim(), branch_id: document.getElementById('revBranchInput').value, rating: Number(document.getElementById('revRatingInput').value), comment: document.getElementById('revCommentInput').value.trim(), approved: false };
+      const { error } = await sb.from('reviews').insert([row]);
+      if (error) showToast(error.message, true); else { e.target.reset(); closeReviewModal(); showToast('شكراً لتقييمك! سيظهر بعد مراجعة الإدارة ✓'); }
+    }
+    function renderAdminReviews() {
+      document.getElementById('admRevBranch').innerHTML = `<option value="all">عام</option>` + BRANCHES.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      document.getElementById('adminReviewsList').innerHTML = reviewsState.length ? reviewsState.map(r => {
+        const br = BRANCHES.find(b => b.id === r.branch_id)?.name || 'عام';
+        return `<div class="bg-white p-4 rounded-2xl border border-gray-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex-1 min-w-[220px]"><div class="font-bold text-navy-900">${esc(r.guest_name)} • <span class="text-gold-600">${'★'.repeat(r.rating)}</span> • <span class="text-gray-500">${br}</span></div><p class="text-gray-600 mt-1">${esc(r.comment)}</p></div>
+          <div class="flex items-center gap-2"><button onclick="toggleReviewApproval(${r.id}, ${!r.approved})" class="px-3 py-1.5 rounded-lg font-bold ${r.approved ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}">${r.approved ? 'منشور ✓ (إخفاء)' : 'بانتظار الموافقة (نشر)'}</button><button onclick="deleteReview(${r.id})" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold">حذف</button></div>
+        </div>`;
+      }).join('') : '<div class="text-center text-xs text-gray-400 py-6">لا توجد تقييمات بعد</div>';
+    }
+    async function addAdminReview(e) {
+      e.preventDefault();
+      const row = { guest_name: document.getElementById('admRevName').value.trim(), branch_id: document.getElementById('admRevBranch').value, rating: Number(document.getElementById('admRevStars').value), comment: document.getElementById('admRevComment').value.trim(), approved: true };
+      const { error } = await sb.from('reviews').insert([row]);
+      if (error) showToast(error.message, true); else { e.target.reset(); await loadReviewsFromDB(); showToast('تم نشر التقييم ✓'); }
+    }
+    async function toggleReviewApproval(id, approved) { await sb.from('reviews').update({ approved }).eq('id', id); await loadReviewsFromDB(); showToast(approved ? 'تم نشر التقييم ✓' : 'تم إخفاء التقييم ✓'); }
+    async function deleteReview(id) { if (!confirm('حذف التقييم؟')) return; await sb.from('reviews').delete().eq('id', id); await loadReviewsFromDB(); showToast('تم الحذف ✓'); }
+
+    let reviewsState = [];
+    function printGuestBookingSummary() {
+      const b = window.lastGuestBookingForPrint; if (!b) return;
+      bookingsState = bookingsState.some(x => x.id === b.id) ? bookingsState : [b, ...bookingsState];
+      printBookingInvoice(b.id);
+    }
+    async function loadReviewsFromDB() {
+      const { data } = await sb.from('reviews').select('*').order('created_at', { ascending: false });
+      reviewsState = data || [];
+      renderPublicReviews();
+      if (!document.getElementById('adminDashboard').classList.contains('hidden')) renderAdminReviews();
+    }
+    function renderPublicReviews() {
+      const en = currentLang === 'en', approved = reviewsState.filter(r => r.approved);
+      const listEl = document.getElementById('publicReviewsList'); if (!listEl) return;
+      listEl.innerHTML = approved.length ? approved.slice(0, 4).map(r => {
+        const br = BRANCHES.find(b => b.id === r.branch_id);
+        return `<div class="bg-white/10 backdrop-blur border border-white/10 rounded-2xl p-5"><div class="text-gold-400 text-sm mb-1">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div><p class="text-sm text-gray-200 leading-relaxed">"${esc(r.comment)}"</p><div class="text-xs text-gray-400 mt-2 font-semibold">— ${esc(r.guest_name)}${br ? ' • ' + esc(bName(br)) : ''}</div></div>`;
+      }).join('') : `<div class="text-xs text-gray-400">${en ? 'No reviews yet.' : 'كن أول من يقيّم إقامته معنا!'}</div>`;
+    }
+    function openReviewModal() {
+      document.getElementById('revBranchInput').innerHTML = `<option value="all">عام</option>` + BRANCHES.map(b => `<option value="${b.id}">${bName(b)}</option>`).join('');
+      document.getElementById('reviewModal').classList.remove('hidden'); syncFloatingWa();
+    }
+    function closeReviewModal() { document.getElementById('reviewModal').classList.add('hidden'); syncFloatingWa(); }
+    async function submitGuestReview(e) {
+      e.preventDefault();
+      const row = { guest_name: document.getElementById('revNameInput').value.trim(), branch_id: document.getElementById('revBranchInput').value, rating: Number(document.getElementById('revRatingInput').value), comment: document.getElementById('revCommentInput').value.trim(), approved: false };
+      const { error } = await sb.from('reviews').insert([row]);
+      if (error) showToast(error.message, true); else { e.target.reset(); closeReviewModal(); showToast('شكراً لتقييمك! سيظهر بعد مراجعة الإدارة ✓'); }
+    }
+    function renderAdminReviews() {
+      document.getElementById('admRevBranch').innerHTML = `<option value="all">عام</option>` + BRANCHES.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      document.getElementById('adminReviewsList').innerHTML = reviewsState.length ? reviewsState.map(r => {
+        const br = BRANCHES.find(b => b.id === r.branch_id)?.name || 'عام';
+        return `<div class="bg-white p-4 rounded-2xl border border-gray-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex-1 min-w-[220px]"><div class="font-bold text-navy-900">${esc(r.guest_name)} • <span class="text-gold-600">${'★'.repeat(r.rating)}</span> • <span class="text-gray-500">${br}</span></div><p class="text-gray-600 mt-1">${esc(r.comment)}</p></div>
+          <div class="flex items-center gap-2"><button onclick="toggleReviewApproval(${r.id}, ${!r.approved})" class="px-3 py-1.5 rounded-lg font-bold ${r.approved ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}">${r.approved ? 'منشور ✓ (إخفاء)' : 'بانتظار الموافقة (نشر)'}</button><button onclick="deleteReview(${r.id})" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold">حذف</button></div>
+        </div>`;
+      }).join('') : '<div class="text-center text-xs text-gray-400 py-6">لا توجد تقييمات بعد</div>';
+    }
+    async function addAdminReview(e) {
+      e.preventDefault();
+      const row = { guest_name: document.getElementById('admRevName').value.trim(), branch_id: document.getElementById('admRevBranch').value, rating: Number(document.getElementById('admRevStars').value), comment: document.getElementById('admRevComment').value.trim(), approved: true };
+      const { error } = await sb.from('reviews').insert([row]);
+      if (error) showToast(error.message, true); else { e.target.reset(); await loadReviewsFromDB(); showToast('تم نشر التقييم ✓'); }
+    }
+    async function toggleReviewApproval(id, approved) { await sb.from('reviews').update({ approved }).eq('id', id); await loadReviewsFromDB(); showToast(approved ? 'تم نشر التقييم ✓' : 'تم إخفاء التقييم ✓'); }
+    async function deleteReview(id) { if (!confirm('حذف التقييم؟')) return; await sb.from('reviews').delete().eq('id', id); await loadReviewsFromDB(); showToast('تم الحذف ✓'); }
+
     (async function initApp() {
       initPwaAssets(); setDefaultDates(); applyLanguage(currentLang);
-      await Promise.all([loadTaxSettingsFromDB(), loadRoomsFromDB(), loadPhotosFromDB(), checkAdminSession()]);
+      await Promise.all([loadTaxSettingsFromDB(), loadRoomsFromDB(), loadPhotosFromDB(), loadReviewsFromDB(), checkAdminSession()]);
       if (new URLSearchParams(location.search).get('admin') === '1' || location.hash === '#admin') openAdminAuth();
     })();
   </script>
