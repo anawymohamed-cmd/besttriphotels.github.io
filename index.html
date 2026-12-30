@@ -1632,31 +1632,14 @@ const shownPrice = typeof getDisplayedUnitPrice === 'function' ? getDisplayedUni
     }
 
     function updateNewRoomPriceLabel() { document.getElementById('newRoomPriceLbl').textContent = isMonthlyBranch(document.getElementById('newRoomBranch').value) ? 'السعر / شهر (ر.س)' : 'السعر / ليلة (ر.س)'; }
-   function renderAdminRooms() {
+  function renderAdminRooms() {
   const branchSel = document.getElementById('newRoomBranch');
   if (branchSel && Array.isArray(BRANCHES)) {
     branchSel.innerHTML = BRANCHES.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
-    if (typeof updateNewRoomPriceLabel === 'function') {
-      updateNewRoomPriceLabel();
-    }
-    if (typeof renderAdminRoomsByBranch === 'function') {
-      renderAdminRoomsByBranch();
-    }
+    if (typeof updateNewRoomPriceLabel === 'function') updateNewRoomPriceLabel();
   }
+  if (typeof renderAdminRoomsByBranch === 'function') renderAdminRoomsByBranch();
 }
-    function renderRoomAvailManager() {
-      const sel = document.getElementById('availRoomSel');
-      if (!sel) return;
-      const prev = sel.value;
-      sel.innerHTML = roomsState.map(r => {
-        const br = BRANCHES.find(b => b.id === r.branchId)?.name || r.branchId;
-        return `<option value="${r.id}">${esc(br)} — ${esc(r.title)}</option>`;
-      }).join('');
-      if (prev && roomsState.some(r => r.id === prev)) sel.value = prev;
-      const startEl = document.getElementById('availStartDate');
-      if (startEl && !startEl.value) startEl.value = formatLocalDate(new Date());
-      renderRoomAvailPreview();
-    }
 
     function renderRoomAvailPreview() {
       const box = document.getElementById('roomAvailPreview');
