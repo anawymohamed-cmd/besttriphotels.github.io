@@ -1710,26 +1710,75 @@ function closeGalleryModal() {
       document.getElementById('invoicePrintArea').innerHTML = `
         <div class="max-w-2xl mx-auto border-2 border-navy-950 rounded-2xl p-6 space-y-5">
           <div class="flex items-center justify-between border-b-2 border-gold-500/40 pb-4">
-            <div class="flex items-center gap-3">${logoUrl ? `<img src="${logoUrl}" class="w-14 h-14 object-cover rounded-xl bg-navy-950" />` : `<div class="w-12 h-12 rounded-xl bg-navy-950 text-gold-400 font-black flex items-center justify-center">BT</div>`}<div><h2 class="text-xl font-black">فنادق بيست تريب للضيافة</h2><div class="text-xs text-gold-600 font-bold">سند تأكيد حجز وفاتورة مبدئية</div></div></div>
-            <div class="text-left text-xs"><div><strong>رقم الحجز:</strong> ${esc(b.id)}</div><div><strong>التاريخ:</strong> ${formatLocalDate(new Date())}</div></div>
+                        <div style="-webkit-print-color-adjust: exact; print-color-adjust: exact;" class="flex items-center gap-3.5">
+              ${logoUrl ? `<img src="${logoUrl}" onerror="this.outerHTML='<div style=\\'background:#0a192f;color:#d4af37;\\' class=\\'w-14 h-14 rounded-2xl font-black text-xl flex items-center justify-center shadow-sm\\'>BT</div>'" class="w-14 h-14 object-cover rounded-2xl border border-gold-500/30" />` : `<div style="background:#0a192f;color:#d4af37;" class="w-14 h-14 rounded-2xl font-black text-xl flex items-center justify-center shadow-sm">BT</div>`}
+              <div>
+                <h2 class="text-xl font-black text-navy-950 tracking-tight">فنادق بيست تريب للضيافة</h2>
+                <div class="text-xs text-gold-600 font-bold mt-0.5">Best Trip Hospitality • سند تأكيد حجز وفاتورة مبدئية</div>
+                <div class="text-[10px] text-gray-500 mt-1">المملكة العربية السعودية (جدة • جازان) | الرقم الضريبي: <span dir="ltr">300000000000003</span></div>
+              </div>
+            </div>
+            <div class="text-left text-xs space-y-1">
+              <div style="background:#fef9ec;border-color:#d4af37;color:#926c15;" class="inline-block px-2.5 py-0.5 rounded-full border text-[10px] font-extrabold mb-1">مؤكد مبدئياً • الدفع عند الوصول</div>
+              <div><span class="text-gray-500">رقم المرجع:</span> <strong class="font-mono text-navy-950" dir="ltr">${esc(b.id)}</strong></div>
+              <div><span class="text-gray-500">تاريخ الإصدار:</span> <strong>${formatLocalDate(new Date())}</strong></div>
+            </div>
           </div>
-          <div class="grid grid-cols-2 gap-4 text-xs bg-gray-50 p-4 rounded-xl">
-            <div><strong>اسم الضيف:</strong> ${esc(b.name)}</div><div><strong>الجوال:</strong> <span dir="ltr">${esc(b.phone)}</span></div>
-            <div><strong>الفرع:</strong> ${esc(branch.name)}</div><div><strong>الوحدة:</strong> ${esc(room.title)}</div>
-            <div><strong>الوصول:</strong> ${b.checkIn}</div><div><strong>المغادرة:</strong> ${b.checkOut}</div>
-            <div><strong>المدة:</strong> ${dur}</div><div><strong>الضيوف:</strong> ${b.adults} بالغين • ${b.children} أطفال</div>
+
+          <!-- بطاقة بيانات الضيف والإقامة -->
+          <div style="-webkit-print-color-adjust: exact; print-color-adjust: exact; background:#f8fafc;" class="grid grid-cols-2 gap-4 text-xs p-4 rounded-2xl border border-gray-200">
+            <div class="space-y-1.5 border-l border-gray-200 pl-3">
+              <div class="text-[11px] font-extrabold text-gold-600 mb-1">بيانات النزيل</div>
+              <div><span class="text-gray-500">الاسم الكامل:</span> <strong class="text-navy-950">${esc(b.name)}</strong></div>
+              <div><span class="text-gray-500">رقم الجوال:</span> <strong dir="ltr" class="text-navy-950">${esc(b.phone)}</strong></div>
+              <div><span class="text-gray-500">عدد الضيوف:</span> <strong>${b.adults} بالغين • ${b.children} أطفال</strong></div>
+            </div>
+            <div class="space-y-1.5 pr-1">
+              <div class="text-[11px] font-extrabold text-gold-600 mb-1">تفاصيل الإقامة</div>
+              <div><span class="text-gray-500">الفرع:</span> <strong class="text-navy-950">${esc(branch.name)}</strong></div>
+              <div><span class="text-gray-500">الوحدة:</span> <strong class="text-navy-950">${esc(room.title)}</strong></div>
+              <div><span class="text-gray-500">الدخول:</span> <strong dir="ltr">${b.checkIn}</strong> <span class="text-[10px] text-gray-500">(03:00 م)</span></div>
+              <div><span class="text-gray-500">المغادرة:</span> <strong dir="ltr">${b.checkOut}</strong> <span class="text-[10px] text-gray-500">(12:00 ظ)</span></div>
+              <div><span class="text-gray-500">إجمالي المدة:</span> <strong>${dur}</strong></div>
+            </div>
           </div>
-          <div class="border border-gray-200 rounded-xl p-4 space-y-2 text-xs">
-            <div class="flex justify-between"><span>قيمة الإقامة الأساسية</span><strong>${subtotal.toFixed(2)} ر.س</strong></div>
-            ${b.discountAmount > 0 ? `<div class="flex justify-between text-green-700"><span>الخصم (${esc(b.promoCode)})</span><strong>-${b.discountAmount.toFixed(2)} ر.س</strong></div>` : ''}
-            ${taxConfig.enabled ? `<div class="flex justify-between text-gray-600"><span>ضريبة القيمة المضافة (15%)</span><span>${vat.toFixed(2)} ر.س</span></div><div class="flex justify-between text-gray-600"><span>رسوم الإيواء (2.5%)</span><span>${accFee.toFixed(2)} ر.س</span></div>` : ''}
-            <div class="border-t pt-2 flex justify-between text-base font-black"><span>الإجمالي المستحق عند الوصول</span><span class="text-gold-600">${Number(b.total).toFixed(2)} ر.س</span></div>
+
+          <!-- جدول التفاصيل المالية -->
+          <div style="-webkit-print-color-adjust: exact; print-color-adjust: exact;" class="border border-gray-200 rounded-2xl overflow-hidden text-xs">
+            <div style="background:#0a192f;color:#ffffff;" class="px-4 py-2.5 font-bold flex justify-between">
+              <span>البيان / الوصف</span>
+              <span>المبلغ (ر.س)</span>
+            </div>
+            <div class="p-4 space-y-2.5 bg-white">
+              <div class="flex justify-between">
+                <span>قيمة الإقامة الأساسية (${esc(room.title)} × ${dur})</span>
+                <strong>${subtotal.toFixed(2)} ر.س</strong>
+              </div>
+              ${b.discountAmount > 0 ? `<div class="flex justify-between text-green-700 font-semibold"><span>الخصم الترويجي (${esc(b.promoCode)})</span><span dir="ltr">-${b.discountAmount.toFixed(2)} ر.س</span></div>` : ''}
+              ${taxConfig.enabled ? `
+                <div class="flex justify-between text-gray-600"><span>ضريبة القيمة المضافة (15%)</span><span>${vat.toFixed(2)} ر.س</span></div>
+                <div class="flex justify-between text-gray-600"><span>رسوم مرافق الإيواء السياحي (2.5%)</span><span>${accFee.toFixed(2)} ر.س</span></div>
+              ` : `<div class="text-[11px] text-gray-500">* الأسعار المعروضة حسب إعدادات الضريبة المعتمدة لدى الفرع</div>`}
+              <div style="background:#fef9ec;" class="border-t border-gold-500/30 mt-3 pt-3 px-3 py-2.5 rounded-xl flex justify-between items-center text-sm font-black">
+                <span class="text-navy-950">الإجمالي المستحق عند الوصول</span>
+                <span class="text-base text-gold-600">${Number(b.total).toFixed(2)} ر.س</span>
+              </div>
+            </div>
           </div>
-          <div class="text-[11px] text-gray-500 text-center pt-2 border-t">شكراً لاختياركم فنادق بيست تريب • الاستقبال 24 ساعة: +966 54 701 0115</div>
+
+          <!-- الشروط والتذييل الرسمي -->
+          <div class="text-[10px] text-gray-500 space-y-1 pt-2 border-t border-gray-200">
+            <div class="flex justify-between items-center">
+              <span>• يُرجى إبراز أصل الهوية الوطنية أو الإقامة أو جواز السفر عند تسجيل الوصول.</span>
+              <span class="font-bold text-navy-900">سند إلكتروني معتمد</span>
+            </div>
+            <div>• الإلغاء مجاني قبل 24 ساعة من موعد الوصول. للوصول المتأخر بعد الساعة 10 مساءً يُرجى التواصل مع الاستقبال.</div>
+            <div class="text-center font-bold text-navy-950 pt-2">شكراً لاختياركم فنادق بيست تريب للضيافة • خدمة الضيوف 24 ساعة: <span dir="ltr">+966 54 701 0115</span></div>
+          </div>
         </div>`;
       document.body.classList.add('printing-invoice');
-window.addEventListener('afterprint', () => document.body.classList.remove('printing-invoice'), { once: true });
-window.print();
+      window.addEventListener('afterprint', () => document.body.classList.remove('printing-invoice'), { once: true });
+      window.print();
     }
 
     function updateNewRoomPriceLabel() { document.getElementById('newRoomPriceLbl').textContent = isMonthlyBranch(document.getElementById('newRoomBranch').value) ? 'السعر / شهر (ر.س)' : 'السعر / ليلة (ر.س)'; }
