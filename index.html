@@ -3014,19 +3014,19 @@ async function deleteReview(id) {
 
   // حقن زر المحادثة تلقائياً في واجهة العميل (بعد الحجز وفي إدارة الحجز)
   function injectGuestChatButtons() {
-    const sucBox = document.querySelector('#bookingSuccessContainer .flex');
-    if (sucBox && !document.getElementById('sucChatBtn')) {
+        const sucBtnRow = document.querySelector('#bookingSuccessContainer .flex-col');
+    if (sucBtnRow && !document.getElementById('sucChatBtn')) {
       const btn = document.createElement('button');
       btn.id = 'sucChatBtn';
       btn.type = 'button';
-      btn.className = 'flex-1 py-3 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-extrabold text-xs transition';
+      btn.className = 'w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-extrabold text-xs transition mb-2.5 shadow';
       btn.textContent = '💬 محادثة مكان الإقامة';
       btn.onclick = () => {
         const ref = document.getElementById('successBookingId')?.textContent?.trim();
         const gName = document.getElementById('bkName')?.value?.trim() || 'الضيف';
         openBookingChat(ref, 'guest', gName);
       };
-      sucBox.insertBefore(btn, sucBox.firstChild);
+      sucBtnRow.parentElement.insertBefore(btn, sucBtnRow);
     }
 
     const mbWa = document.getElementById('mbWaBtn');
