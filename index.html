@@ -1037,17 +1037,53 @@
     let roomAvailabilityRows = [];
 
     async function loadAvailabilityFromDB() {
-      const todayStr = formatLocalDate(new Date());
-      const { data, error } = await sb.from('room_availability').select('*').gte('avail_date', todayStr).order('avail_date', { ascending: true });
-      if (!error && data) {
-        roomAvailabilityRows = data;
-        const map = {};
-        data.forEach(row => { map[`${row.room_id}_${row.avail_date}`] = Number(row.units_count); });
-        roomAvailabilityMap = map;
-      }
-      renderRooms();
-      if (!document.getElementById('adminDashboard').classList.contains('hidden')) renderRoomAvailPreview();
+    const todayStr = formatLocalDate(new Date());
+
+    const { data, error } = await sb
+        .from('room_availability')
+        .select('*')
+        .gte('avail_date', todayStr)
+        .order('avail_date', { ascending: true });
+
+    if (error) {
+        console.error('خطأ تحميل التوافر:', error);
+        return;
     }
+
+    roomAvailabilityRows = data || [];
+
+    const map = {};
+
+    roomAvailabilityRows.forEach(row => {
+        map[`${row.room_id}_${row.avail_date}`] =
+            Number(row.units_count);
+    });
+
+    roomAvailabilityMap = map;
+
+    renderRooms();
+
+    const adminDashboard = document.getElementById('adminDashboard');
+
+    if (
+        adminDashboard &&
+        !adminDashboard.classList.contains('hidden')
+    ) {
+        renderRoomAvailPreview();
+    }
+
+    const bookingModal = document.getElementById('bookingModal');
+    const bookingRoom = document.getElementById('bkRoom');
+
+    if (
+        bookingModal &&
+        !bookingModal.classList.contains('hidden') &&
+        bookingRoom &&
+        bookingRoom.value
+    ) {
+        recalculateBooking();
+    }
+}
 
     function getRoomAvailableUnitsForRange(room, checkInStr, checkOutStr) {
       if (!room || room.available === false) return 0;
