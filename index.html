@@ -1716,44 +1716,44 @@ function closeGalleryModal() {
   const accFee = taxConfig.enabled ? afterDisc * 0.025 : 0;
 
   document.getElementById('invoicePrintArea').innerHTML = `
-    <div style="position: relative; overflow: hidden;" class="max-w-2xl mx-auto border-2 border-navy-950 rounded-2xl p-6 space-y-5 bg-white">
+    <div style="-webkit-print-color-adjust: exact; print-color-adjust: exact; position: relative; overflow: hidden;" class="max-w-2xl mx-auto border-2 border-navy-950 rounded-2xl bg-white">
       
-      <!-- العلامة المائية الباهتة في خلفية الصفحة بالكامل -->
-      <div style="-webkit-print-color-adjust: exact; print-color-adjust: exact; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 0;">
+      <!-- العلامة المائية: الشعار الذهبي الكبير في خلفية الصفحة بالكامل من وراء الكلام -->
+      <div style="-webkit-print-color-adjust: exact; print-color-adjust: exact; position: absolute; inset: 0; top: 110px; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 0;">
         ${logoUrl
-          ? `<img src="${logoUrl}" onerror="this.style.display='none'" style="width: 340px; height: 340px; object-fit: contain; opacity: 0.06; transform: rotate(-18deg);" />`
-          : `<div style="transform: rotate(-22deg); opacity: 0.05; text-align: center; color: #0a192f; user-select: none;">
-              <div style="font-size: 115px; font-weight: 900; line-height: 1; letter-spacing: 6px;">BT</div>
-              <div style="font-size: 28px; font-weight: 800; letter-spacing: 8px; margin-top: 8px;">BEST TRIP</div>
+          ? `<img src="${logoUrl}" onerror="this.style.display='none'" style="width: 440px; height: 440px; object-fit: contain; opacity: 0.14; filter: sepia(0.3) saturate(1.4);" />`
+          : `<div style="transform: rotate(-18deg); opacity: 0.10; text-align: center; color: #d4af37; user-select: none;">
+              <div style="font-size: 140px; font-weight: 900; line-height: 1; letter-spacing: 8px;">BT</div>
+              <div style="font-size: 32px; font-weight: 800; letter-spacing: 10px; margin-top: 8px;">BEST TRIP</div>
             </div>`
         }
       </div>
 
-      <!-- المحتوى الأمامي للفاتورة -->
-      <div style="position: relative; z-index: 1;" class="space-y-4">
-        
-        <!-- الترويسة -->
-        <div class="flex items-center justify-between border-b-2 border-gold-500/40 pb-4">
-          <div style="-webkit-print-color-adjust: exact; print-color-adjust: exact;" class="flex items-center gap-3.5">
-            ${logoUrl
-              ? `<img src="${logoUrl}" onerror="this.outerHTML='<div style=\\'background:#0a192f;color:#d4af37;\\' class=\\'w-14 h-14 rounded-2xl font-black text-xl flex items-center justify-center shadow-sm\\'>BT</div>'" class="w-14 h-14 object-contain rounded-2xl border border-gold-500/30 bg-white p-1" />`
-              : `<div style="background:#0a192f;color:#d4af37;" class="w-14 h-14 rounded-2xl font-black text-xl flex items-center justify-center shadow-sm">BT</div>`
-            }
-            <div>
-              <h2 class="text-xl font-black text-navy-950 tracking-tight">فنادق بيست تريب للضيافة</h2>
-              <div class="text-xs text-gold-600 font-bold mt-0.5">Best Trip Hospitality • سند تأكيد حجز وفاتورة مبدئية</div>
-              <div class="text-[11px] text-gray-500 mt-0.5">المملكة العربية السعودية • جدة • جازان</div>
-            </div>
-          </div>
-          <div class="text-left text-xs space-y-1">
-            <div style="-webkit-print-color-adjust: exact; print-color-adjust: exact; background:#fef9ec;border-color:#d4af37;color:#926c15;" class="inline-block px-2.5 py-0.5 rounded-full border text-[10px] font-extrabold mb-1">مؤكد مبدئياً • الدفع عند الوصول</div>
-            <div><span class="text-gray-500">رقم المرجع:</span> <strong class="font-mono text-navy-950" dir="ltr">${esc(b.id)}</strong></div>
-            <div><span class="text-gray-500">تاريخ الإصدار:</span> <strong>${formatLocalDate(new Date())}</strong></div>
+      <!-- الترويسة العلوية الفاخرة بعرض الصفحة بالكامل -->
+      <div style="-webkit-print-color-adjust: exact; print-color-adjust: exact; background: #0a192f; position: relative; z-index: 1;" class="px-6 py-5 flex items-center justify-between border-b-4 border-gold-500">
+        <div class="flex items-center gap-4">
+          ${logoUrl
+            ? `<img src="${logoUrl}" onerror="this.outerHTML='<div style=\\'border:2px solid #d4af37;color:#d4af37;\\' class=\\'w-16 h-16 rounded-2xl font-black text-2xl flex items-center justify-center\\'>BT</div>'" style="background: #0a192f; border: 1.5px solid rgba(212,175,55,0.5);" class="w-16 h-16 object-cover rounded-2xl shadow-md" />`
+            : `<div style="border: 2px solid #d4af37; color: #d4af37;" class="w-16 h-16 rounded-2xl font-black text-2xl flex items-center justify-center">BT</div>`
+          }
+          <div>
+            <h2 style="color: #ffffff;" class="text-xl font-black tracking-tight">فنادق بيست تريب للضيافة</h2>
+            <div style="color: #d4af37;" class="text-xs font-bold mt-0.5">Best Trip Hospitality • سند تأكيد حجز وفاتورة مبدئية</div>
+            <div style="color: #cbd5e1;" class="text-[11px] mt-0.5">المملكة العربية السعودية • جدة • جازان</div>
           </div>
         </div>
+        <div class="text-left text-xs space-y-1.5">
+          <div style="background: rgba(212,175,55,0.18); border-color: #d4af37; color: #facc15;" class="inline-block px-3 py-1 rounded-full border text-[10px] font-extrabold">مؤكد مبدئياً • الدفع عند الوصول</div>
+          <div style="color: #e2e8f0;"><span style="color: #94a3b8;">رقم المرجع:</span> <strong class="font-mono text-white" dir="ltr">${esc(b.id)}</strong></div>
+          <div style="color: #e2e8f0;"><span style="color: #94a3b8;">تاريخ الإصدار:</span> <strong class="text-white">${formatLocalDate(new Date())}</strong></div>
+        </div>
+      </div>
 
+      <!-- محتوى الفاتورة فوق العلامة المائية -->
+      <div style="position: relative; z-index: 1;" class="p-6 space-y-5">
+        
         <!-- بطاقة بيانات النزيل والإقامة + صورة الغرفة -->
-        <div style="-webkit-print-color-adjust: exact; print-color-adjust: exact; background:rgba(248,250,252,0.88);" class="grid grid-cols-12 gap-4 text-xs p-4 rounded-2xl border border-gray-200 items-center">
+        <div style="-webkit-print-color-adjust: exact; print-color-adjust: exact; background: rgba(248,250,252,0.82);" class="grid grid-cols-12 gap-4 text-xs p-4 rounded-2xl border border-gray-200 items-center">
           <div class="${roomPhotoUrl ? 'col-span-4' : 'col-span-6'} space-y-1.5 border-l border-gray-200 pl-3">
             <div class="text-[11px] font-extrabold text-gold-600 mb-1">بيانات النزيل</div>
             <div><span class="text-gray-500">الاسم:</span> <strong class="text-navy-950">${esc(b.name)}</strong></div>
@@ -1772,7 +1772,7 @@ function closeGalleryModal() {
 
           ${roomPhotoUrl ? `
             <div class="col-span-3 flex justify-end">
-              <img src="${roomPhotoUrl}" onerror="this.parentElement.style.display='none'" class="w-full h-24 object-cover rounded-xl border border-gold-500/30 shadow-sm" />
+              <img src="${roomPhotoUrl}" onerror="this.parentElement.style.display='none'" class="w-full h-24 object-cover rounded-xl border border-gold-500/40 shadow-sm" />
             </div>
           ` : ''}
         </div>
@@ -1783,7 +1783,7 @@ function closeGalleryModal() {
             <span>البيان / الوصف</span>
             <span>المبلغ (ر.س)</span>
           </div>
-          <div style="background:rgba(255,255,255,0.92);" class="p-4 space-y-2.5">
+          <div style="background: rgba(255,255,255,0.82);" class="p-4 space-y-2.5">
             <div class="flex justify-between">
               <span>قيمة الإقامة الأساسية (${esc(room.title)} × ${dur})</span>
               <strong>${subtotal.toFixed(2)} ر.س</strong>
@@ -1793,7 +1793,7 @@ function closeGalleryModal() {
               <div class="flex justify-between text-gray-600"><span>ضريبة القيمة المضافة (15%)</span><span>${vat.toFixed(2)} ر.س</span></div>
               <div class="flex justify-between text-gray-600"><span>رسوم مرافق الإيواء السياحي (2.5%)</span><span>${accFee.toFixed(2)} ر.س</span></div>
             ` : `<div class="text-[11px] text-gray-500">* الأسعار المعروضة حسب إعدادات الضريبة المعتمدة لدى الفرع</div>`}
-            <div style="background:#fef9ec;" class="border-t border-gold-500/30 mt-3 pt-3 px-3 py-2.5 rounded-xl flex justify-between items-center text-sm font-black">
+            <div style="background: rgba(254,249,236,0.92);" class="border-t border-gold-500/30 mt-3 pt-3 px-3 py-2.5 rounded-xl flex justify-between items-center text-sm font-black">
               <span class="text-navy-950">الإجمالي المستحق عند الوصول</span>
               <span class="text-base text-gold-600">${Number(b.total).toFixed(2)} ر.س</span>
             </div>
@@ -1801,7 +1801,7 @@ function closeGalleryModal() {
         </div>
 
         <!-- الشروط والتذييل الرسمي -->
-        <div class="text-[10px] text-gray-500 space-y-1 pt-2 border-t border-gray-200">
+        <div class="text-[10px] text-gray-600 space-y-1 pt-2 border-t border-gray-200">
           <div class="flex justify-between items-center">
             <span>• يُرجى إبراز أصل الهوية الوطنية أو الإقامة أو جواز السفر عند تسجيل الوصول.</span>
             <span class="font-bold text-navy-900">سند إلكتروني معتمد</span>
