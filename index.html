@@ -2854,7 +2854,7 @@ async function deleteReview(id) {
     <!-- رأس نافذة الدردشة -->
     <div class="bg-navy-950 text-white px-5 py-4 flex items-center justify-between border-b-2 border-gold-500">
       <div>
-        <h3 id="chatModalTitle" class="font-extrabold text-sm text-gold-400">محادثة الاستقبال</h3>
+        <h3 id="chatModalTitle" class="font-extrabold text-sm text-gold-400">محادثة مكان الإقامة</h3>
         <p id="chatModalSub" class="text-[11px] text-gray-300 mt-0.5 font-mono" dir="ltr"></p>
       </div>
       <button type="button" onclick="closeBookingChat()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center justify-center">✕</button>
@@ -2886,7 +2886,7 @@ async function deleteReview(id) {
 
     document.getElementById('chatModalTitle').textContent = role === 'admin'
       ? `محادثة الضيف (${senderName || bookingId})`
-      : 'محادثة الإدارة والاستقبال';
+      : 'محادثة مكان الإقامة';
     document.getElementById('chatModalSub').textContent = `Ref: ${bookingId}`;
     document.getElementById('bookingChatModal').classList.remove('hidden');
 
@@ -3006,7 +3006,7 @@ async function deleteReview(id) {
       btn.id = 'sucChatBtn';
       btn.type = 'button';
       btn.className = 'flex-1 py-3 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-extrabold text-xs transition';
-      btn.textContent = '💬 محادثة الإدارة';
+      btn.textContent = '💬 محادثة مكان الإقامة';
       btn.onclick = () => {
         const ref = document.getElementById('successBookingId')?.textContent?.trim();
         const gName = document.getElementById('bkName')?.value?.trim() || 'الضيف';
@@ -3021,7 +3021,7 @@ async function deleteReview(id) {
       btn.id = 'mbChatBtn';
       btn.type = 'button';
       btn.className = 'px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs transition';
-      btn.textContent = '💬 محادثة الإدارة';
+      btn.textContent = '💬 محادثة مكان الإقامة';
       btn.onclick = () => {
         if (typeof activeGuestBooking !== 'undefined' && activeGuestBooking) {
           openBookingChat(activeGuestBooking.id, 'guest', activeGuestBooking.name);
