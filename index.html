@@ -1080,33 +1080,35 @@
     const bookingModal = document.getElementById('bookingModal');
     const bookingRoom = document.getElementById('bkRoom');
 
-    if (
+        if (
         bookingModal &&
-        !bookingModal.classList.contains('hidden') &&
-        bookingRoom &&
-        bookingRoom.value
+        !bookingModal.classList.contains('hidden')
     ) {
-        recalculateBooking();
+        syncRoomOptions();
     }
 }
 
-    function getRoomAvailableUnitsForRange(room, checkInStr, checkOutStr) {
-      if (!room || room.available === false) return 0;
-      const baseUnits = Number(room.unitsCount ?? 5);
+        function getRoomAvailableUnitsForRange(room, checkInStr, checkOutStr) {
+      if (!room) return 0;
+      const baseUnits = room.available === false ? 0 : Number(room.unitsCount ?? 0);
       if (!checkInStr || !checkOutStr) return baseUnits;
+
       const d1 = new Date(checkInStr + 'T00:00:00');
       const d2 = new Date(checkOutStr + 'T00:00:00');
       if (isNaN(d1) || isNaN(d2) || d2 <= d1) return baseUnits;
+
       const nights = Math.min(365, Math.ceil((d2 - d1) / 86400000));
-      let minUnits = baseUnits;
+      let minUnits = Infinity;
+
       for (let i = 0; i < nights; i++) {
         const d = new Date(d1);
         d.setDate(d.getDate() + i);
         const key = `${room.id}_${formatLocalDate(d)}`;
-        const dayUnits = roomAvailabilityMap[key] !== undefined ? roomAvailabilityMap[key] : baseUnits;
+        const dayUnits = roomAvailabilityMap[key] !== undefined ? Number(roomAvailabilityMap[key]) : baseUnits;
         if (dayUnits < minUnits) minUnits = dayUnits;
       }
-      return minUnits;
+
+      return minUnits === Infinity ? baseUnits : minUnits;
     }
 
     function populateLanguageSelects() {
