@@ -2862,25 +2862,39 @@ async function deleteReview(id) {
       if (typeof syncFloatingWa === 'function') syncFloatingWa();
     };
   </script>
-  <!-- ==================== نظام الدردشة المباشرة للحجوزات ==================== -->
-<div id="bookingChatModal" class="fixed inset-0 z-[9999] hidden bg-navy-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closeBookingChat()">
-  <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-gold-500/30 flex flex-col" style="height: 520px; max-height: 85vh;">
+  <!-- ==================== تحسينات الجوال ونظام الدردشة المباشرة ==================== -->
+<style>
+  /* منع متصفح الآيفون والجوال من عمل Zoom تلقائي مزعج عند الكتابة في الحقول */
+  @media screen and (max-width: 768px) {
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+    /* جعل أزرار لوحة التحكم مريحة للمس بالإصبع على الجوال */
+    .admin-chat-btn {
+      padding: 8px 12px !important;
+      font-size: 12px !important;
+    }
+  }
+</style>
+
+<div id="bookingChatModal" class="fixed inset-0 z-[9999] hidden bg-navy-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeBookingChat()">
+  <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-gold-500/30 flex flex-col" style="height: 82dvh; max-height: 580px;">
     <!-- رأس نافذة الدردشة -->
-    <div class="bg-navy-950 text-white px-5 py-4 flex items-center justify-between border-b-2 border-gold-500">
+    <div class="bg-navy-950 text-white px-5 py-4 flex items-center justify-between border-b-2 border-gold-500 shrink-0">
       <div>
         <h3 id="chatModalTitle" class="font-extrabold text-sm text-gold-400">محادثة مكان الإقامة</h3>
         <p id="chatModalSub" class="text-[11px] text-gray-300 mt-0.5 font-mono" dir="ltr"></p>
       </div>
-      <button type="button" onclick="closeBookingChat()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center justify-center">✕</button>
+      <button type="button" onclick="closeBookingChat()" class="w-9 h-9 rounded-full bg-white/10 active:bg-white/25 text-white text-sm font-bold flex items-center justify-center">✕</button>
     </div>
 
     <!-- منطقة الرسائل -->
     <div id="chatMessagesBox" class="flex-1 p-4 overflow-y-auto space-y-3 bg-sand text-xs"></div>
 
     <!-- نموذج إرسال رسالة -->
-    <form onsubmit="sendBookingChatMessage(event)" class="p-3 bg-white border-t border-gray-200 flex gap-2">
-      <input type="text" id="chatInputText" required placeholder="اكتب رسالتك هنا..." class="flex-1 rounded-xl border border-gray-300 px-3.5 py-2.5 text-xs focus:outline-none focus:border-gold-500" />
-      <button type="submit" id="chatSendBtn" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-extrabold text-xs shrink-0 transition">إرسال</button>
+    <form onsubmit="sendBookingChatMessage(event)" class="p-3 bg-white border-t border-gray-200 flex gap-2 shrink-0">
+      <input type="text" id="chatInputText" required placeholder="اكتب رسالتك لمكان الإقامة..." class="flex-1 rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-gold-500" />
+      <button type="submit" id="chatSendBtn" class="px-5 py-2.5 rounded-xl bg-gold-500 active:bg-gold-600 text-navy-950 font-extrabold text-xs shrink-0 transition">إرسال</button>
     </form>
   </div>
 </div>
@@ -2896,7 +2910,7 @@ async function deleteReview(id) {
     if (!bookingId) return;
     currentChatBookingId = bookingId;
     currentChatRole = role;
-    currentChatSenderName = senderName || (role === 'admin' ? 'إدارة الفندق' : 'الضيف');
+    currentChatSenderName = senderName || (role === 'admin' ? 'مكان الإقامة' : 'الضيف');
 
     document.getElementById('chatModalTitle').textContent = role === 'admin'
       ? `محادثة الضيف (${senderName || bookingId})`
@@ -2932,7 +2946,6 @@ async function deleteReview(id) {
       return;
     }
 
-    // تحديد رسائل الطرف الآخر كمقروءة
     const otherRole = currentChatRole === 'admin' ? 'guest' : 'admin';
     await sb.from('booking_messages')
       .update({ is_read: true })
@@ -2947,9 +2960,9 @@ async function deleteReview(id) {
   function renderChatMessages(msgs) {
     const box = document.getElementById('chatMessagesBox');
     if (!msgs.length) {
-      box.innerHTML = `<div class="text-center text-gray-500 py-10 bg-white/70 rounded-2xl p-4 border border-gold-500/20">
+      box.innerHTML = `<div class="text-center text-gray-500 py-10 bg-white/80 rounded-2xl p-4 border border-gold-500/20">
         <div class="font-bold text-navy-900 mb-1">مرحباً بك في خدمة ضيوف بيست تريب</div>
-        <div>يمكنك إرسال أي استفسار أو طلب خاص بحجزك وسيرد عليك فريق الاستقبال مباشرة.</div>
+        <div>يمكنك إرسال أي استفسار أو طلب خاص بحجزك وسيرد عليك فريق مكان الإقامة مباشرة.</div>
       </div>`;
       return;
     }
@@ -2957,11 +2970,11 @@ async function deleteReview(id) {
     box.innerHTML = msgs.map(m => {
       const isMe = m.sender_role === currentChatRole;
       const timeStr = new Date(m.created_at).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
-      const label = m.sender_role === 'admin' ? 'إدارة الفندق' : (m.sender_name || 'الضيف');
+      const label = m.sender_role === 'admin' ? 'مكان الإقامة' : (m.sender_name || 'الضيف');
       return `
         <div class="flex flex-col ${isMe ? 'items-start' : 'items-end'}">
           <span class="text-[10px] text-gray-500 mb-0.5 px-1">${esc(label)} • ${timeStr}</span>
-          <div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl leading-relaxed shadow-sm ${isMe
+          <div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl leading-relaxed shadow-sm text-xs ${isMe
             ? 'bg-navy-900 text-white rounded-tr-none'
             : 'bg-white text-navy-950 border border-gold-500/30 rounded-tl-none'}">
             ${esc(m.message)}
@@ -3012,29 +3025,36 @@ async function deleteReview(id) {
       .subscribe();
   }
 
-  // حقن زر المحادثة تلقائياً في واجهة العميل (بعد الحجز وفي إدارة الحجز)
-  function injectGuestChatButtons() {
-        const sucBtnRow = document.querySelector('#bookingSuccessContainer .flex-col');
-    if (sucBtnRow && !document.getElementById('sucChatBtn')) {
-      const btn = document.createElement('button');
-      btn.id = 'sucChatBtn';
-      btn.type = 'button';
-      btn.className = 'w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-extrabold text-xs transition mb-2.5 shadow';
-      btn.textContent = '💬 محادثة مكان الإقامة';
-      btn.onclick = () => {
-        const ref = document.getElementById('successBookingId')?.textContent?.trim();
-        const gName = document.getElementById('bkName')?.value?.trim() || 'الضيف';
-        openBookingChat(ref, 'guest', gName);
-      };
-      sucBtnRow.parentElement.insertBefore(btn, sucBtnRow);
+  function fixMobileUIAndInjectChat() {
+    // 1. إصلاح زر طباعة الملخص وإضافة زر الدردشة في مكانه الصحيح أسفل نافذة النجاح
+    const printBtn = document.querySelector('#bookingSuccessContainer button[onclick="printGuestBookingSummary()"]');
+    if (printBtn) {
+      if (printBtn.textContent.trim().startsWith('/')) {
+        printBtn.textContent = '🖨️ طباعة / حفظ الملخص';
+      }
+      if (!document.getElementById('sucChatBtn')) {
+        const btn = document.createElement('button');
+        btn.id = 'sucChatBtn';
+        btn.type = 'button';
+        btn.className = 'w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-extrabold text-xs transition mb-2.5 shadow';
+        btn.textContent = '💬 محادثة مكان الإقامة';
+        btn.onclick = () => {
+          const ref = document.getElementById('successBookingId')?.textContent?.trim();
+          const gName = document.getElementById('bkName')?.value?.trim() || 'الضيف';
+          openBookingChat(ref, 'guest', gName);
+        };
+        printBtn.parentElement.parentElement.insertBefore(btn, printBtn.parentElement);
+      }
     }
 
+    // 2. زر المحادثة في نافذة إدارة الحجز (متجاوب للجوال)
     const mbWa = document.getElementById('mbWaBtn');
     if (mbWa && mbWa.parentElement && !document.getElementById('mbChatBtn')) {
+      mbWa.parentElement.classList.add('flex-wrap');
       const btn = document.createElement('button');
       btn.id = 'mbChatBtn';
       btn.type = 'button';
-      btn.className = 'px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs transition';
+      btn.className = 'w-full sm:w-auto py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs transition flex items-center justify-center gap-1.5';
       btn.textContent = '💬 محادثة مكان الإقامة';
       btn.onclick = () => {
         if (typeof activeGuestBooking !== 'undefined' && activeGuestBooking) {
@@ -3043,13 +3063,12 @@ async function deleteReview(id) {
       };
       mbWa.parentElement.insertBefore(btn, mbWa);
     }
-  }
 
-  // حقن زر المحادثة تلقائياً بجانب زر "فاتورة" في لوحة التحكم
-  function injectAdminChatButtons() {
+    // 3. أزرار المحادثة في لوحة التحكم للإدارة
     document.querySelectorAll('button[onclick^="printBookingInvoice("]').forEach(invBtn => {
       const parent = invBtn.parentElement;
       if (!parent || parent.querySelector('.admin-chat-btn')) return;
+      parent.classList.add('flex-wrap', 'gap-2');
       const match = invBtn.getAttribute('onclick').match(/printBookingInvoice\(['"]([^'"]+)['"]\)/);
       if (!match) return;
       const bId = match[1];
@@ -3059,12 +3078,11 @@ async function deleteReview(id) {
       const chatBtn = document.createElement('button');
       chatBtn.type = 'button';
       chatBtn.dataset.bookingId = bId;
-      chatBtn.className = 'admin-chat-btn px-2.5 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs relative transition';
+      chatBtn.className = 'admin-chat-btn px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs relative transition';
       chatBtn.innerHTML = '💬 محادثة <span class="unread-dot hidden absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-red-600 text-white text-[9px] flex items-center justify-center font-black">!</span>';
       chatBtn.onclick = () => openBookingChat(bId, 'admin', guestName);
       parent.insertBefore(chatBtn, invBtn);
     });
-    refreshUnreadBadges();
   }
 
   async function refreshUnreadBadges() {
@@ -3082,17 +3100,14 @@ async function deleteReview(id) {
     });
   }
 
-  // مراقبة تغييرات الصفحة لحقن الأزرار تلقائياً عند رسم الجداول أو النوافذ
   const observer = new MutationObserver(() => {
-    injectGuestChatButtons();
-    injectAdminChatButtons();
+    fixMobileUIAndInjectChat();
   });
   observer.observe(document.body, { childList: true, subtree: true });
 
-  // الاستماع لأي رسالة جديدة من الضيوف لإظهار التنبيه الفوري في لوحة التحكم
   setTimeout(() => {
-    injectGuestChatButtons();
-    injectAdminChatButtons();
+    fixMobileUIAndInjectChat();
+    refreshUnreadBadges();
     if (typeof sb !== 'undefined') {
       sb.channel('global_admin_chat_alerts')
         .on('postgres_changes', {
@@ -3108,7 +3123,7 @@ async function deleteReview(id) {
         })
         .subscribe();
     }
-  }, 1500);
+  }, 1200);
 })();
 </script>
 </body>
