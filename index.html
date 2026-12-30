@@ -808,13 +808,13 @@
         <div id="staffList" class="divide-y divide-gray-100 border border-gray-100 rounded-xl"></div>
       </div>
 
-      <!-- تنبيهات الجوال الخارجية الآمنة -->
-      <div class="bg-navy-950 text-white p-5 rounded-2xl space-y-2 text-xs">
-        <div class="font-extrabold text-gold-400 text-sm">📱 إشعارات الجوال التلقائية (تيليجرام / إيميل عند كل حجز جديد)</div>
-        <p class="text-gray-300 leading-relaxed">لأمان مفاتيحك، لا توضع رموز البوت في كود الصفحة؛ لتصلك رسالة فورية على جوالك حتى لو أغلقت اللوحة: افتح <strong>Supabase ← Database ← Webhooks ← Create a new hook</strong> واختر جدول <code>bookings</code> عند حدث <code>Insert</code> واربطه بـ Make.com أو Zapier ليرسل لك إشعاراً فورياً على تيليجرام أو الإيميل.</p>
+      <!-- سجل المراقبة (Audit Log) -->
+      <div class="bg-white p-5 rounded-2xl border border-gray-200 space-y-3">
+        <div class="flex items-center justify-between"><h3 class="font-extrabold text-base text-navy-900">سجل المراقبة (آخر 30 عملية)</h3><button onclick="loadAuditLogs()" class="text-xs font-bold text-gold-600 hover:underline">↻ تحديث</button></div>
+        <div id="auditLogsList" class="divide-y divide-gray-100 max-h-80 overflow-y-auto text-xs"></div>
       </div>
-
-      
+    </div>
+    
     <!-- تبويب 5: التقييمات -->
     <div id="adminReviewsPanel" class="hidden max-w-5xl mx-auto px-4 sm:px-8 py-6 space-y-6">
       <div class="bg-white p-5 rounded-2xl border border-gray-200 flex flex-wrap items-center justify-between gap-2">
