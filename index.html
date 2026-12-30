@@ -2848,5 +2848,254 @@ async function deleteReview(id) {
       if (typeof syncFloatingWa === 'function') syncFloatingWa();
     };
   </script>
+  <!-- ==================== نظام الدردشة المباشرة للحجوزات ==================== -->
+<div id="bookingChatModal" class="fixed inset-0 z-[9999] hidden bg-navy-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closeBookingChat()">
+  <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-gold-500/30 flex flex-col" style="height: 520px; max-height: 85vh;">
+    <!-- رأس نافذة الدردشة -->
+    <div class="bg-navy-950 text-white px-5 py-4 flex items-center justify-between border-b-2 border-gold-500">
+      <div>
+        <h3 id="chatModalTitle" class="font-extrabold text-sm text-gold-400">محادثة الاستقبال</h3>
+        <p id="chatModalSub" class="text-[11px] text-gray-300 mt-0.5 font-mono" dir="ltr"></p>
+      </div>
+      <button type="button" onclick="closeBookingChat()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center justify-center">✕</button>
+    </div>
+
+    <!-- منطقة الرسائل -->
+    <div id="chatMessagesBox" class="flex-1 p-4 overflow-y-auto space-y-3 bg-sand text-xs"></div>
+
+    <!-- نموذج إرسال رسالة -->
+    <form onsubmit="sendBookingChatMessage(event)" class="p-3 bg-white border-t border-gray-200 flex gap-2">
+      <input type="text" id="chatInputText" required placeholder="اكتب رسالتك هنا..." class="flex-1 rounded-xl border border-gray-300 px-3.5 py-2.5 text-xs focus:outline-none focus:border-gold-500" />
+      <button type="submit" id="chatSendBtn" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-extrabold text-xs shrink-0 transition">إرسال</button>
+    </form>
+  </div>
+</div>
+
+<script>
+(function initBookingChatSystem() {
+  let currentChatBookingId = null;
+  let currentChatRole = 'guest';
+  let currentChatSenderName = '';
+  let chatChannel = null;
+
+  window.openBookingChat = async function(bookingId, role = 'guest', senderName = '') {
+    if (!bookingId) return;
+    currentChatBookingId = bookingId;
+    currentChatRole = role;
+    currentChatSenderName = senderName || (role === 'admin' ? 'إدارة الفندق' : 'الضيف');
+
+    document.getElementById('chatModalTitle').textContent = role === 'admin'
+      ? `محادثة الضيف (${senderName || bookingId})`
+      : 'محادثة الإدارة والاستقبال';
+    document.getElementById('chatModalSub').textContent = `Ref: ${bookingId}`;
+    document.getElementById('bookingChatModal').classList.remove('hidden');
+
+    await loadChatMessages();
+    subscribeToBookingChat(bookingId);
+  };
+
+  window.closeBookingChat = function() {
+    document.getElementById('bookingChatModal').classList.add('hidden');
+    currentChatBookingId = null;
+    if (chatChannel && typeof sb !== 'undefined') {
+      sb.removeChannel(chatChannel);
+      chatChannel = null;
+    }
+  };
+
+  async function loadChatMessages() {
+    const box = document.getElementById('chatMessagesBox');
+    box.innerHTML = '<div class="text-center text-gray-400 py-8">جاري تحميل المحادثة...</div>';
+
+    const { data, error } = await sb
+      .from('booking_messages')
+      .select('*')
+      .eq('booking_id', currentChatBookingId)
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      box.innerHTML = `<div class="text-center text-red-500 py-6">تعذر تحميل الرسائل: ${error.message}</div>`;
+      return;
+    }
+
+    // تحديد رسائل الطرف الآخر كمقروءة
+    const otherRole = currentChatRole === 'admin' ? 'guest' : 'admin';
+    await sb.from('booking_messages')
+      .update({ is_read: true })
+      .eq('booking_id', currentChatBookingId)
+      .eq('sender_role', otherRole)
+      .eq('is_read', false);
+
+    renderChatMessages(data || []);
+    refreshUnreadBadges();
+  }
+
+  function renderChatMessages(msgs) {
+    const box = document.getElementById('chatMessagesBox');
+    if (!msgs.length) {
+      box.innerHTML = `<div class="text-center text-gray-500 py-10 bg-white/70 rounded-2xl p-4 border border-gold-500/20">
+        <div class="font-bold text-navy-900 mb-1">مرحباً بك في خدمة ضيوف بيست تريب</div>
+        <div>يمكنك إرسال أي استفسار أو طلب خاص بحجزك وسيرد عليك فريق الاستقبال مباشرة.</div>
+      </div>`;
+      return;
+    }
+
+    box.innerHTML = msgs.map(m => {
+      const isMe = m.sender_role === currentChatRole;
+      const timeStr = new Date(m.created_at).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+      const label = m.sender_role === 'admin' ? 'إدارة الفندق' : (m.sender_name || 'الضيف');
+      return `
+        <div class="flex flex-col ${isMe ? 'items-start' : 'items-end'}">
+          <span class="text-[10px] text-gray-500 mb-0.5 px-1">${esc(label)} • ${timeStr}</span>
+          <div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl leading-relaxed shadow-sm ${isMe
+            ? 'bg-navy-900 text-white rounded-tr-none'
+            : 'bg-white text-navy-950 border border-gold-500/30 rounded-tl-none'}">
+            ${esc(m.message)}
+          </div>
+        </div>
+      `;
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  window.sendBookingChatMessage = async function(e) {
+    e.preventDefault();
+    const input = document.getElementById('chatInputText');
+    const btn = document.getElementById('chatSendBtn');
+    const text = input.value.trim();
+    if (!text || !currentChatBookingId) return;
+
+    btn.disabled = true;
+    input.value = '';
+
+    const { error } = await sb.from('booking_messages').insert([{
+      booking_id: currentChatBookingId,
+      sender_role: currentChatRole,
+      sender_name: currentChatSenderName,
+      message: text
+    }]);
+
+    btn.disabled = false;
+    if (error) {
+      showToast(error.message, true);
+      input.value = text;
+    } else {
+      await loadChatMessages();
+    }
+  };
+
+  function subscribeToBookingChat(bookingId) {
+    if (chatChannel && typeof sb !== 'undefined') sb.removeChannel(chatChannel);
+    chatChannel = sb.channel('chat_' + bookingId)
+      .on('postgres_changes', {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'booking_messages',
+        filter: `booking_id=eq.${bookingId}`
+      }, () => {
+        if (currentChatBookingId === bookingId) loadChatMessages();
+      })
+      .subscribe();
+  }
+
+  // حقن زر المحادثة تلقائياً في واجهة العميل (بعد الحجز وفي إدارة الحجز)
+  function injectGuestChatButtons() {
+    const sucBox = document.querySelector('#bookingSuccessContainer .flex');
+    if (sucBox && !document.getElementById('sucChatBtn')) {
+      const btn = document.createElement('button');
+      btn.id = 'sucChatBtn';
+      btn.type = 'button';
+      btn.className = 'flex-1 py-3 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-extrabold text-xs transition';
+      btn.textContent = '💬 محادثة الإدارة';
+      btn.onclick = () => {
+        const ref = document.getElementById('successBookingId')?.textContent?.trim();
+        const gName = document.getElementById('bkName')?.value?.trim() || 'الضيف';
+        openBookingChat(ref, 'guest', gName);
+      };
+      sucBox.insertBefore(btn, sucBox.firstChild);
+    }
+
+    const mbWa = document.getElementById('mbWaBtn');
+    if (mbWa && mbWa.parentElement && !document.getElementById('mbChatBtn')) {
+      const btn = document.createElement('button');
+      btn.id = 'mbChatBtn';
+      btn.type = 'button';
+      btn.className = 'px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs transition';
+      btn.textContent = '💬 محادثة الإدارة';
+      btn.onclick = () => {
+        if (typeof activeGuestBooking !== 'undefined' && activeGuestBooking) {
+          openBookingChat(activeGuestBooking.id, 'guest', activeGuestBooking.name);
+        }
+      };
+      mbWa.parentElement.insertBefore(btn, mbWa);
+    }
+  }
+
+  // حقن زر المحادثة تلقائياً بجانب زر "فاتورة" في لوحة التحكم
+  function injectAdminChatButtons() {
+    document.querySelectorAll('button[onclick^="printBookingInvoice("]').forEach(invBtn => {
+      const parent = invBtn.parentElement;
+      if (!parent || parent.querySelector('.admin-chat-btn')) return;
+      const match = invBtn.getAttribute('onclick').match(/printBookingInvoice\(['"]([^'"]+)['"]\)/);
+      if (!match) return;
+      const bId = match[1];
+      const bookingObj = (typeof bookingsState !== 'undefined') ? bookingsState.find(x => x.id === bId) : null;
+      const guestName = bookingObj ? bookingObj.name : bId;
+
+      const chatBtn = document.createElement('button');
+      chatBtn.type = 'button';
+      chatBtn.dataset.bookingId = bId;
+      chatBtn.className = 'admin-chat-btn px-2.5 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs relative transition';
+      chatBtn.innerHTML = '💬 محادثة <span class="unread-dot hidden absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-red-600 text-white text-[9px] flex items-center justify-center font-black">!</span>';
+      chatBtn.onclick = () => openBookingChat(bId, 'admin', guestName);
+      parent.insertBefore(chatBtn, invBtn);
+    });
+    refreshUnreadBadges();
+  }
+
+  async function refreshUnreadBadges() {
+    if (typeof sb === 'undefined') return;
+    const { data } = await sb
+      .from('booking_messages')
+      .select('booking_id')
+      .eq('sender_role', 'guest')
+      .eq('is_read', false);
+
+    const unreadSet = new Set((data || []).map(r => r.booking_id));
+    document.querySelectorAll('.admin-chat-btn').forEach(btn => {
+      const dot = btn.querySelector('.unread-dot');
+      if (dot) dot.classList.toggle('hidden', !unreadSet.has(btn.dataset.bookingId));
+    });
+  }
+
+  // مراقبة تغييرات الصفحة لحقن الأزرار تلقائياً عند رسم الجداول أو النوافذ
+  const observer = new MutationObserver(() => {
+    injectGuestChatButtons();
+    injectAdminChatButtons();
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+
+  // الاستماع لأي رسالة جديدة من الضيوف لإظهار التنبيه الفوري في لوحة التحكم
+  setTimeout(() => {
+    injectGuestChatButtons();
+    injectAdminChatButtons();
+    if (typeof sb !== 'undefined') {
+      sb.channel('global_admin_chat_alerts')
+        .on('postgres_changes', {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'booking_messages',
+          filter: 'sender_role=eq.guest'
+        }, (payload) => {
+          refreshUnreadBadges();
+          if (typeof showToast === 'function' && currentChatBookingId !== payload.new.booking_id) {
+            showToast(`رسالة جديدة من الضيف (${payload.new.sender_name || payload.new.booking_id}) 💬`);
+          }
+        })
+        .subscribe();
+    }
+  }, 1500);
+})();
+</script>
 </body>
 </html>
