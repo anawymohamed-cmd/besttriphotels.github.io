@@ -1956,13 +1956,10 @@ function renderAdminRoomsByBranch() {
     renderRoomAvailPreview();
   }
 }
-
 function selectAdminBranch(branchId) {
   activeAdminBranchId = branchId;
   renderAdminRoomsByBranch();
 }
-
-
     function renderAdminTable() {
       const filtered = getFilteredBookings();
       const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
