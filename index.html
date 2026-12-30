@@ -552,10 +552,11 @@
             </div>
           </div>
 
-         <label class="flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
-            <input type="checkbox" id="bkPolicyAgree" required checked class="w-4 h-4 accent-gold-500 rounded shrink-0">
-            <span><span data-i18n="bkAgreePrefix">أوافق على</span> <button type="button" onclick="openPoliciesModal()" data-i18n="navPolicies" class="text-gold-600 font-bold underline hover:text-navy-900">سياسات الفندق والشروط</button></span>
-          </label>
+         <div class="flex items-center gap-2 text-xs text-gray-600 select-none">
+            <input type="checkbox" id="bkPolicyAgree" required class="w-4 h-4 accent-gold-500 rounded shrink-0 cursor-pointer">
+            <label for="bkPolicyAgree" data-i18n="bkAgreePrefix" class="cursor-pointer">أوافق على</label>
+            <button type="button" onclick="openPoliciesModal()" data-i18n="navPolicies" class="text-gold-600 font-bold underline hover:text-navy-900 cursor-pointer">سياسات الفندق والشروط</button>
+          </div>
           <button type="submit" id="bkSubmitBtn" data-i18n="bkSubmit" class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shadow-lg transition">تأكيد الحجز الآن (الدفع في الفرع)</button>
         </form>
       </div>
@@ -2628,8 +2629,48 @@ async function deleteReview(id) {
       });
     }
 
-    function openPoliciesModal() {
+    if (typeof openBookingModal === 'function') {
+      const _origOpenBookingModal = openBookingModal;
+      window.openBookingModal = function(...args) {
+        _origOpenBookingModal.apply(this, args);
+        const chk = document.getElementById('bkPolicyAgree');
+        if (chk) chk.checked = false;
+      };
+    }
+
+    function ensurePoliciesModal() {
+      let modal = document.getElementById('policiesModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'policiesModal';
+        modal.className = 'fixed inset-0 hidden bg-navy-950/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto';
+        modal.onclick = function(e) { if (e.target === modal) closePoliciesModal(); };
+        modal.innerHTML = `
+          <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden my-4 sm:my-8 border border-gold-500/30">
+            <div class="bg-navy-950 text-white px-5 py-4 flex items-center justify-between gap-3">
+              <div>
+                <h3 id="policiesModalTitle" class="font-extrabold text-base text-gold-400">سياسات الفندق وشروط الحجز</h3>
+                <p id="policiesModalSub" class="text-[11px] text-gray-300 mt-0.5">فنادق بيست تريب للضيافة • جدة وجازان</p>
+              </div>
+              <button type="button" onclick="closePoliciesModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center justify-center">✕</button>
+            </div>
+            <div id="policiesModalBody" class="p-5 sm:p-6 space-y-3 text-xs text-navy-900 max-h-[75vh] overflow-y-auto"></div>
+            <div class="px-5 py-3.5 bg-sand border-t border-gray-200 flex justify-end">
+              <button type="button" onclick="closePoliciesModal()" id="policiesCloseBtn" class="px-5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs">فهمت، إغلاق</button>
+            </div>
+          </div>`;
+        document.body.appendChild(modal);
+      } else if (modal.parentElement !== document.body) {
+        document.body.appendChild(modal);
+      }
+      modal.style.zIndex = '9999';
+      return modal;
+    }
+
+    window.openPoliciesModal = function() {
+      const modal = ensurePoliciesModal();
       const en = typeof currentLang !== 'undefined' && currentLang === 'en';
+      modal.dir = en ? 'ltr' : 'rtl';
       document.getElementById('policiesModalTitle').textContent = en ? 'Hotel Policies & Booking Terms' : 'سياسات الفندق وشروط الحجز';
       document.getElementById('policiesModalSub').textContent = en ? 'Best Trip Hospitality • Jeddah & Jazan' : 'فنادق بيست تريب للضيافة • جدة وجازان';
       document.getElementById('policiesCloseBtn').textContent = en ? 'Got it, Close' : 'فهمت، إغلاق';
@@ -2659,15 +2700,16 @@ async function deleteReview(id) {
         </div>
       `).join('');
 
-      document.getElementById('policiesModal').classList.remove('hidden');
+      modal.classList.remove('hidden');
       const waBtn = document.getElementById('floatingWaBtn');
       if (waBtn) waBtn.classList.add('hidden');
-    }
+    };
 
-    function closePoliciesModal() {
-      document.getElementById('policiesModal').classList.add('hidden');
+    window.closePoliciesModal = function() {
+      const modal = document.getElementById('policiesModal');
+      if (modal) modal.classList.add('hidden');
       if (typeof syncFloatingWa === 'function') syncFloatingWa();
-    }
+    };
   </script>
 </body>
 </html>
