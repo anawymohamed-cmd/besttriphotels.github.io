@@ -1632,15 +1632,18 @@ const shownPrice = typeof getDisplayedUnitPrice === 'function' ? getDisplayedUni
     }
 
     function updateNewRoomPriceLabel() { document.getElementById('newRoomPriceLbl').textContent = isMonthlyBranch(document.getElementById('newRoomBranch').value) ? 'السعر / شهر (ر.س)' : 'السعر / ليلة (ر.س)'; }
-    function renderAdminRooms() {
+   function renderAdminRooms() {
   const branchSel = document.getElementById('newRoomBranch');
   if (branchSel && Array.isArray(BRANCHES)) {
     branchSel.innerHTML = BRANCHES.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
     if (typeof updateNewRoomPriceLabel === 'function') {
       updateNewRoomPriceLabel();
-      if (typeof renderAdminRoomsByBranch === 'function') renderAdminRoomsByBranch();
+    }
+    if (typeof renderAdminRoomsByBranch === 'function') {
+      renderAdminRoomsByBranch();
+    }
   }
-
+}
     function renderRoomAvailManager() {
       const sel = document.getElementById('availRoomSel');
       if (!sel) return;
@@ -1954,6 +1957,30 @@ function renderAdminRoomsByBranch() {
     renderRoomAvailPreview();
   }
 }
+async function saveRoomAdmin(id) {
+  const getVal = (a, b) => document.getElementById(a)?.value ?? document.getElementById(b)?.value ?? '';
+  const cnt = Math.max(0, Number(getVal(`rmCount_${id}`, `roomUnits_${id}`) || 0));
+  const u = {
+    title: String(getVal(`rmTitle_${id}`, `roomTitle_${id}`)).trim(),
+    price: Number(getVal(`rmPrice_${id}`, `roomPrice_${id}`)),
+    area: Number(getVal(`rmArea_${id}`, `roomArea_${id}`)),
+    beds: String(getVal(`rmBeds_${id}`, `roomBeds_${id}`)).trim(),
+    units_count: cnt,
+    available: cnt > 0
+  };
+  const { error } = await sb.from('rooms').update(u).eq('id', id);
+  if (error) { showToast(error.message, true); return; }
+  await loadRoomsFromDB();
+  renderAdminRoomsByBranch();
+  await logAudit('تعديل شقة', `${u.title} | السعر: ${u.price} | العدد: ${cnt}`);
+  showToast('تم الحفظ ✓');
+}
+
+async function deleteRoomAdmin(id) {
+  await deleteRoom(id);
+  renderAdminRoomsByBranch();
+}
+
 function selectAdminBranch(branchId) {
   activeAdminBranchId = branchId;
   renderAdminRoomsByBranch();
@@ -2022,10 +2049,10 @@ adminBody.innerHTML = filtered.length ? filtered.map(b => {
     }
     let reviewsState = [];
     function printGuestBookingSummary() {
-      const b = window.lastGuestBookingForPrint; if (!b) return;
-      bookingsState = bookingsState.some(x => x.id === b.id) ? bookingsState : [b, ...bookingsState];
-      printBookingInvoice(b.id);
-    }
+  const b = window.lastGuestBookingForPrint; if (!b) return;
+  bookingsState = bookingsState.some(x => x.id === b.id) ? bookingsState : [b, ...bookingsState];
+  printBookingInvoice(b.id);
+}
     async function loadReviewsFromDB() {
       const { data } = await sb.from('reviews').select('*').order('created_at', { ascending: false });
       reviewsState = data || [];
