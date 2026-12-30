@@ -1311,18 +1311,24 @@ function closeGalleryModal() {
     }
     function filterRoomsByBranch(id) { document.getElementById('roomBranchFilter').value = id; renderRooms(); document.getElementById('rooms').scrollIntoView({ behavior: 'smooth' }); }
 
-    function renderRooms() {
-      const en = currentLang === 'en', filter = document.getElementById('roomBranchFilter').value || 'all', list = filter === 'all' ? roomsState : roomsState.filter(r => r.branchId === filter), subTxt = getTaxSubtext();
+   function renderRooms() {
+      const en = currentLang === 'en';
+      const filter = document.getElementById('roomBranchFilter').value || 'all';
+      const list = filter === 'all' ? roomsState : roomsState.filter(r => r.branchId === filter);
+      const subTxt = getTaxSubtext();
+      const sIn = document.getElementById('heroCheckIn')?.value;
+      const sOut = document.getElementById('heroCheckOut')?.value;
+
       document.getElementById('roomsGrid').innerHTML = list.map(r => {
         const branch = BRANCHES.find(b => b.id === r.branchId) || { name: r.branchId, nameEn: r.branchId, city: '', cityEn: '', stayType: 'daily' };
-        const photos = getPhotoUrls(r.id, r.img), idx = (slideIndexes[r.id] || 0) % photos.length, multi = photos.length > 1;
-        const sIn = document.getElementById('heroCheckIn')?.value;
-        const sOut = document.getElementById('heroCheckOut')?.value;
+        const photos = getPhotoUrls(r.id, r.img);
+        const idx = (slideIndexes[r.id] || 0) % photos.length;
+        const multi = photos.length > 1;
         const availUnits = getRoomAvailableUnitsForRange(r, sIn, sOut);
         const isAvailable = (r.available !== false) && availUnits > 0;
         const monthly = branch.stayType === 'monthly' || isMonthlyBranch(r.branchId);
-const unitLbl = monthly ? (en ? 'month' : 'شهر') : (en ? 'night' : 'ليلة');
-const shownPrice = typeof getDisplayedUnitPrice === 'function' ? getDisplayedUnitPrice(r.price) : r.price;
+        const unitLbl = monthly ? (en ? 'month' : 'شهر') : (en ? 'night' : 'ليلة');
+        const shownPrice = typeof getDisplayedUnitPrice === 'function' ? getDisplayedUnitPrice(r.price) : r.price;
 
         return `<div class="bg-sand rounded-2xl overflow-hidden border border-gold-500/20 hover:border-gold-500 transition flex flex-col justify-between ${!isAvailable ? 'opacity-75' : ''}">
           <div>
@@ -1330,7 +1336,10 @@ const shownPrice = typeof getDisplayedUnitPrice === 'function' ? getDisplayedUni
               <img id="cardImg_${r.id}" src="${photos[idx]}" alt="${esc(rTitle(r))}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition duration-500" />
               <div class="absolute inset-0 bg-gradient-to-t from-navy-950/85 to-transparent"></div>
               ${multi ? `<button onclick="stepCardSlide('${r.id}', -1, '${r.img}', event)" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/50 hover:bg-gold-500 hover:text-navy-950 text-white text-xs font-bold flex items-center justify-center">‹</button><button onclick="stepCardSlide('${r.id}', 1, '${r.img}', event)" class="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/50 hover:bg-gold-500 hover:text-navy-950 text-white text-xs font-bold flex items-center justify-center">›</button><span id="cardSlideCount_${r.id}" class="absolute top-2.5 left-2.5 z-20 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">${idx + 1}/${photos.length}</span>` : ''}
-              <div class="relative z-10 flex items-center justify-between w-full"><span class="text-xs font-bold bg-white/20 backdrop-blur px-2.5 py-1 rounded-lg">${r.area} ${en ? 'm²' : 'م²'}</span>${!isAvailable ? `<span class="text-[11px] font-bold bg-red-600 text-white px-2.5 py-1 rounded-lg">${en ? 'Sold Out' : 'مكتمل الحجز'}</span>` : `<span class="text-[11px] font-bold bg-gold-500 text-navy-950 px-2.5 py-1 rounded-lg">${en ? `${availUnits} left` : `متاح ${availUnits}`}</span>`}
+              <div class="relative z-10 flex items-center justify-between w-full">
+                <span class="text-xs font-bold bg-white/20 backdrop-blur px-2.5 py-1 rounded-lg">${r.area} ${en ? 'm²' : 'م²'}</span>
+                ${!isAvailable ? `<span class="text-[11px] font-bold bg-red-600 text-white px-2.5 py-1 rounded-lg">${en ? 'Sold Out' : 'مكتمل الحجز'}</span>` : `<span class="text-[11px] font-bold bg-gold-500 text-navy-950 px-2.5 py-1 rounded-lg">${en ? `${availUnits} left` : `متاح ${availUnits}`}</span>`}
+              </div>
             </div>
             <div class="p-5">
               <div class="text-[11px] font-bold text-gold-600 mb-1">${bName(branch)} • ${bCity(branch)}</div>
@@ -1346,7 +1355,7 @@ const shownPrice = typeof getDisplayedUnitPrice === 'function' ? getDisplayedUni
         </div>`;
       }).join('');
     }
-
+    
     function renderLandmarks(activeId = activeLandmarkId) {
       activeLandmarkId = activeId; const en = currentLang === 'en';
       document.getElementById('landmarkTabs').innerHTML = Object.keys(LANDMARKS).map(id => {
