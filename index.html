@@ -1227,8 +1227,17 @@ if (!error && data && data.length) roomsState = data.map(r => ({ id: r.id, branc
       const multi = activeGalleryPhotos.length > 1;
       document.getElementById('galleryPrevBtn').classList.toggle('hidden', !multi); document.getElementById('galleryNextBtn').classList.toggle('hidden', !multi);
       document.getElementById('galleryCounter').textContent = `${activeGalleryIndex + 1} / ${activeGalleryPhotos.length}`;
-    function stepGalleryModal(dir) { activeGalleryIndex = (activeGalleryIndex + dir + activeGalleryPhotos.length) % activeGalleryPhotos.length; updateGalleryModal();
-    function closeGalleryModal() { document.getElementById('galleryModal').classList.add('hidden'); syncFloatingWa();
+    
+function stepGalleryModal(dir) {
+  activeGalleryIndex = (activeGalleryIndex + dir + activeGalleryPhotos.length) % activeGalleryPhotos.length;
+  updateGalleryModal();
+}
+
+function closeGalleryModal() {
+  document.getElementById('galleryModal').classList.add('hidden');
+  syncFloatingWa();
+}
+
     function renderBranches(filter = currentBranchFilter) {
       currentBranchFilter = filter;
       const en = currentLang === 'en', items = filter === 'all' ? BRANCHES : BRANCHES.filter(b => b.stayType === filter);
