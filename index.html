@@ -344,6 +344,7 @@
             <a href="#rooms" data-i18n="navRooms" class="hover:text-gold-400">الشقق</a>
             <button onclick="openManageBookingModal()" data-i18n="navManageBooking" class="text-gold-400 hover:underline font-bold">إدارة حجزي</button>
             <button onclick="openBrochureModal()" data-i18n="navBrochure" class="text-gold-400 hover:underline font-bold">البروشور</button>
+            <button onclick="openPoliciesModal()" data-i18n="navPolicies" class="hover:text-gold-400">سياسات الفندق والشروط</button>
             <button onclick="openPwaInstallGuide()" data-i18n="ftrPwa" class="text-green-400 hover:underline font-bold">تثبيت التطبيق</button>
             <a href="#faq" data-i18n="navFaq" class="hover:text-gold-400">الأسئلة الشائعة</a>
           </div>
@@ -550,6 +551,10 @@
             </div>
           </div>
 
+         <label class="flex items-center gap-2 text-xs text-gray-600 cursor-pointer select-none">
+            <input type="checkbox" id="bkPolicyAgree" required checked class="w-4 h-4 accent-gold-500 rounded shrink-0">
+            <span><span data-i18n="bkAgreePrefix">أوافق على</span> <button type="button" onclick="openPoliciesModal()" data-i18n="navPolicies" class="text-gold-600 font-bold underline hover:text-navy-900">سياسات الفندق والشروط</button></span>
+          </label>
           <button type="submit" id="bkSubmitBtn" data-i18n="bkSubmit" class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shadow-lg transition">تأكيد الحجز الآن (الدفع في الفرع)</button>
         </form>
       </div>
@@ -2592,6 +2597,76 @@ async function deleteReview(id) {
   }
 })();
 
+  </script>
+<!-- ==================== نافذة سياسات الفندق والشروط ==================== -->
+  <div id="policiesModal" class="fixed inset-0 z-[60] hidden bg-navy-950/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto" onclick="if(event.target===this) closePoliciesModal()">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden my-4 sm:my-8 border border-gold-500/30">
+      <div class="bg-navy-950 text-white px-5 py-4 flex items-center justify-between gap-3">
+        <div>
+          <h3 id="policiesModalTitle" class="font-extrabold text-base text-gold-400">سياسات الفندق وشروط الحجز</h3>
+          <p id="policiesModalSub" class="text-[11px] text-gray-300 mt-0.5">فنادق بيست تريب للضيافة • جدة وجازان</p>
+        </div>
+        <button type="button" onclick="closePoliciesModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div id="policiesModalBody" class="p-5 sm:p-6 space-y-3 text-xs text-navy-900 max-h-[75vh] overflow-y-auto"></div>
+      <div class="px-5 py-3.5 bg-sand border-t border-gray-200 flex justify-end">
+        <button type="button" onclick="closePoliciesModal()" id="policiesCloseBtn" class="px-5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs">فهمت، إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (typeof I18N !== 'undefined') {
+      I18N.ar.navPolicies = 'سياسات الفندق والشروط';
+      I18N.en.navPolicies = 'Hotel Policies & Terms';
+      I18N.ar.bkAgreePrefix = 'أوافق على';
+      I18N.en.bkAgreePrefix = 'I agree to the';
+      document.querySelectorAll('[data-i18n="navPolicies"],[data-i18n="bkAgreePrefix"]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (I18N[currentLang]?.[k]) el.textContent = I18N[currentLang][k];
+      });
+    }
+
+    function openPoliciesModal() {
+      const en = typeof currentLang !== 'undefined' && currentLang === 'en';
+      document.getElementById('policiesModalTitle').textContent = en ? 'Hotel Policies & Booking Terms' : 'سياسات الفندق وشروط الحجز';
+      document.getElementById('policiesModalSub').textContent = en ? 'Best Trip Hospitality • Jeddah & Jazan' : 'فنادق بيست تريب للضيافة • جدة وجازان';
+      document.getElementById('policiesCloseBtn').textContent = en ? 'Got it, Close' : 'فهمت، إغلاق';
+
+      const items = en ? [
+        ['1. Booking & Identification', 'Minimum age to book is 18 years. A valid government ID, Iqama, or passport must be presented at check-in. All reservations are subject to availability and confirmation.'],
+        ['2. Check-in & Check-out', 'Check-in starts at 3:00 PM (late arrivals do not extend check-out; please notify reception in advance). Check-out is by 12:00 PM.'],
+        ['3. Payment & Taxes', 'We accept cash on arrival, cards, or advance bank transfer (recommended to guarantee late arrivals). Prices are in SAR with applicable VAT (15%) and accommodation fee (2.5%) clearly shown.'],
+        ['4. Cancellation & Refunds', 'Free cancellation up to 24 hours before check-in. Cancellations within 24 hours or no-shows may incur a 1-night charge on prepaid bookings. Any eligible refunds are processed within 7 business days.'],
+        ['5. Children & Extra Guests', 'Children under 6 years stay free when using existing beds (within unit max occupancy). Extra beds or cribs may be available on request (fees may apply).'],
+        ['6. House Rules & Damages', 'No smoking inside apartments (outdoor areas available). No pets and no parties/events allowed. Quiet hours are 10:00 PM – 7:00 AM. Guests are responsible for property damages; a refundable security deposit may be required at select branches upon arrival.'],
+        ['7. Privacy & Personal Data', 'Guest details are used solely for reservation management and communication, and are never shared with third parties without consent except as required by law.']
+      ] : [
+        ['1. سياسة الحجز وإثبات الهوية', 'يجب أن يكون عمر الضيف 18 عاماً على الأقل لإجراء الحجز، مع إبراز هوية وطنية أو إقامة أو جواز سفر ساري عند الوصول. جميع الحجوزات تخضع للتوفر والتأكيد.'],
+        ['2. أوقات تسجيل الوصول والمغادرة', 'يبدأ تسجيل الوصول من الساعة 03:00 مساءً (الوصول المتأخر لا يمدد وقت المغادرة تلقائياً، ويُفضل إبلاغ الاستقبال مسبقاً). تسجيل المغادرة حتى الساعة 12:00 ظهراً.'],
+        ['3. سياسة الدفع والضرائب', 'يُقبل الدفع نقداً عند الوصول، أو بالبطاقات، أو عبر التحويل البنكي المسبق (خاصة لتأكيد الحجوزات عند الوصول المتأخر). الأسعار بالريال السعودي مع توضيح الضريبة (15% قيمة مضافة + 2.5% رسوم إيواء).'],
+        ['4. سياسة الإلغاء واسترداد المبالغ', 'الإلغاء مجاني قبل 24 ساعة على الأقل من موعد تسجيل الوصول. الإلغاء قبل أقل من 24 ساعة أو عدم الحضور قد يخضع لرسوم ليلة واحدة في الحجوزات المدفوعة مسبقاً، وتُرد أي مبالغ مستحقة خلال 7 أيام عمل.'],
+        ['5. الأطفال والضيوف الإضافيون', 'يقيم الأطفال دون سن 6 سنوات مجاناً عند استخدام الأسرّة الموجودة (ضمن السعة القصوى للوحدة). تتوفر أسرّة إضافية عند الطلب وقد تُطبق رسوم.'],
+        ['6. قواعد الإقامة والهدوء والتأمين', 'يُمنع التدخين داخل الشقق المغلقة (توجد مناطق مخصصة خارجياً)، وتُمنع الحيوانات الأليفة وإقامة الحفلات. ساعات الهدوء من 10:00 مساءً إلى 7:00 صباحاً. يتحمل الضيف مسؤولية أي تلفيات، وقد يُطلب تأمين مسترد عند الوصول حسب سياسة الفرع.'],
+        ['7. الخصوصية وحماية البيانات', 'تُجمع بيانات الضيف لأغراض الحجز والتواصل فقط، ولا تُشارك مع أطراف ثالثة دون موافقة إلا إذا تطلب القانون ذلك.']
+      ];
+
+      document.getElementById('policiesModalBody').innerHTML = items.map(([title, body]) => `
+        <div class="p-3.5 rounded-2xl bg-sand border border-gold-500/20">
+          <div class="font-extrabold text-navy-950 mb-1">${title}</div>
+          <p class="text-gray-600 leading-relaxed">${body}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('policiesModal').classList.remove('hidden');
+      const waBtn = document.getElementById('floatingWaBtn');
+      if (waBtn) waBtn.classList.add('hidden');
+    }
+
+    function closePoliciesModal() {
+      document.getElementById('policiesModal').classList.add('hidden');
+      if (typeof syncFloatingWa === 'function') syncFloatingWa();
+    }
   </script>
 </body>
 </html>
