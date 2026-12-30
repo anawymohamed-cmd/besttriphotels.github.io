@@ -1753,24 +1753,51 @@ window.print();
     }
 
     async function saveDateRangeAvailability(e) {
-      e.preventDefault();
-      const roomId = document.getElementById('availRoomSel').value;
-      const startStr = document.getElementById('availStartDate').value;
-      const days = Math.max(1, Math.min(365, Number(document.getElementById('availDaysCount').value || 1)));
-      const units = Math.max(0, Number(document.getElementById('availUnitsCount').value || 0));
-      const rows = [];
-      const baseDate = new Date(startStr + 'T00:00:00');
-      for (let i = 0; i < days; i++) {
-        const d = new Date(baseDate);
-        d.setDate(d.getDate() + i);
-        rows.push({ room_id: roomId, avail_date: formatLocalDate(d), units_count: units, updated_at: new Date().toISOString() });
-      }
-      const { error } = await sb.from('room_availability').upsert(rows, { onConflict: 'room_id,avail_date' });
-      if (error) { showToast(error.message, true); return; }
-      await loadAvailabilityFromDB();
-      await logAudit('تخصيص إتاحة أيام', `${roomId} | من ${startStr} لمدة ${days} يوم | المتاح: ${units}`);
-      showToast(`تم حفظ إتاحة ${days} يوم بنجاح ✓`);
-    }
+  e.preventDefault();
+  const roomId = document.getElementById('availRoomSel').value;
+  const startStr = document.getElementById('availStartDate').value;
+  const days = Math.max(1, Math.min(365, Number(document.getElementById('availDaysCount').value || 1)));
+  const units = Math.max(0, Number(document.getElementById('availUnitsCount').value || 0));
+  
+  if (!roomId || !startStr) {
+    showToast('يرجى اختيار الوحدة وتاريخ البداية', true);
+    return;
+  }
+
+  const rows = [];
+  const baseDate = new Date(startStr + 'T00:00:00');
+  for (let i = 0; i < days; i++) {
+    const d = new Date(baseDate);
+    d.setDate(d.getDate() + i);
+    rows.push({
+      room_id: roomId,
+      avail_date: formatLocalDate(d),
+      units_count: units,
+      updated_at: new Date().toISOString()
+    });
+  }
+
+  const { error } = await sb.from('room_availability').upsert(rows, { onConflict: 'room_id,avail_date' });
+  if (error) {
+    showToast(error.message, true);
+    return;
+  }
+
+  // تفعيل الغرفة في جدول الغرف الأساسي إذا تم فتح إتاحة أكبر من 0
+  if (units > 0) {
+    await sb.from('rooms').update({ available: true }).eq('id', roomId);
+  }
+
+  await Promise.all([
+    loadAvailabilityFromDB(),
+    loadRoomsFromDB()
+  ]);
+
+  if (typeof renderRoomAvailPreview === 'function') renderRoomAvailPreview();
+  await logAudit('تخصيص إتاحة أيام', `${roomId} | من ${startStr} لمدة ${days} يوم | المتاح: ${units}`);
+  showToast(`تم حفظ إتاحة ${days} يوم بنجاح ✓`);
+}
+
 
     async function clearDateRangeAvailability() {
       const roomId = document.getElementById('availRoomSel').value;
