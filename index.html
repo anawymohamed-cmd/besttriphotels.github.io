@@ -1719,13 +1719,10 @@ function closeGalleryModal() {
     <div style="-webkit-print-color-adjust: exact; print-color-adjust: exact; position: relative; overflow: hidden;" class="max-w-2xl mx-auto border-2 border-navy-950 rounded-2xl bg-white">
       
       <!-- العلامة المائية: الشعار الذهبي الكبير في خلفية الصفحة بالكامل من وراء الكلام -->
-      <div style="-webkit-print-color-adjust: exact; print-color-adjust: exact; position: absolute; inset: 0; top: 110px; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 0;">
-        ${logoUrl
-          ? `<img src="${logoUrl}" onerror="this.style.display='none'" style="width: 440px; height: 440px; object-fit: contain; opacity: 0.14; filter: sepia(0.3) saturate(1.4);" />`
-          : `<div style="transform: rotate(-18deg); opacity: 0.10; text-align: center; color: #d4af37; user-select: none;">
-              <div style="font-size: 140px; font-weight: 900; line-height: 1; letter-spacing: 8px;">BT</div>
-              <div style="font-size: 32px; font-weight: 800; letter-spacing: 10px; margin-top: 8px;">BEST TRIP</div>
-            </div>`
+            <!-- العلامة المائية: الشعار الذهبي الشفاف في منتصف الصفحة -->
+      <div style="-webkit-print-color-adjust: exact; print-color-adjust: exact; position: absolute; inset: 0; top: 90px; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 0;">
+        <img src="watermark.png" style="width: 380px; height: 380px; object-fit: contain; opacity: 0.14;" />
+      </div>
         }
       </div>
 
