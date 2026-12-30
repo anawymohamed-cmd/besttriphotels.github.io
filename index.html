@@ -1437,7 +1437,7 @@ function closeGalleryModal() {
 
       // تصفية صارمة: غرف الفرع المختار فقط + المتاحة في التواريخ المختارة
       const list = roomsState.filter(r => {
-        if (r.branchId !== bId || r.available === false) return false;
+        if (r.branchId !== bId) return false;
         if (bkIn && bkOut) {
           return getRoomAvailableUnitsForRange(r, bkIn, bkOut) > 0;
         }
