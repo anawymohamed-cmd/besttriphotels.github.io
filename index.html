@@ -3126,5 +3126,310 @@ async function deleteReview(id) {
   }, 1200);
 })();
 </script>
+  <!-- ==================== نظام حسابات العملاء (تسجيل الدخول / حسابي) ==================== -->
+<div id="guestAuthModal" class="fixed inset-0 z-[9999] hidden bg-navy-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeGuestAuthModal()">
+  <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-gold-500/30 p-6 space-y-4">
+    <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+      <div>
+        <h3 id="guestAuthTitle" class="text-lg font-extrabold text-navy-950">حساب الضيف</h3>
+        <p class="text-[11px] text-gray-500">سجّل دخولك لمتابعة حجوزاتك ومراسلة مكان الإقامة بسهولة</p>
+      </div>
+      <button type="button" onclick="closeGuestAuthModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-bold flex items-center justify-center">✕</button>
+    </div>
+
+    <!-- أزرار التبديل بين الدخول والتسجيل -->
+    <div id="guestAuthTabs" class="grid grid-cols-2 gap-2 bg-sand p-1 rounded-xl text-xs font-bold">
+      <button type="button" id="tabLoginBtn" onclick="switchGuestAuthTab('login')" class="py-2 rounded-lg bg-navy-900 text-white transition">تسجيل الدخول</button>
+      <button type="button" id="tabRegisterBtn" onclick="switchGuestAuthTab('register')" class="py-2 rounded-lg text-gray-600 transition">إنشاء حساب جديد</button>
+    </div>
+
+    <!-- نموذج تسجيل الدخول -->
+    <form id="guestLoginForm" onsubmit="submitGuestLogin(event)" class="space-y-3 text-xs">
+      <div>
+        <label class="block font-bold text-gray-700 mb-1">البريد الإلكتروني</label>
+        <input type="email" id="glEmail" required placeholder="name@example.com" dir="ltr" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:border-gold-500 focus:outline-none" />
+      </div>
+      <div>
+        <label class="block font-bold text-gray-700 mb-1">كلمة المرور</label>
+        <input type="password" id="glPass" required placeholder="••••••••" dir="ltr" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:border-gold-500 focus:outline-none" />
+      </div>
+      <button type="submit" id="glSubmitBtn" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold transition">دخول إلى حسابي</button>
+    </form>
+
+    <!-- نموذج إنشاء حساب جديد -->
+    <form id="guestRegisterForm" onsubmit="submitGuestRegister(event)" class="hidden space-y-3 text-xs">
+      <div>
+        <label class="block font-bold text-gray-700 mb-1">الاسم الكامل</label>
+        <input type="text" id="grName" required placeholder="مثال: عبدالله العتيبي" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:border-gold-500 focus:outline-none" />
+      </div>
+      <div>
+        <label class="block font-bold text-gray-700 mb-1">رقم الجوال (لربط حجوزاتك تلقائياً)</label>
+        <input type="tel" id="grPhone" required placeholder="05XXXXXXXX" dir="ltr" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:border-gold-500 focus:outline-none" />
+      </div>
+      <div>
+        <label class="block font-bold text-gray-700 mb-1">البريد الإلكتروني</label>
+        <input type="email" id="grEmail" required placeholder="name@example.com" dir="ltr" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:border-gold-500 focus:outline-none" />
+      </div>
+      <div>
+        <label class="block font-bold text-gray-700 mb-1">كلمة المرور (6 أحرف أو أكثر)</label>
+        <input type="password" id="grPass" required minlength="6" placeholder="••••••••" dir="ltr" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:border-gold-500 focus:outline-none" />
+      </div>
+      <button type="submit" id="grSubmitBtn" class="w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-extrabold transition">إنشاء الحساب الآن</button>
+    </form>
+
+    <!-- لوحة حساب العميل بعد تسجيل الدخول -->
+    <div id="guestProfileDashboard" class="hidden space-y-3 text-xs">
+      <div class="bg-sand p-3.5 rounded-2xl border border-gold-500/20 flex items-center justify-between">
+        <div>
+          <div id="gpDisplayName" class="font-extrabold text-navy-950 text-sm"></div>
+          <div id="gpDisplayPhone" class="text-gray-500 font-mono mt-0.5" dir="ltr"></div>
+        </div>
+        <button type="button" onclick="logoutGuestAccount()" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold hover:bg-red-100">خروج</button>
+      </div>
+      <div class="font-extrabold text-navy-900">حجوزاتي المسجلة:</div>
+      <div id="gpBookingsList" class="max-h-60 overflow-y-auto space-y-2"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function initGuestAccountSystem() {
+  let guestSessionUser = null;
+  let guestProfileData = null;
+
+  window.openGuestAuthModal = async function() {
+    document.getElementById('guestAuthModal').classList.remove('hidden');
+    if (guestSessionUser) {
+      showGuestDashboard();
+    } else {
+      switchGuestAuthTab('login');
+    }
+  };
+
+  window.closeGuestAuthModal = function() {
+    document.getElementById('guestAuthModal').classList.add('hidden');
+  };
+
+  window.switchGuestAuthTab = function(tab) {
+    document.getElementById('guestProfileDashboard').classList.add('hidden');
+    document.getElementById('guestAuthTabs').classList.remove('hidden');
+    const isLogin = tab === 'login';
+    document.getElementById('guestLoginForm').classList.toggle('hidden', !isLogin);
+    document.getElementById('guestRegisterForm').classList.toggle('hidden', isLogin);
+    document.getElementById('tabLoginBtn').className = isLogin ? 'py-2 rounded-lg bg-navy-900 text-white transition' : 'py-2 rounded-lg text-gray-600 transition';
+    document.getElementById('tabRegisterBtn').className = !isLogin ? 'py-2 rounded-lg bg-navy-900 text-white transition' : 'py-2 rounded-lg text-gray-600 transition';
+  };
+
+  window.submitGuestLogin = async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('glSubmitBtn');
+    btn.disabled = true; btn.textContent = 'جاري الدخول...';
+    const { data, error } = await sb.auth.signInWithPassword({
+      email: document.getElementById('glEmail').value.trim(),
+      password: document.getElementById('glPass').value
+    });
+    btn.disabled = false; btn.textContent = 'دخول إلى حسابي';
+    if (error) { showToast('البريد الإلكتروني أو كلمة المرور غير صحيحة', true); return; }
+    await syncGuestAccountState(data.user);
+    showToast('مرحباً بعودتك ✓');
+    showGuestDashboard();
+  };
+
+  window.submitGuestRegister = async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('grSubmitBtn');
+    const name = document.getElementById('grName').value.trim();
+    const phone = document.getElementById('grPhone').value.trim();
+    const email = document.getElementById('grEmail').value.trim();
+    const password = document.getElementById('grPass').value;
+
+    btn.disabled = true; btn.textContent = 'جاري إنشاء الحساب...';
+    const { data, error } = await sb.auth.signUp({ email, password });
+    if (error || !data.user) {
+      btn.disabled = false; btn.textContent = 'إنشاء الحساب الآن';
+      showToast(error?.message || 'تعذر إنشاء الحساب', true);
+      return;
+    }
+
+    await sb.from('guest_profiles').upsert([{ id: data.user.id, full_name: name, phone, email }]);
+    btn.disabled = false; btn.textContent = 'إنشاء الحساب الآن';
+    await syncGuestAccountState(data.user);
+    showToast('تم إنشاء حسابك بنجاح ✓');
+    showGuestDashboard();
+  };
+
+  window.logoutGuestAccount = async function() {
+    await sb.auth.signOut();
+    guestSessionUser = null;
+    guestProfileData = null;
+    updateAccountButtonLabel();
+    switchGuestAuthTab('login');
+    showToast('تم تسجيل الخروج');
+  };
+
+  async function syncGuestAccountState(user) {
+    if (!user) return;
+    // تجاهل إذا كان الحساب هو حساب مدير الفندق
+    if (typeof currentUser !== 'undefined' && currentUser && currentUser.id === user.id && !document.getElementById('adminDashboard').classList.contains('hidden')) return;
+    guestSessionUser = user;
+    const { data } = await sb.from('guest_profiles').select('*').eq('id', user.id).maybeSingle();
+    guestProfileData = data || { full_name: user.email.split('@')[0], phone: '', email: user.email };
+    updateAccountButtonLabel();
+    autofillBookingForm();
+  }
+
+  function autofillBookingForm() {
+    if (!guestProfileData) return;
+    const nameEl = document.getElementById('bkName');
+    const phoneEl = document.getElementById('bkPhone');
+    if (nameEl && !nameEl.value && guestProfileData.full_name) nameEl.value = guestProfileData.full_name;
+    if (phoneEl && !phoneEl.value && guestProfileData.phone) phoneEl.value = guestProfileData.phone;
+  }
+
+    async function showGuestDashboard() {
+    document.getElementById('guestAuthTabs').classList.add('hidden');
+    document.getElementById('guestLoginForm').classList.add('hidden');
+    document.getElementById('guestRegisterForm').classList.add('hidden');
+    document.getElementById('guestProfileDashboard').classList.remove('hidden');
+
+    document.getElementById('gpDisplayName').textContent = guestProfileData?.full_name || 'ضيفنا العزيز';
+    document.getElementById('gpDisplayPhone').textContent = guestProfileData?.phone || guestSessionUser?.email || '';
+
+    const listEl = document.getElementById('gpBookingsList');
+    listEl.innerHTML = '<div class="text-center text-gray-400 py-4">جاري تحميل حجوزاتك...</div>';
+
+    const { data } = await sb.rpc('get_my_bookings', { p_phone: guestProfileData?.phone || '' });
+    const rows = data || [];
+    if (!rows.length) {
+      listEl.innerHTML = '<div class="text-center text-gray-500 py-6 bg-gray-50 rounded-xl">لا توجد حجوزات مسجلة حتى الآن.</div>';
+      return;
+    }
+
+    const todayStr = formatLocalDate(new Date());
+
+    // تقسيم الحجوزات إلى: قائمة (نشطة) وسابقة (قديمة)
+    const activeBookings = [];
+    const pastBookings = [];
+
+    rows.forEach(b => {
+      const isCancelled = b.status === 'cancelled';
+      const isCheckedOut = b.status === 'checked_out';
+      const isPastDate = b.check_out <= todayStr && b.status !== 'checked_in';
+
+      if (isCancelled || isCheckedOut || isPastDate) {
+        pastBookings.push(b);
+      } else {
+        activeBookings.push(b);
+      }
+    });
+
+    let html = '';
+
+    // 1. قسم الحجوزات القائمة (متاح فيها التحكم والمحادثة)
+    html += `<div class="font-extrabold text-navy-900 text-xs mb-1.5 flex items-center justify-between">
+      <span>الحجوزات القائمة (${activeBookings.length})</span>
+      <span class="text-[10px] text-gold-600 font-normal">متاح التعديل والمراسلة</span>
+    </div>`;
+
+    if (!activeBookings.length) {
+      html += `<div class="text-center text-gray-400 py-3 bg-gray-50 rounded-xl mb-3 text-[11px]">لا يوجد لديك حجز قائم حالياً.</div>`;
+    } else {
+      html += `<div class="space-y-2 mb-4">` + activeBookings.map(b => {
+        const stBadge = b.status === 'confirmed'
+          ? '<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-[10px] font-bold">مؤكد</span>'
+          : (b.status === 'checked_in'
+            ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">مقيم حالياً</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">بانتظار التأكيد</span>');
+
+        return `
+          <div class="p-3 rounded-xl border-2 border-gold-500/40 bg-white space-y-2 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-navy-950">${esc(b.room_title || b.id)}</div>
+                <div class="text-[11px] text-gray-500 mt-0.5" dir="ltr">${b.check_in} → ${b.check_out} • ${Number(b.total).toFixed(2)} ر.س</div>
+              </div>
+              ${stBadge}
+            </div>
+            <div class="flex gap-2 pt-1.5 border-t border-gray-100">
+              <button type="button" onclick="openActiveBookingControl('${b.id}', '${esc(b.phone)}')" class="flex-1 py-1.5 rounded-lg bg-navy-900 text-white font-bold text-[11px]">⚙️ تعديل / إدارة</button>
+              ${typeof openBookingChat === 'function' ? `<button type="button" onclick="closeGuestAuthModal(); openBookingChat('${b.id}', 'guest', '${esc(b.name)}')" class="flex-1 py-1.5 rounded-lg bg-gold-500 text-navy-950 font-extrabold text-[11px]">💬 محادثة</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+    }
+
+    // 2. قسم سجل الحجوزات السابقة (للعرض فقط حسب حالة السكن)
+    if (pastBookings.length) {
+      html += `<div class="font-extrabold text-gray-600 text-xs mb-1.5 pt-2 border-t border-gray-200">سجل الحجوزات السابقة (${pastBookings.length})</div>`;
+      html += `<div class="space-y-2 opacity-85">` + pastBookings.map(b => {
+        let historyStatus = '';
+        if (b.status === 'cancelled') {
+          historyStatus = '<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-bold">ملغي (لم يتم السكن)</span>';
+        } else if (b.status === 'checked_out' || b.status === 'confirmed') {
+          historyStatus = '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">✓ تم السكن</span>';
+        } else {
+          historyStatus = '<span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 text-[10px] font-bold">منتهي (لم يتم السكن)</span>';
+        }
+
+        return `
+          <div class="p-3 rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-gray-800">${esc(b.room_title || b.id)}</div>
+              <div class="text-[10px] text-gray-500 mt-0.5" dir="ltr">${b.check_in} → ${b.check_out} • ${Number(b.total).toFixed(2)} ر.س</div>
+            </div>
+            ${historyStatus}
+          </div>
+        `;
+      }).join('') + `</div>`;
+    }
+
+    listEl.innerHTML = html;
+  }
+
+  // دالة فتح نافذة إدارة الحجز مباشرة للحجز القائم دون الحاجة لإعادة إدخال الرقم
+  window.openActiveBookingControl = async function(bookingId, phone) {
+    closeGuestAuthModal();
+    if (typeof openManageBookingModal === 'function') openManageBookingModal();
+    const refIn = document.getElementById('mbRefInput');
+    const phIn = document.getElementById('mbPhoneInput');
+    if (refIn && phIn) {
+      refIn.value = bookingId;
+      phIn.value = phone;
+      if (typeof lookupGuestBooking === 'function') await lookupGuestBooking();
+    }
+  };
+
+  function updateAccountButtonLabel() {
+    const btn = document.getElementById('floatingGuestAccountBtn');
+    if (!btn) return;
+    btn.innerHTML = guestSessionUser
+      ? `👤 ${esc(guestProfileData?.full_name?.split(' ')[0] || 'حسابي')}`
+      : '👤 دخول / تسجيل';
+  }
+
+  // إضافة زر حساب الضيف في أعلى الصفحة ومراقبة الحجوزات الجديدة لربطها بحسابه
+  setTimeout(async () => {
+    if (!document.getElementById('floatingGuestAccountBtn')) {
+      const navContainer = document.querySelector('header .flex, nav .flex') || document.body;
+      const btn = document.createElement('button');
+      btn.id = 'floatingGuestAccountBtn';
+      btn.type = 'button';
+      btn.onclick = openGuestAuthModal;
+      btn.className = 'fixed top-3 left-3 z-[50] px-3 py-1.5 rounded-full bg-navy-900/95 text-gold-400 border border-gold-500/40 text-xs font-extrabold shadow-lg hover:bg-navy-800 transition';
+      btn.innerHTML = '👤 دخول / تسجيل';
+      document.body.appendChild(btn);
+    }
+
+    const { data } = await sb.auth.getSession();
+    if (data?.session?.user) {
+      await syncGuestAccountState(data.session.user);
+    }
+
+    const observer = new MutationObserver(() => autofillBookingForm());
+    observer.observe(document.body, { childList: true, subtree: true });
+  }, 1000);
+})();
+</script>
 </body>
 </html>
