@@ -1291,15 +1291,15 @@ function closeGalleryModal() {
   syncFloatingWa();
 }
 
-    function renderBranches(filter = currentBranchFilter) {
+        function renderBranches(filter = currentBranchFilter) {
       currentBranchFilter = filter;
       const en = currentLang === 'en', items = filter === 'all' ? BRANCHES : BRANCHES.filter(b => b.stayType === filter);
       document.getElementById('branchesGrid').innerHTML = items.map(b => {
         const photos = getPhotoUrls(b.id, b.img), idx = (slideIndexes[b.id] || 0) % photos.length, multi = photos.length > 1, hList = en ? b.highlightsEn : b.highlights;
         return `<div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-gold-500/15 hover:shadow-xl transition flex flex-col">
-          <div onclick="openGalleryModal('${b.id}', '${esc(bName(b))}', '${b.img}')" class="aspect-[16/10] w-full card-fallback relative flex items-end p-4 text-white overflow-hidden cursor-pointer group">
-            <img id="cardImg_${b.id}" src="${photos[idx]}" alt="${esc(bName(b))}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition duration-500" />
-            <div class="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/25 to-transparent"></div>
+          <div onclick="openGalleryModal('${b.id}', '${esc(bName(b))}', '${b.img}')" class="aspect-[16/10] w-full bg-navy-950 card-fallback relative flex items-end p-4 text-white overflow-hidden cursor-pointer group">
+            <img id="cardImg_${b.id}" src="${photos[idx]}" alt="${esc(bName(b))}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-contain object-center group-hover:scale-105 transition duration-500" />
+            <div class="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-transparent to-transparent pointer-events-none"></div>
             ${multi ? `<button onclick="stepCardSlide('${b.id}', -1, '${b.img}', event)" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/50 hover:bg-gold-500 hover:text-navy-950 text-white text-xs font-bold flex items-center justify-center">‹</button><button onclick="stepCardSlide('${b.id}', 1, '${b.img}', event)" class="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/50 hover:bg-gold-500 hover:text-navy-950 text-white text-xs font-bold flex items-center justify-center">›</button><span id="cardSlideCount_${b.id}" class="absolute top-2.5 left-2.5 z-20 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">${idx + 1}/${photos.length}</span>` : ''}
             <div class="relative z-10 flex items-center justify-between w-full"><span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${b.stayType === 'daily' ? 'bg-gold-500 text-navy-950' : 'bg-white text-navy-950'}">${en ? b.stayLabelEn : b.stayLabel}</span><span class="text-xs font-semibold text-gray-200">${bCity(b)}</span></div>
           </div>
@@ -1330,16 +1330,16 @@ function closeGalleryModal() {
         const idx = (slideIndexes[r.id] || 0) % photos.length;
         const multi = photos.length > 1;
         const availUnits = getRoomAvailableUnitsForRange(r, sIn, sOut);
-        const isAvailable = (r.available !== false) && availUnits > 0;
+        const isAvailable = availUnits > 0;
         const monthly = branch.stayType === 'monthly' || isMonthlyBranch(r.branchId);
         const unitLbl = monthly ? (en ? 'month' : 'شهر') : (en ? 'night' : 'ليلة');
         const shownPrice = typeof getDisplayedUnitPrice === 'function' ? getDisplayedUnitPrice(r.price) : r.price;
 
         return `<div class="bg-sand rounded-2xl overflow-hidden border border-gold-500/20 hover:border-gold-500 transition flex flex-col justify-between ${!isAvailable ? 'opacity-75' : ''}">
           <div>
-            <div onclick="openGalleryModal('${r.id}', '${esc(rTitle(r))}', '${r.img}')" class="aspect-[16/10] w-full card-fallback relative flex items-end p-4 text-white cursor-pointer overflow-hidden group">
-              <img id="cardImg_${r.id}" src="${photos[idx]}" alt="${esc(rTitle(r))}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition duration-500" />
-              <div class="absolute inset-0 bg-gradient-to-t from-navy-950/85 to-transparent"></div>
+            <div onclick="openGalleryModal('${r.id}', '${esc(rTitle(r))}', '${r.img}')" class="aspect-[16/10] w-full bg-navy-950 card-fallback relative flex items-end p-4 text-white cursor-pointer overflow-hidden group">
+              <img id="cardImg_${r.id}" src="${photos[idx]}" alt="${esc(rTitle(r))}" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-contain object-center group-hover:scale-105 transition duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-transparent to-transparent pointer-events-none"></div>
               ${multi ? `<button onclick="stepCardSlide('${r.id}', -1, '${r.img}', event)" class="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/50 hover:bg-gold-500 hover:text-navy-950 text-white text-xs font-bold flex items-center justify-center">‹</button><button onclick="stepCardSlide('${r.id}', 1, '${r.img}', event)" class="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/50 hover:bg-gold-500 hover:text-navy-950 text-white text-xs font-bold flex items-center justify-center">›</button><span id="cardSlideCount_${r.id}" class="absolute top-2.5 left-2.5 z-20 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">${idx + 1}/${photos.length}</span>` : ''}
               <div class="relative z-10 flex items-center justify-between w-full">
                 <span class="text-xs font-bold bg-white/20 backdrop-blur px-2.5 py-1 rounded-lg">${r.area} ${en ? 'm²' : 'م²'}</span>
