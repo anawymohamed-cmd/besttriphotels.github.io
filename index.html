@@ -1222,14 +1222,24 @@ if (!error && data && data.length) roomsState = data.map(r => ({ id: r.id, branc
       document.getElementById('galleryModal').classList.remove('hidden'); syncFloatingWa();
     }
     function updateGalleryModal() {
-      const img = document.getElementById('galleryMainImg'); document.getElementById('galleryEmptyState').classList.add('hidden');
-      img.style.display = 'block'; img.src = activeGalleryPhotos[activeGalleryIndex];
-      const multi = activeGalleryPhotos.length > 1;
-      document.getElementById('galleryPrevBtn').classList.toggle('hidden', !multi); document.getElementById('galleryNextBtn').classList.toggle('hidden', !multi);
-      document.getElementById('galleryCounter').textContent = `${activeGalleryIndex + 1} / ${activeGalleryPhotos.length}`;
-    
+  const img = document.getElementById('galleryMainImg');
+  document.getElementById('galleryEmptyState').classList.add('hidden');
+
+  img.style.display = 'block';
+  img.src = activeGalleryPhotos[activeGalleryIndex];
+
+  const multi = activeGalleryPhotos.length > 1;
+
+  document.getElementById('galleryPrevBtn').classList.toggle('hidden', !multi);
+  document.getElementById('galleryNextBtn').classList.toggle('hidden', !multi);
+
+  document.getElementById('galleryCounter').textContent =
+    `${activeGalleryIndex + 1} / ${activeGalleryPhotos.length}`;
+}
+
 function stepGalleryModal(dir) {
-  activeGalleryIndex = (activeGalleryIndex + dir + activeGalleryPhotos.length) % activeGalleryPhotos.length;
+  activeGalleryIndex =
+    (activeGalleryIndex + dir + activeGalleryPhotos.length) % activeGalleryPhotos.length;
   updateGalleryModal();
 }
 
