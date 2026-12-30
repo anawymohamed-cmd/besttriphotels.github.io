@@ -14,7 +14,7 @@
   <link id="pwaFavIcon" rel="icon" type="image/png" href="" />
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -807,12 +807,7 @@
         <p class="text-gray-300 leading-relaxed">لأمان مفاتيحك، لا توضع رموز البوت في كود الصفحة؛ لتصلك رسالة فورية على جوالك حتى لو أغلقت اللوحة: افتح <strong>Supabase ← Database ← Webhooks ← Create a new hook</strong> واختر جدول <code>bookings</code> عند حدث <code>Insert</code> واربطه بـ Make.com أو Zapier ليرسل لك إشعاراً فورياً على تيليجرام أو الإيميل.</p>
       </div>
 
-      <!-- سجل المراقبة (Audit Log) -->
-      <div class="bg-white p-5 rounded-2xl border border-gray-200 space-y-3">
-        <div class="flex items-center justify-between"><h3 class="font-extrabold text-base text-navy-900">سجل المراقبة (آخر 30 عملية)</h3><button onclick="loadAuditLogs()" class="text-xs font-bold text-gold-600 hover:underline">↻ تحديث</button></div>
-        <div id="auditLogsList" class="divide-y divide-gray-100 max-h-80 overflow-y-auto text-xs"></div>
-      </div>
-    </div>
+      
     <!-- تبويب 5: التقييمات -->
     <div id="adminReviewsPanel" class="hidden max-w-5xl mx-auto px-4 sm:px-8 py-6 space-y-6">
       <div class="bg-white p-5 rounded-2xl border border-gray-200 flex flex-wrap items-center justify-between gap-2">
@@ -2076,38 +2071,318 @@ adminBody.innerHTML = filtered.length ? filtered.map(b => {
       }).join('') : `<tr><td colspan="7" class="p-8 text-center text-gray-400">لا توجد حجوزات مطابقة</td></tr>`;
     }
 
-    function exportBookingsCSV() {
+    async function exportBookingsCSV() {
       const list = getFilteredBookings();
       if (!list.length) { showToast('لا توجد حجوزات لتصديرها', true); return; }
-      const statusAr = { pending: 'بانتظار التأكيد', confirmed: 'مؤكد', checked_in: 'تم تسجيل الدخول', cancelled: 'ملغي' };
-      const headers = ['رقم الحجز', 'اسم الضيف', 'رقم الجوال', 'البالغين', 'الأطفال', 'الفرع', 'الشقة / الوحدة', 'تاريخ الوصول', 'تاريخ المغادرة', 'عدد الليالي', 'كود الخصم', 'قيمة الخصم (ر.س)', 'الإجمالي (ر.س)', 'الحالة', 'الملاحظات'];
+
+      const statusMeta = {
+        pending:    { text: 'بانتظار التأكيد', bg: 'FFFEF3C7', fg: 'FF92400E' },
+        confirmed:  { text: 'مؤكد',            bg: 'FFDCFCE7', fg: 'FF166534' },
+        checked_in: { text: 'تم تسجيل الدخول', bg: 'FFDBEAFE', fg: 'FF1E40AF' },
+        cancelled:  { text: 'ملغي',            bg: 'FFFEE2E2', fg: 'FF991B1B' }
+      };
+
+      const totalCount = list.length;
+      const pendingCount = list.filter(b => b.status === 'pending').length;
+      const confirmedCount = list.filter(b => b.status === 'confirmed' || b.status === 'checked_in').length;
       let totalNights = 0, totalDiscount = 0, totalRevenue = 0;
+
       const bodyRows = list.map(b => {
         const brName = BRANCHES.find(x => x.id === b.branchId)?.name || b.branchId;
         const rmName = roomsState.find(x => x.id === b.roomId)?.title || b.roomTitle || '';
         const disc = Number(b.discountAmount || 0), tot = Number(b.total || 0), nts = Number(b.nights || 1);
         if (b.status !== 'cancelled') { totalNights += nts; totalDiscount += disc; totalRevenue += tot; }
-        return [b.id, b.name, String(b.phone || ''), Number(b.adults ?? 2), Number(b.children ?? 0), brName, rmName, b.checkIn, b.checkOut, nts, b.promoCode || '-', Number(disc.toFixed(2)), Number(tot.toFixed(2)), statusAr[b.status] || b.status, b.notes || '-'];
+        return {
+          raw: b,
+          vals: [
+            b.id,
+            b.name,
+            String(b.phone || ''),
+            Number(b.adults ?? 2),
+            Number(b.children ?? 0),
+            brName,
+            rmName,
+            b.checkIn,
+            b.checkOut,
+            nts,
+            b.promoCode || '-',
+            Number(disc.toFixed(2)),
+            Number(tot.toFixed(2)),
+            (statusMeta[b.status]?.text || b.status),
+            b.notes || '-'
+          ]
+        };
       });
-      const summaryRow = ['الإجمالي (بدون الملغي)', `${list.length} حجز`, '', '', '', '', '', '', '', totalNights, '', Number(totalDiscount.toFixed(2)), Number(totalRevenue.toFixed(2)), '', ''];
 
-      if (typeof XLSX !== 'undefined') {
-        const aoa = [headers, ...bodyRows, [], summaryRow];
-        const ws = XLSX.utils.aoa_to_sheet(aoa);
-        ws['!views'] = [{ RTL: true }];
-        ws['!cols'] = [{ wch: 15 }, { wch: 18 }, { wch: 14 }, { wch: 9 }, { wch: 9 }, { wch: 28 }, { wch: 26 }, { wch: 13 }, { wch: 13 }, { wch: 11 }, { wch: 12 }, { wch: 15 }, { wch: 15 }, { wch: 18 }, { wch: 24 }];
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'تقرير الحجوزات');
-        XLSX.writeFile(wb, `besttrip-bookings-${formatLocalDate(new Date())}.xlsx`);
-        showToast('تم تصدير تقرير Excel بنجاح ✓');
-      } else {
+      if (typeof ExcelJS === 'undefined') {
         const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-        const rows = [headers, ...bodyRows, summaryRow];
+        const headers = ['رقم الحجز', 'اسم الضيف', 'رقم الجوال', 'البالغين', 'الأطفال', 'الفرع', 'الشقة / الوحدة', 'تاريخ الوصول', 'تاريخ المغادرة', 'الليالي', 'كود الخصم', 'قيمة الخصم', 'الإجمالي', 'الحالة', 'الملاحظات'];
+        const rows = [headers, ...bodyRows.map(r => r.vals)];
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(r => r.map(csvCell).join(';')).join('\n')], { type: 'text/csv;charset=utf-8;' }));
         a.download = `besttrip-bookings-${formatLocalDate(new Date())}.csv`;
         a.click();
+        return;
       }
+
+      showToast('جاري تجهيز ملف Excel الأنيق...');
+      const wb = new ExcelJS.Workbook();
+      wb.creator = 'Best Trip Hotels';
+      wb.created = new Date();
+
+      const styleRange = (ws, r, c1, c2, opts = {}) => {
+        for (let c = c1; c <= c2; c++) {
+          const cell = ws.getRow(r).getCell(c);
+          if (opts.fill) cell.fill = opts.fill;
+          if (opts.font) cell.font = opts.font;
+          if (opts.alignment) cell.alignment = opts.alignment;
+          if (opts.border) cell.border = opts.border;
+          if (opts.numFmt) cell.numFmt = opts.numFmt;
+        }
+      };
+
+      const thinBorder = {
+        top: { style: 'thin', color: { argb: 'FFE5E7EB' } },
+        bottom: { style: 'thin', color: { argb: 'FFE5E7EB' } },
+        left: { style: 'thin', color: { argb: 'FFE5E7EB' } },
+        right: { style: 'thin', color: { argb: 'FFE5E7EB' } }
+      };
+      const goldBorder = {
+        top: { style: 'medium', color: { argb: 'FFC59B43' } },
+        bottom: { style: 'medium', color: { argb: 'FFC59B43' } },
+        left: { style: 'thin', color: { argb: 'FFC59B43' } },
+        right: { style: 'thin', color: { argb: 'FFC59B43' } }
+      };
+
+      // ==================== الورقة 1: تقرير الحجوزات ====================
+      const ws = wb.addWorksheet('تقرير الحجوزات', {
+        views: [{ rightToLeft: true, state: 'frozen', ySplit: 5 }],
+        pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
+      });
+
+      ws.columns = [
+        { width: 16 }, { width: 20 }, { width: 15 }, { width: 10 }, { width: 10 },
+        { width: 28 }, { width: 28 }, { width: 14 }, { width: 14 }, { width: 10 },
+        { width: 13 }, { width: 16 }, { width: 18 }, { width: 18 }, { width: 26 }
+      ];
+
+      // صف 1: البانر الرئيسي
+      ws.mergeCells('A1:O1');
+      ws.getRow(1).height = 38;
+      ws.getCell('A1').value = 'فنادق بيست تريب للضيافة  |  تقرير الحجوزات التفصيلي';
+      styleRange(ws, 1, 1, 15, {
+        fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF060B1A' } },
+        font: { name: 'Cairo', size: 16, bold: true, color: { argb: 'FFDFB75E' } },
+        alignment: { horizontal: 'center', vertical: 'middle' }
+      });
+
+      // صف 2: معلومات الفلتر وتاريخ التصدير
+      const brTxt = document.getElementById('adminBranchFilter')?.selectedOptions?.[0]?.text || 'كل الفروع';
+      const stTxt = document.getElementById('adminStatusFilter')?.selectedOptions?.[0]?.text || 'كل الحالات';
+      const dFrom = document.getElementById('adminDateFrom')?.value || '';
+      const dTo = document.getElementById('adminDateTo')?.value || '';
+      const dateTxt = (dFrom || dTo) ? `الفترة: ${dFrom || dTo} إلى ${dTo || dFrom}` : 'الفترة: جميع التواريخ';
+      ws.mergeCells('A2:O2');
+      ws.getRow(2).height = 24;
+      ws.getCell('A2').value = `تاريخ التصدير: ${formatLocalDate(new Date())}   •   الفرع: ${brTxt}   •   الحالة: ${stTxt}   •   ${dateTxt}`;
+      styleRange(ws, 2, 1, 15, {
+        fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFBF6EA' } },
+        font: { name: 'Cairo', size: 10, bold: true, color: { argb: 'FF1C2541' } },
+        alignment: { horizontal: 'center', vertical: 'middle' },
+        border: { bottom: { style: 'medium', color: { argb: 'FFC59B43' } } }
+      });
+
+      // صف 3: بطاقات الإحصائيات الملونة
+      ws.getRow(3).height = 28;
+      ws.mergeCells('A3:C3');
+      ws.getCell('A3').value = `إجمالي الحجوزات: ${totalCount}`;
+      styleRange(ws, 3, 1, 3, {
+        fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1C2541' } },
+        font: { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFFFFFFF' } },
+        alignment: { horizontal: 'center', vertical: 'middle' },
+        border: thinBorder
+      });
+
+      ws.mergeCells('D3:F3');
+      ws.getCell('D3').value = `بانتظار التأكيد: ${pendingCount}`;
+      styleRange(ws, 3, 4, 6, {
+        fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } },
+        font: { name: 'Cairo', size: 11, bold: true, color: { argb: 'FF92400E' } },
+        alignment: { horizontal: 'center', vertical: 'middle' },
+        border: thinBorder
+      });
+
+      ws.mergeCells('G3:J3');
+      ws.getCell('G3').value = `مؤكد / تم الدخول: ${confirmedCount}`;
+      styleRange(ws, 3, 7, 10, {
+        fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCFCE7' } },
+        font: { name: 'Cairo', size: 11, bold: true, color: { argb: 'FF166534' } },
+        alignment: { horizontal: 'center', vertical: 'middle' },
+        border: thinBorder
+      });
+
+      ws.mergeCells('K3:O3');
+      ws.getCell('K3').value = `صافي الإيرادات (بدون الملغي): ${totalRevenue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ر.س`;
+      styleRange(ws, 3, 11, 15, {
+        fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDFB75E' } },
+        font: { name: 'Cairo', size: 11, bold: true, color: { argb: 'FF060B1A' } },
+        alignment: { horizontal: 'center', vertical: 'middle' },
+        border: goldBorder
+      });
+
+      // صف 4: فاصل أنيق
+      ws.getRow(4).height = 8;
+
+      // صف 5: ترويسة الجدول
+      const headers = ['رقم الحجز', 'اسم الضيف', 'رقم الجوال', 'البالغين', 'الأطفال', 'الفرع', 'الشقة / الوحدة', 'تاريخ الوصول', 'تاريخ المغادرة', 'الليالي', 'كود الخصم', 'قيمة الخصم', 'الإجمالي', 'الحالة', 'الملاحظات'];
+      const hdrRow = ws.getRow(5);
+      hdrRow.height = 30;
+      headers.forEach((h, i) => { hdrRow.getCell(i + 1).value = h; });
+      styleRange(ws, 5, 1, 15, {
+        fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B132B' } },
+        font: { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFDFB75E' } },
+        alignment: { horizontal: 'center', vertical: 'middle', wrapText: true },
+        border: goldBorder
+      });
+
+      // صفوف البيانات
+      bodyRows.forEach((item, idx) => {
+        const rNum = 6 + idx;
+        const row = ws.getRow(rNum);
+        const isCancelled = item.raw.status === 'cancelled';
+        const rowBg = isCancelled ? 'FFFFF5F5' : (idx % 2 === 0 ? 'FFFFFFFF' : 'FFFAF8F3');
+        row.height = 24;
+
+        item.vals.forEach((v, cIdx) => {
+          const cell = row.getCell(cIdx + 1);
+          cell.value = v;
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: rowBg } };
+          cell.border = thinBorder;
+          cell.font = {
+            name: 'Cairo', size: 10,
+            bold: cIdx === 0 || cIdx === 12,
+            strike: isCancelled && cIdx === 12,
+            color: { argb: isCancelled ? 'FF9CA3AF' : (cIdx === 0 ? 'FF0B132B' : (cIdx === 12 ? 'FFA8802E' : 'FF1F2937')) }
+          };
+          cell.alignment = {
+            horizontal: (cIdx === 1 || cIdx === 5 || cIdx === 6 || cIdx === 14) ? 'right' : 'center',
+            vertical: 'middle',
+            wrapText: true
+          };
+          if (cIdx === 2) cell.numFmt = '@';
+          if (cIdx === 11 || cIdx === 12) cell.numFmt = '#,##0.00 "ر.س"';
+        });
+
+        // تلوين خلية الحالة
+        const st = statusMeta[item.raw.status] || { bg: 'FFF3F4F6', fg: 'FF374151' };
+        const stCell = row.getCell(14);
+        stCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: st.bg } };
+        stCell.font = { name: 'Cairo', size: 10, bold: true, color: { argb: st.fg } };
+        stCell.alignment = { horizontal: 'center', vertical: 'middle' };
+      });
+
+      // صف الإجمالي النهائي
+      const sumRowNum = 6 + bodyRows.length;
+      const sumRow = ws.getRow(sumRowNum);
+      sumRow.height = 28;
+      sumRow.getCell(1).value = 'الإجمالي الصافي';
+      sumRow.getCell(2).value = `${totalCount} حجز (بدون الملغي)`;
+      sumRow.getCell(10).value = totalNights;
+      sumRow.getCell(12).value = Number(totalDiscount.toFixed(2));
+      sumRow.getCell(13).value = Number(totalRevenue.toFixed(2));
+      styleRange(ws, sumRowNum, 1, 15, {
+        fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF060B1A' } },
+        font: { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFDFB75E' } },
+        alignment: { horizontal: 'center', vertical: 'middle' },
+        border: goldBorder
+      });
+      sumRow.getCell(12).numFmt = '#,##0.00 "ر.س"';
+      sumRow.getCell(13).numFmt = '#,##0.00 "ر.س"';
+
+      ws.autoFilter = 'A5:O5';
+
+      // ==================== الورقة 2: ملخص الفروع ====================
+      const wsBr = wb.addWorksheet('ملخص الفروع', {
+        views: [{ rightToLeft: true }],
+        pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
+      });
+      wsBr.columns = [
+        { width: 34 }, { width: 16 }, { width: 16 }, { width: 16 }, { width: 14 }, { width: 16 }, { width: 22 }
+      ];
+
+      wsBr.mergeCells('A1:G1');
+      wsBr.getRow(1).height = 36;
+      wsBr.getCell('A1').value = 'ملخص الأداء والإيرادات حسب الفرع';
+      styleRange(wsBr, 1, 1, 7, {
+        fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF060B1A' } },
+        font: { name: 'Cairo', size: 14, bold: true, color: { argb: 'FFDFB75E' } },
+        alignment: { horizontal: 'center', vertical: 'middle' }
+      });
+
+      const brHeaders = ['الفرع', 'إجمالي الحجوزات', 'بانتظار التأكيد', 'مؤكد / مقيم', 'ملغي', 'إجمالي الليالي', 'صافي الإيرادات'];
+      wsBr.getRow(3).height = 28;
+      brHeaders.forEach((h, i) => { wsBr.getRow(3).getCell(i + 1).value = h; });
+      styleRange(wsBr, 3, 1, 7, {
+        fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B132B' } },
+        font: { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFDFB75E' } },
+        alignment: { horizontal: 'center', vertical: 'middle' },
+        border: goldBorder
+      });
+
+      let brRowIdx = 4;
+      BRANCHES.forEach((br, i) => {
+        const items = list.filter(b => b.branchId === br.id);
+        if (!items.length) return;
+        const activeItems = items.filter(b => b.status !== 'cancelled');
+        const pCnt = items.filter(b => b.status === 'pending').length;
+        const cCnt = items.filter(b => b.status === 'confirmed' || b.status === 'checked_in').length;
+        const xCnt = items.filter(b => b.status === 'cancelled').length;
+        const nSum = activeItems.reduce((s, b) => s + Number(b.nights || 1), 0);
+        const rSum = activeItems.reduce((s, b) => s + Number(b.total || 0), 0);
+
+        const r = wsBr.getRow(brRowIdx);
+        r.height = 24;
+        [br.name, items.length, pCnt, cCnt, xCnt, nSum, Number(rSum.toFixed(2))].forEach((v, cIdx) => {
+          const cell = r.getCell(cIdx + 1);
+          cell.value = v;
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: i % 2 === 0 ? 'FFFFFFFF' : 'FFFAF8F3' } };
+          cell.font = { name: 'Cairo', size: 10, bold: cIdx === 0 || cIdx === 6, color: { argb: cIdx === 6 ? 'FFA8802E' : 'FF1F2937' } };
+          cell.alignment = { horizontal: cIdx === 0 ? 'right' : 'center', vertical: 'middle' };
+          cell.border = thinBorder;
+          if (cIdx === 6) cell.numFmt = '#,##0.00 "ر.س"';
+        });
+        brRowIdx++;
+      });
+
+      const brSumRow = wsBr.getRow(brRowIdx);
+      brSumRow.height = 28;
+      brSumRow.getCell(1).value = 'الإجمالي العام';
+      brSumRow.getCell(2).value = totalCount;
+      brSumRow.getCell(3).value = pendingCount;
+      brSumRow.getCell(4).value = confirmedCount;
+      brSumRow.getCell(5).value = list.filter(b => b.status === 'cancelled').length;
+      brSumRow.getCell(6).value = totalNights;
+      brSumRow.getCell(7).value = Number(totalRevenue.toFixed(2));
+      styleRange(wsBr, brRowIdx, 1, 7, {
+        fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF060B1A' } },
+        font: { name: 'Cairo', size: 11, bold: true, color: { argb: 'FFDFB75E' } },
+        alignment: { horizontal: 'center', vertical: 'middle' },
+        border: goldBorder
+      });
+      brSumRow.getCell(7).numFmt = '#,##0.00 "ر.س"';
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `besttrip-bookings-${formatLocalDate(new Date())}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('تم تصدير تقرير Excel الأنيق بنجاح ✓');
+    }
     }
    
 let reviewsState = [];
