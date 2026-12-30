@@ -607,6 +607,7 @@
     </div>
 
     <!-- تبويب 1: الحجوزات -->
+    <!-- تبويب 1: الحجوزات -->
     <div id="adminBookingsPanel" class="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <!-- أزرار الاستقبال السريعة -->
@@ -622,7 +623,7 @@
           <button onclick="toggleSoundAlert()" id="soundToggleBtn" class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-navy-900 text-xs font-bold">🔔 الصوت: يعمل</button>
           <button onclick="loadBookingsFromDB()" class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-navy-900 text-xs font-bold hover:bg-gray-50">↻ تحديث</button>
           <button onclick="exportBookingsCSV()" class="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-navy-900 text-xs font-bold hover:bg-gray-50">تصدير Excel</button>
-          <button onclick="openBookingModal()" class="px-3 py-1.5 rounded-lg bg-navy-900 text-white text-xs font-bold">+ حجز يدوي</button>
+          <button onclick="openBookingModal(staffProfile.isSuper ? 'paris' : staffProfile.branchId)" class="px-3 py-1.5 rounded-lg bg-navy-900 text-white text-xs font-bold">+ حجز يدوي</button>
         </div>
       </div>
 
@@ -649,47 +650,48 @@
             <input type="date" id="adminDateTo" onchange="renderAdminTable()" class="rounded-xl border border-gray-200 px-3 py-1.5 text-xs font-semibold">
           </div>
           <button type="button" onclick="clearAdminDateFilter()" class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-navy-900 font-bold text-xs">مسح التاريخ</button>
-          <!-- بطاقات الإحصائيات -->
-<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-  <div class="bg-white rounded-2xl border border-gray-200 p-4">
-    <div class="text-xs text-gray-500">إجمالي الحجوزات</div>
-    <div id="kpiTotal" class="text-xl font-extrabold text-navy-900 mt-1">0</div>
-  </div>
-  <div class="bg-white rounded-2xl border border-gray-200 p-4">
-    <div class="text-xs text-gray-500">بانتظار التأكيد</div>
-    <div id="kpiPending" class="text-xl font-extrabold text-amber-700 mt-1">0</div>
-  </div>
-  <div class="bg-white rounded-2xl border border-gray-200 p-4">
-    <div class="text-xs text-gray-500">مؤكد / مقيم</div>
-    <div id="kpiConfirmed" class="text-xl font-extrabold text-green-700 mt-1">0</div>
-  </div>
-  <div class="bg-white rounded-2xl border border-gray-200 p-4">
-    <div class="text-xs text-gray-500">الإيرادات</div>
-    <div id="kpiRevenue" class="text-xl font-extrabold text-navy-900 mt-1">0.00 ر.س</div>
-  </div>
-</div>
-
-<!-- جدول الحجوزات -->
-<div class="overflow-x-auto bg-white rounded-2xl border border-gray-200">
-  <table class="w-full text-right text-xs">
-    <thead class="bg-sand text-navy-900 border-b border-gray-200">
-      <tr>
-        <th class="p-4">رقم الحجز</th>
-        <th class="p-4">الضيف</th>
-        <th class="p-4">الفرع والوحدة</th>
-        <th class="p-4">الدخول / الخروج</th>
-        <th class="p-4">الإجمالي</th>
-        <th class="p-4">الحالة</th>
-        <th class="p-4">إجراءات</th>
-      </tr>
-    </thead>
-    <tbody id="adminTableBody"></tbody>
-  </table>
-</div>
         </div>
       </div>
-    </div>
 
+      <!-- بطاقات الإحصائيات -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl border border-gray-200 p-4">
+          <div class="text-xs text-gray-500">إجمالي الحجوزات</div>
+          <div id="kpiTotal" class="text-xl font-extrabold text-navy-900 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-gray-200 p-4">
+          <div class="text-xs text-gray-500">بانتظار التأكيد</div>
+          <div id="kpiPending" class="text-xl font-extrabold text-amber-700 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-gray-200 p-4">
+          <div class="text-xs text-gray-500">مؤكد / مقيم</div>
+          <div id="kpiConfirmed" class="text-xl font-extrabold text-green-700 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-gray-200 p-4">
+          <div class="text-xs text-gray-500">الإيرادات</div>
+          <div id="kpiRevenue" class="text-xl font-extrabold text-navy-900 mt-1">0.00 ر.س</div>
+        </div>
+      </div>
+
+      <!-- جدول الحجوزات -->
+      <div class="overflow-x-auto bg-white rounded-2xl border border-gray-200">
+        <table class="w-full text-right text-xs">
+          <thead class="bg-sand text-navy-900 border-b border-gray-200">
+            <tr>
+              <th class="p-4">رقم الحجز</th>
+              <th class="p-4">الضيف</th>
+              <th class="p-4">الفرع والوحدة</th>
+              <th class="p-4">الدخول / الخروج</th>
+              <th class="p-4">الإجمالي</th>
+              <th class="p-4">الحالة</th>
+              <th class="p-4">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+    
     <!-- تبويب 2: الشقق والضريبة -->
     <div id="adminRoomsPanel" class="hidden max-w-6xl mx-auto px-4 sm:px-8 py-6 space-y-6">
       <div class="bg-white p-5 rounded-2xl border-2 border-gold-500/35 space-y-4">
@@ -1683,7 +1685,9 @@ const shownPrice = typeof getDisplayedUnitPrice === 'function' ? getDisplayedUni
           </div>
           <div class="text-[11px] text-gray-500 text-center pt-2 border-t">شكراً لاختياركم فنادق بيست تريب • الاستقبال 24 ساعة: +966 54 701 0115</div>
         </div>`;
-      document.body.classList.add('printing-invoice'); window.print(); setTimeout(() => document.body.classList.remove('printing-invoice'), 500);
+      document.body.classList.add('printing-invoice');
+window.addEventListener('afterprint', () => document.body.classList.remove('printing-invoice'), { once: true });
+window.print();
     }
 
     function updateNewRoomPriceLabel() { document.getElementById('newRoomPriceLbl').textContent = isMonthlyBranch(document.getElementById('newRoomBranch').value) ? 'السعر / شهر (ر.س)' : 'السعر / ليلة (ر.س)'; }
@@ -1960,7 +1964,7 @@ function renderAdminRoomsByBranch() {
       <div class="flex items-center justify-between gap-2">
         <div class="font-extrabold text-sm text-amber-700">${esc(currentBranch?.name || r.branchId)}</div>
         <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800">
-          متاح ${Number(r.units_count ?? 0)} وحدات
+          متاح ${Number(r.unitsCount ?? 0)} وحدات
         </span>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -2211,13 +2215,13 @@ function renderAdminReviews() {
 
             <div class="flex items-center gap-2">
               <button
-                onclick="toggleReviewApproval(${r.id}, ${!r.approved})"
+                onclick="toggleReviewApproval('${r.id}', ${!r.approved})"
                 class="px-3 py-1.5 rounded-lg font-bold ${r.approved ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}">
                 ${r.approved ? 'منشور ✓ (إخفاء)' : 'بانتظار الموافقة (نشر)'}
               </button>
 
               <button
-                onclick="deleteReview(${r.id})"
+                onclick="deleteReview('${r.id}')"
                 class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold">
                 حذف
               </button>
