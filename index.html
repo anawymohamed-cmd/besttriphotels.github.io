@@ -3483,5 +3483,309 @@ async function deleteReview(id) {
   }, 500);
 })();
 </script>
+  <script>
+(function initBestTripAnalytics() {
+  if (typeof sb === 'undefined') return;
+
+  function getVisitorId() {
+    let vid = localStorage.getItem('bt_visitor_id');
+    if (!vid) {
+      vid = 'v_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      localStorage.setItem('bt_visitor_id', vid);
+    }
+    return vid;
+  }
+
+  function getSessionId() {
+    let sid = sessionStorage.getItem('bt_session_id');
+    if (!sid) {
+      sid = 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      sessionStorage.setItem('bt_session_id', sid);
+    }
+    return sid;
+  }
+
+  function detectDevice() {
+    const ua = navigator.userAgent || '';
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+    let os = 'Other';
+    if (/iPhone|iPad|iPod/i.test(ua)) os = 'iPhone';
+    else if (/Android/i.test(ua)) os = 'Android';
+    else if (/Windows/i.test(ua)) os = 'Windows';
+    else if (/Mac/i.test(ua)) os = 'Mac';
+    return { device_type: isMobile ? 'mobile' : 'desktop', os_name: os };
+  }
+
+  async function trackSiteEvent(eventType, branchId = null) {
+    try {
+      if (sessionStorage.getItem('bt_is_admin') === '1') return;
+      if (typeof staffProfile !== 'undefined' && typeof currentUser !== 'undefined' && currentUser && staffProfile.isSuper) {
+        sessionStorage.setItem('bt_is_admin', '1');
+        return;
+      }
+      const { device_type, os_name } = detectDevice();
+      await sb.from('site_visits').insert([{
+        visitor_id: getVisitorId(),
+        session_id: getSessionId(),
+        event_type: eventType,
+        branch_id: branchId || null,
+        device_type,
+        os_name,
+        referrer: document.referrer ? document.referrer.slice(0, 120) : null,
+        lang: typeof currentLang !== 'undefined' ? currentLang : 'ar'
+      }]);
+    } catch {}
+  }
+
+  // تسجيل زيارة الصفحة مرة واحدة لكل جلسة تبويب
+  setTimeout(() => {
+    const isAdminUrl = location.hash === '#admin' || new URLSearchParams(location.search).get('admin') === '1';
+    if (!isAdminUrl && !sessionStorage.getItem('bt_pv_logged')) {
+      sessionStorage.setItem('bt_pv_logged', '1');
+      trackSiteEvent('page_view');
+    }
+  }, 1500);
+
+  // تتبع البحث وفتح الحجز والواتساب
+  if (typeof handleHeroSearch === 'function') {
+    const _origSearch = handleHeroSearch;
+    window.handleHeroSearch = function(e) {
+      const b = document.getElementById('heroBranch')?.value || 'all';
+      trackSiteEvent('search', b);
+      return _origSearch.apply(this, arguments);
+    };
+  }
+  if (typeof openBookingModal === 'function') {
+    const _origBook = openBookingModal;
+    window.openBookingModal = function(branchId = 'paris', roomId = null) {
+      const isAdminOpen = !document.getElementById('adminDashboard')?.classList.contains('hidden');
+      if (!isAdminOpen) trackSiteEvent('open_booking', branchId);
+      return _origBook.apply(this, arguments);
+    };
+  }
+  document.addEventListener('click', e => {
+    const waLink = e.target.closest('a[href*="wa.me"]');
+    if (waLink) trackSiteEvent('whatsapp_click');
+  });
+
+  // حقن تبويب الإحصائيات في لوحة الإدارة
+  function setupAdminAnalyticsUI() {
+    const revBtn = document.getElementById('tabReviewsBtn');
+    const dash = document.getElementById('adminDashboard');
+    if (!revBtn || !dash) return;
+
+    if (!document.getElementById('tabAnalyticsBtn')) {
+      const btn = document.createElement('button');
+      btn.id = 'tabAnalyticsBtn';
+      btn.type = 'button';
+      btn.onclick = () => switchAdminTab('analytics');
+      btn.className = 'px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold';
+      btn.textContent = '📊 الإحصائيات';
+      revBtn.insertAdjacentElement('afterend', btn);
+    }
+
+    if (!document.getElementById('adminAnalyticsPanel')) {
+      const panel = document.createElement('div');
+      panel.id = 'adminAnalyticsPanel';
+      panel.className = 'hidden max-w-6xl mx-auto px-4 sm:px-8 py-6 space-y-6';
+      panel.innerHTML = `
+        <div class="bg-white p-5 rounded-2xl border border-gray-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-base text-navy-900">إحصائيات الزوار والتفاعل المباشر</h3>
+            <p class="text-xs text-gray-500 mt-0.5">متابعة عدد الزيارات، الأجهزة المستخدمة، وتفاعل العملاء مع الفروع والحجز بتوقيت السعودية.</p>
+          </div>
+          <button type="button" onclick="loadSiteAnalytics()" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">↻ تحديث الإحصائيات</button>
+        </div>
+
+        <div id="analyticsKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div id="analyticsDevicesBox" class="bg-white p-5 rounded-2xl border border-gray-200 space-y-3"></div>
+          <div id="analyticsFunnelBox" class="bg-white p-5 rounded-2xl border border-gray-200 space-y-3"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div id="analyticsChartBox" class="lg:col-span-2 bg-white p-5 rounded-2xl border border-gray-200 space-y-3"></div>
+          <div id="analyticsBranchesBox" class="bg-white p-5 rounded-2xl border border-gray-200 space-y-3"></div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-gray-200 space-y-3">
+          <h4 class="font-extrabold text-sm text-navy-900">آخر 20 نشاط وزيارة على الموقع</h4>
+          <div id="analyticsRecentList" class="divide-y divide-gray-100 max-h-80 overflow-y-auto text-xs"></div>
+        </div>
+      `;
+      dash.appendChild(panel);
+    }
+  }
+
+  window.loadSiteAnalytics = async function() {
+    setupAdminAnalyticsUI();
+    const kpiEl = document.getElementById('analyticsKpis');
+    if (kpiEl) kpiEl.innerHTML = '<div class="col-span-full text-center text-xs text-gray-500 py-8 bg-white rounded-2xl border border-gray-200">جاري تحميل الإحصائيات...</div>';
+
+    const { data, error } = await sb.rpc('get_site_analytics');
+    if (error || !data) {
+      if (kpiEl) kpiEl.innerHTML = `<div class="col-span-full text-center text-xs text-red-600 py-6 bg-white rounded-2xl border border-red-200">تعذر تحميل الإحصائيات: ${esc(error?.message || 'تأكد من تشغيل كود SQL')}</div>`;
+      return;
+    }
+
+    const convRate = data.month_unique > 0 ? ((Number(data.bookings_done_30d || 0) / Number(data.month_unique)) * 100).toFixed(1) : '0.0';
+    kpiEl.innerHTML = `
+      <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm">
+        <div class="text-xs text-gray-500 font-semibold">زيارات اليوم</div>
+        <div class="text-2xl font-extrabold text-navy-900 mt-1">${data.today_views}</div>
+        <div class="text-[11px] text-gold-600 font-bold mt-0.5">زوار فريدون: ${data.today_unique}</div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm">
+        <div class="text-xs text-gray-500 font-semibold">آخر 7 أيام</div>
+        <div class="text-2xl font-extrabold text-navy-900 mt-1">${data.week_views}</div>
+        <div class="text-[11px] text-gold-600 font-bold mt-0.5">زوار فريدون: ${data.week_unique}</div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm">
+        <div class="text-xs text-gray-500 font-semibold">آخر 30 يوماً (الإجمالي: ${data.total_views})</div>
+        <div class="text-2xl font-extrabold text-navy-900 mt-1">${data.month_views}</div>
+        <div class="text-[11px] text-gold-600 font-bold mt-0.5">زوار فريدون: ${data.month_unique}</div>
+      </div>
+      <div class="bg-navy-950 text-white p-4 rounded-2xl border border-gold-500/40 shadow-sm">
+        <div class="text-xs text-gray-300 font-semibold">نسبة الحجز (آخر 30 يوم)</div>
+        <div class="text-2xl font-extrabold text-gold-400 mt-1">${convRate}%</div>
+        <div class="text-[11px] text-gray-300 mt-0.5">${data.bookings_done_30d} حجز فعلي من ${data.month_unique} زائر</div>
+      </div>
+    `;
+
+    // الأجهزة
+    const totalDev = Math.max(1, Number(data.mobile_views || 0) + Number(data.desktop_views || 0));
+    const mobPct = Math.round((Number(data.mobile_views || 0) / totalDev) * 100);
+    const deskPct = 100 - mobPct;
+    document.getElementById('analyticsDevicesBox').innerHTML = `
+      <h4 class="font-extrabold text-sm text-navy-900">الأجهزة المستخدمة (آخر 30 يوم)</h4>
+      <div class="space-y-2 text-xs">
+        <div class="flex justify-between font-bold"><span>📱 الجوال (${data.mobile_views})</span><span class="text-gold-600">${mobPct}%</span></div>
+        <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-gold-500 rounded-full" style="width:${mobPct}%"></div></div>
+        <div class="flex justify-between font-bold pt-1"><span>💻 الكمبيوتر (${data.desktop_views})</span><span class="text-navy-900">${deskPct}%</span></div>
+        <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden"><div class="h-full bg-navy-900 rounded-full" style="width:${deskPct}%"></div></div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-2 border-t border-gray-100 text-xs">
+        <div class="bg-sand p-2.5 rounded-xl flex items-center justify-between"><span>🍎 آيفون:</span><strong class="text-navy-950">${data.iphone_views}</strong></div>
+        <div class="bg-sand p-2.5 rounded-xl flex items-center justify-between"><span>🤖 أندرويد:</span><strong class="text-navy-950">${data.android_views}</strong></div>
+      </div>
+    `;
+
+    // التفاعل
+    document.getElementById('analyticsFunnelBox').innerHTML = `
+      <h4 class="font-extrabold text-sm text-navy-900">تفاعل الزوار (آخر 30 يوم)</h4>
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <div class="p-3 rounded-xl bg-sand border border-gray-200">
+          <div class="text-gray-500">🔍 بحث عن شقق</div>
+          <div class="text-xl font-extrabold text-navy-950 mt-1">${data.searches_30d}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-sand border border-gray-200">
+          <div class="text-gray-500">🛏️ فتح شاشة الحجز</div>
+          <div class="text-xl font-extrabold text-navy-950 mt-1">${data.open_booking_30d}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-green-50 border border-green-200">
+          <div class="text-green-800">💬 ضغط على الواتساب</div>
+          <div class="text-xl font-extrabold text-green-700 mt-1">${data.whatsapp_30d}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-gold-100 border border-gold-500/30">
+          <div class="text-navy-900">✅ حجوزات غير ملغية</div>
+          <div class="text-xl font-extrabold text-gold-600 mt-1">${data.bookings_done_30d}</div>
+        </div>
+      </div>
+    `;
+
+    // الرسم البياني لآخر 7 أيام
+    const days = data.daily_7d || [];
+    const maxV = Math.max(1, ...days.map(d => Number(d.views || 0)));
+    document.getElementById('analyticsChartBox').innerHTML = `
+      <div class="flex items-center justify-between">
+        <h4 class="font-extrabold text-sm text-navy-900">الزيارات خلال آخر 7 أيام</h4>
+        <span class="text-[11px] text-gray-400">زيارة / زائر فريد</span>
+      </div>
+      <div class="grid grid-cols-7 gap-2 items-end h-44 pt-4">
+        ${days.map(d => {
+          const hPct = Math.max(6, Math.round((Number(d.views || 0) / maxV) * 100));
+          const shortDay = d.day.slice(5);
+          return `
+            <div class="flex flex-col items-center justify-end h-full gap-1">
+              <div class="text-[10px] font-extrabold text-navy-900">${d.views}<span class="text-gold-600">/${d.uniq}</span></div>
+              <div class="w-full max-w-[34px] bg-gradient-to-t from-navy-900 to-gold-500 rounded-t-lg transition-all" style="height:${hPct}%"></div>
+              <div class="text-[10px] text-gray-500 font-mono" dir="ltr">${shortDay}</div>
+            </div>`;
+        }).join('')}
+      </div>
+    `;
+
+    // أكثر الفروع طلباً
+    const topBr = data.top_branches || [];
+    document.getElementById('analyticsBranchesBox').innerHTML = `
+      <h4 class="font-extrabold text-sm text-navy-900">أكثر الفروع اهتماماً</h4>
+      <div class="space-y-2 text-xs">
+        ${topBr.length ? topBr.map(tb => {
+          const brName = (typeof BRANCHES !== 'undefined' && BRANCHES.find(b => b.id === tb.branch_id)?.name) || tb.branch_id;
+          return `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-sand">
+            <span class="font-bold text-navy-900 truncate">${esc(brName)}</span>
+            <span class="px-2.5 py-0.5 rounded-lg bg-navy-900 text-gold-400 font-extrabold shrink-0">${tb.hits}</span>
+          </div>`;
+        }).join('') : '<div class="text-gray-400 py-6 text-center">لا توجد بيانات فروع بعد</div>'}
+      </div>
+    `;
+
+    // آخر 20 حركة
+    const evLabels = {
+      page_view: '👁️ زيارة الموقع',
+      search: '🔍 بحث عن شقق',
+      open_booking: '🛏️ فتح نافذة الحجز',
+      whatsapp_click: '💬 ضغط واتساب'
+    };
+    const rec = data.recent_events || [];
+    document.getElementById('analyticsRecentList').innerHTML = rec.length ? rec.map(ev => {
+      const brName = (ev.branch_id && ev.branch_id !== 'all' && typeof BRANCHES !== 'undefined') ? (BRANCHES.find(b => b.id === ev.branch_id)?.name || ev.branch_id) : '';
+      const timeStr = new Date(ev.created_at).toLocaleString('ar-SA', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      return `<div class="py-2 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <strong class="text-navy-900">${evLabels[ev.event_type] || ev.event_type}</strong>
+          ${brName ? `<span class="text-gold-600 font-bold mx-1">• ${esc(brName)}</span>` : ''}
+        </div>
+        <div class="text-[11px] text-gray-500 flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-sand font-semibold">${ev.device_type === 'mobile' ? '📱' : '💻'} ${esc(ev.os_name || '')}</span>
+          <span dir="ltr">${timeStr}</span>
+        </div>
+      </div>`;
+    }).join('') : '<div class="py-6 text-center text-gray-400">لا توجد زيارات مسجلة بعد</div>';
+  };
+
+  // ربط مع تبديل التبويبات في لوحة الإدارة
+  setupAdminAnalyticsUI();
+  if (typeof switchAdminTab === 'function') {
+    const _origSwitch = switchAdminTab;
+    window.switchAdminTab = function(tab) {
+      setupAdminAnalyticsUI();
+      const analyticsBtn = document.getElementById('tabAnalyticsBtn');
+      const analyticsPanel = document.getElementById('adminAnalyticsPanel');
+      if (analyticsBtn && typeof staffProfile !== 'undefined') {
+        analyticsBtn.classList.toggle('hidden', !staffProfile.isSuper);
+      }
+      if (tab === 'analytics') {
+        if (typeof staffProfile !== 'undefined' && !staffProfile.isSuper) return _origSwitch('bookings');
+        ['adminBookingsPanel', 'adminRoomsPanel', 'adminPhotosPanel', 'adminOpsPanel', 'adminReviewsPanel'].forEach(id => {
+          document.getElementById(id)?.classList.add('hidden');
+        });
+        ['tabBookingsBtn', 'tabRoomsBtn', 'tabPhotosBtn', 'tabOpsBtn', 'tabReviewsBtn'].forEach(id => {
+          const b = document.getElementById(id);
+          if (b) b.className = 'px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold';
+        });
+        if (analyticsPanel) analyticsPanel.classList.remove('hidden');
+        if (analyticsBtn) analyticsBtn.className = 'px-3 py-2 rounded-lg bg-gold-500 text-navy-950 text-xs font-bold';
+        loadSiteAnalytics();
+        return;
+      }
+      if (analyticsPanel) analyticsPanel.classList.add('hidden');
+      if (analyticsBtn) analyticsBtn.className = 'px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold';
+      return _origSwitch(tab);
+    };
+  }
+})();
+</script>
 </body>
 </html>
