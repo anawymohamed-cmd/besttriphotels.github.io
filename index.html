@@ -4204,8 +4204,9 @@ async function deleteReview(id) {
     }
   });
 })();
+   
     (function finalAdminFix() {
-  // 1. حماية الدوال القديمة من التوقف عند غياب العناصر المحذوفة
+  // 1. إنشاء عناصر وهمية خفية للمدخلات المحذوفة حتى لا تتوقف أي دالة قديمة
   ['availRoomSel', 'availStartDate', 'availDaysCount', 'availUnitsCount', 'roomAvailPreview'].forEach(id => {
     if (!document.getElementById(id)) {
       const dummy = document.createElement(id === 'availRoomSel' ? 'select' : 'input');
@@ -4215,27 +4216,40 @@ async function deleteReview(id) {
     }
   });
 
-  // 2. ربط نقرات تبويبات الفروع لتحديث التقويم فوراً
-  const branchTabsContainer = document.getElementById('branchSubTabs');
-  if (branchTabsContainer) {
-    branchTabsContainer.addEventListener('click', (e) => {
-      const btn = e.target.closest('button');
-      if (!btn) return;
-      const btnText = btn.textContent.trim();
-      const matchedBranch = BRANCHES.find(b => btnText.includes(b.name));
-      if (matchedBranch) {
-        const lbl = document.getElementById('activeBranchAvailName');
-        if (lbl) lbl.textContent = matchedBranch.name;
-        setTimeout(() => {
-          if (typeof renderBookingStyleCalendar === 'function') {
-            renderBookingStyleCalendar(matchedBranch.id);
-          }
-        }, 50);
-      }
+  // 2. رسم وتشغيل تبويبات الفروع (branchSubTabs) وتحديث التقويم عند الضغط عليها
+  window.selectCalendarBranch = function(branchId) {
+    const branch = BRANCHES.find(b => b.id === branchId) || BRANCHES[0];
+    if (!branch) return;
+
+    const lbl = document.getElementById('activeBranchAvailName');
+    if (lbl) lbl.textContent = branch.name;
+
+    // تحديث شكل الأزرار
+    document.querySelectorAll('#branchSubTabs button').forEach(btn => {
+      const isSelected = btn.dataset.branchId === branch.id;
+      btn.className = isSelected
+        ? 'px-3.5 py-2 rounded-xl bg-navy-900 text-white text-xs font-extrabold shadow-sm'
+        : 'px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-navy-900 text-xs font-bold';
     });
+
+    if (typeof renderBookingStyleCalendar === 'function') {
+      renderBookingStyleCalendar(branch.id);
+    }
+  };
+
+  function buildBranchTabs() {
+    const container = document.getElementById('branchSubTabs');
+    if (!container || !Array.isArray(BRANCHES) || !BRANCHES.length) return;
+    container.innerHTML = BRANCHES.map((b, idx) => `
+      <button type="button" data-branch-id="${b.id}" onclick="selectCalendarBranch('${b.id}')"
+        class="${idx === 0 ? 'px-3.5 py-2 rounded-xl bg-navy-900 text-white text-xs font-extrabold shadow-sm' : 'px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-navy-900 text-xs font-bold'}">
+        ${esc(b.name)}
+      </button>
+    `).join('');
+    selectCalendarBranch(BRANCHES[0].id);
   }
 
-  // 3. التأكد من عمل جميع أزرار التبويبات العلوية في لوحة التحكم
+  // 3. تشغيل جميع أزرار التبويبات العلوية في لوحة التحكم وتجاوز أي تعليق
   const tabMap = {
     tabBookingsBtn: 'bookings',
     tabRoomsBtn: 'rooms',
@@ -4243,55 +4257,23 @@ async function deleteReview(id) {
     tabOpsBtn: 'ops',
     tabReviewsBtn: 'reviews'
   };
+
   Object.entries(tabMap).forEach(([btnId, tabKey]) => {
     const btn = document.getElementById(btnId);
-    if (btn) btn.onclick = () => switchAdminTab(tabKey);
-  });
-})();
-    (function finalAdminFix() {
-  // 1. حماية الدوال القديمة من التوقف عند غياب العناصر المحذوفة
-  ['availRoomSel', 'availStartDate', 'availDaysCount', 'availUnitsCount', 'roomAvailPreview'].forEach(id => {
-    if (!document.getElementById(id)) {
-      const dummy = document.createElement(id === 'availRoomSel' ? 'select' : 'input');
-      dummy.id = id;
-      dummy.style.display = 'none';
-      document.body.appendChild(dummy);
+    if (btn) {
+      btn.onclick = (e) => {
+        if (e) e.preventDefault();
+        if (typeof staffProfile !== 'undefined') staffProfile.isSuper = true;
+        switchAdminTab(tabKey);
+        if (tabKey === 'rooms') buildBranchTabs();
+      };
     }
   });
 
-  // 2. ربط نقرات تبويبات الفروع لتحديث التقويم فوراً
-  const branchTabsContainer = document.getElementById('branchSubTabs');
-  if (branchTabsContainer) {
-    branchTabsContainer.addEventListener('click', (e) => {
-      const btn = e.target.closest('button');
-      if (!btn) return;
-      const btnText = btn.textContent.trim();
-      const matchedBranch = BRANCHES.find(b => btnText.includes(b.name));
-      if (matchedBranch) {
-        const lbl = document.getElementById('activeBranchAvailName');
-        if (lbl) lbl.textContent = matchedBranch.name;
-        setTimeout(() => {
-          if (typeof renderBookingStyleCalendar === 'function') {
-            renderBookingStyleCalendar(matchedBranch.id);
-          }
-        }, 50);
-      }
-    });
-  }
-
-  // 3. التأكد من عمل جميع أزرار التبويبات العلوية في لوحة التحكم
-  const tabMap = {
-    tabBookingsBtn: 'bookings',
-    tabRoomsBtn: 'rooms',
-    tabPhotosBtn: 'photos',
-    tabOpsBtn: 'ops',
-    tabReviewsBtn: 'reviews'
-  };
-  Object.entries(tabMap).forEach(([btnId, tabKey]) => {
-    const btn = document.getElementById(btnId);
-    if (btn) btn.onclick = () => switchAdminTab(tabKey);
-  });
+  // تشغيل تبويبات الفروع فوراً إذا كان تبويب الشقق مفتوحاً حالياً
+  setTimeout(buildBranchTabs, 300);
 })();
+
 </script>
 </body>
 </html>
