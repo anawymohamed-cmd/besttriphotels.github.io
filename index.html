@@ -4206,7 +4206,7 @@ async function deleteReview(id) {
 })();
    
     (function finalAdminFix() {
-  // 1. إنشاء عناصر وهمية خفية للمدخلات المحذوفة حتى لا تتوقف أي دالة قديمة
+  // 1. حماية الدوال القديمة من التوقف عند غياب العناصر المحذوفة
   ['availRoomSel', 'availStartDate', 'availDaysCount', 'availUnitsCount', 'roomAvailPreview'].forEach(id => {
     if (!document.getElementById(id)) {
       const dummy = document.createElement(id === 'availRoomSel' ? 'select' : 'input');
@@ -4216,25 +4216,19 @@ async function deleteReview(id) {
     }
   });
 
-  // 2. رسم وتشغيل تبويبات الفروع (branchSubTabs) وتحديث التقويم عند الضغط عليها
+  // 2. رسم وتشغيل تبويبات الفروع وتحديث التقويم
   window.selectCalendarBranch = function(branchId) {
     const branch = BRANCHES.find(b => b.id === branchId) || BRANCHES[0];
     if (!branch) return;
-
     const lbl = document.getElementById('activeBranchAvailName');
     if (lbl) lbl.textContent = branch.name;
-
-    // تحديث شكل الأزرار
     document.querySelectorAll('#branchSubTabs button').forEach(btn => {
       const isSelected = btn.dataset.branchId === branch.id;
       btn.className = isSelected
         ? 'px-3.5 py-2 rounded-xl bg-navy-900 text-white text-xs font-extrabold shadow-sm'
         : 'px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-navy-900 text-xs font-bold';
     });
-
-    if (typeof renderBookingStyleCalendar === 'function') {
-      renderBookingStyleCalendar(branch.id);
-    }
+    if (typeof renderBookingStyleCalendar === 'function') renderBookingStyleCalendar(branch.id);
   };
 
   function buildBranchTabs() {
@@ -4249,48 +4243,69 @@ async function deleteReview(id) {
     selectCalendarBranch(BRANCHES[0].id);
   }
 
-  // 3. تشغيل جميع أزرار التبويبات العلوية في لوحة التحكم وتجاوز أي تعليق
-  const tabMap = {
-    tabBookingsBtn: 'bookings',
-    tabRoomsBtn: 'rooms',
-    tabPhotosBtn: 'photos',
-    tabOpsBtn: 'ops',
-    tabReviewsBtn: 'reviews'
+  // 3. إعادة تعريف switchAdminTab بشكل آمن لا يتوقف أبداً مهما حصل
+  window.switchAdminTab = function(tab) {
+    const panels = {
+      bookings: ['adminBookingsPanel', 'tabBookingsBtn'],
+      rooms: ['adminRoomsPanel', 'tabRoomsBtn'],
+      photos: ['adminPhotosPanel', 'tabPhotosBtn'],
+      ops: ['adminOpsPanel', 'tabOpsBtn'],
+      reviews: ['adminReviewsPanel', 'tabReviewsBtn']
+    };
+    Object.entries(panels).forEach(([k, [pId, bId]]) => {
+      const active = k === tab;
+      const pEl = document.getElementById(pId);
+      const bEl = document.getElementById(bId);
+      if (pEl) pEl.classList.toggle('hidden', !active);
+      if (bEl) {
+        bEl.className = active
+          ? 'px-3 py-2 rounded-lg bg-gold-500 text-navy-950 text-xs font-bold'
+          : 'px-3 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 text-xs font-bold';
+      }
+    });
+
+    try {
+      if (tab === 'bookings' && typeof loadBookingsFromDB === 'function') loadBookingsFromDB();
+      if (tab === 'rooms') {
+        if (typeof syncTaxAdminInputs === 'function') syncTaxAdminInputs();
+        if (typeof renderAdminRooms === 'function') renderAdminRooms();
+        buildBranchTabs();
+      }
+      if (tab === 'photos' && typeof renderPhotosManager === 'function') renderPhotosManager();
+      if (tab === 'ops') {
+        if (typeof loadPromoCodes === 'function') loadPromoCodes();
+        if (typeof loadStaffList === 'function') loadStaffList();
+        if (typeof loadAuditLogs === 'function') loadAuditLogs();
+      }
+      if (tab === 'reviews' && typeof loadReviewsFromDB === 'function') loadReviewsFromDB();
+    } catch (err) {
+      console.error('Tab load error:', err);
+    }
   };
 
-  Object.entries(tabMap).forEach(([btnId, tabKey]) => {
-    const btn = document.getElementById(btnId);
-    if (btn) {
-      btn.onclick = (e) => {
-        if (e) e.preventDefault();
-        if (typeof staffProfile !== 'undefined') staffProfile.isSuper = true;
-        switchAdminTab(tabKey);
-        if (tabKey === 'rooms') buildBranchTabs();
-      };
-    }
-  });
-
-  // تشغيل تبويبات الفروع فوراً إذا كان تبويب الشقق مفتوحاً حالياً
-  setTimeout(buildBranchTabs, 300);
-        // 4. ربط أي زر في شريط لوحة التحكم بالنص الظاهر عليه مباشرة لضمان عملها 100%
-  document.querySelectorAll('button').forEach(btn => {
+  // 4. التقاط النقر على أي زر تبويب في لوحة التحكم مباشرة (حتى لو أُعيد رسمه)
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const id = btn.id || '';
     const txt = btn.textContent.trim();
-    if (txt.includes('الهوية والصور')) {
-      btn.onclick = (e) => { e.preventDefault(); if (typeof staffProfile !== 'undefined') staffProfile.isSuper = true; switchAdminTab('photos'); };
-    } else if (txt.includes('الخصومات والموظفين')) {
-      btn.onclick = (e) => { e.preventDefault(); if (typeof staffProfile !== 'undefined') staffProfile.isSuper = true; switchAdminTab('ops'); };
-    } else if (txt.includes('التقييمات') && !txt.includes('إدارة')) {
-      btn.onclick = (e) => { e.preventDefault(); if (typeof staffProfile !== 'undefined') staffProfile.isSuper = true; switchAdminTab('reviews'); };
-    } else if (txt.includes('الشقق والضريبة')) {
-      btn.onclick = (e) => { e.preventDefault(); if (typeof staffProfile !== 'undefined') staffProfile.isSuper = true; switchAdminTab('rooms'); buildBranchTabs(); };
-    } else if (txt.includes('الحجوزات') && btn.closest('#adminPanel, header, nav, div')) {
-      if (btn.id && btn.id.toLowerCase().includes('tab')) {
-        btn.onclick = (e) => { e.preventDefault(); switchAdminTab('bookings'); };
-      }
-    }
-  });
-})();
 
+    if (id === 'tabBookingsBtn' || (txt === 'الحجوزات' && btn.closest('#adminPanel'))) {
+      e.preventDefault(); switchAdminTab('bookings');
+    } else if (id === 'tabRoomsBtn' || txt.includes('الشقق والضريبة')) {
+      e.preventDefault(); switchAdminTab('rooms');
+    } else if (id === 'tabPhotosBtn' || txt.includes('الهوية والصور')) {
+      e.preventDefault(); switchAdminTab('photos');
+    } else if (id === 'tabOpsBtn' || txt.includes('الخصومات والموظفين') || txt.includes('الموظفين')) {
+      e.preventDefault(); switchAdminTab('ops');
+    } else if (id === 'tabReviewsBtn' || (txt.includes('التقييمات') && !txt.includes('إدارة'))) {
+      e.preventDefault(); switchAdminTab('reviews');
+    }
+  }, true);
+
+  setTimeout(buildBranchTabs, 400);
+})();
+    
 </script>
 </body>
 </html>
