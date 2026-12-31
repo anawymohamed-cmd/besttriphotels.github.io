@@ -2897,6 +2897,26 @@ async function deleteReview(id) {
   let currentChatRole = 'guest';
   let currentChatSenderName = '';
   let chatChannel = null;
+  let adminAlertChannel = null;
+  let badgeTimer = null;
+  let lastKnownUnreadTotal = null;
+
+  function playChatAlertSound() {
+    if (typeof soundEnabled !== 'undefined' && !soundEnabled) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [880, 1174.66].forEach((freq, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.16, ctx.currentTime + i * 0.14);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.3);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(ctx.currentTime + i * 0.14);
+        o.stop(ctx.currentTime + i * 0.14 + 0.32);
+      });
+    } catch {}
+  }
 
   window.openBookingChat = async function(bookingId, role = 'guest', senderName = '') {
     if (!bookingId) return;
@@ -2943,10 +2963,10 @@ async function deleteReview(id) {
       .update({ is_read: true })
       .eq('booking_id', currentChatBookingId)
       .eq('sender_role', otherRole)
-      .eq('is_read', false);
+      .or('is_read.eq.false,is_read.is.null');
 
     renderChatMessages(data || []);
-    refreshUnreadBadges();
+    await refreshUnreadBadges(true);
   }
 
   function renderChatMessages(msgs) {
@@ -2991,7 +3011,8 @@ async function deleteReview(id) {
       booking_id: currentChatBookingId,
       sender_role: currentChatRole,
       sender_name: currentChatSenderName,
-      message: text
+      message: text,
+      is_read: false
     }]);
 
     btn.disabled = false;
@@ -3017,13 +3038,15 @@ async function deleteReview(id) {
       .subscribe();
   }
 
+  function scheduleBadgeRefresh() {
+    clearTimeout(badgeTimer);
+    badgeTimer = setTimeout(() => refreshUnreadBadges(false), 250);
+  }
+
   function fixMobileUIAndInjectChat() {
-    // 1. إصلاح زر طباعة الملخص وإضافة زر الدردشة في مكانه الصحيح أسفل نافذة النجاح
     const printBtn = document.querySelector('#bookingSuccessContainer button[onclick="printGuestBookingSummary()"]');
     if (printBtn) {
-      if (printBtn.textContent.trim().startsWith('/')) {
-        printBtn.textContent = '🖨️ طباعة / حفظ الملخص';
-      }
+      if (printBtn.textContent.trim().startsWith('/')) printBtn.textContent = '🖨️ طباعة / حفظ الملخص';
       if (!document.getElementById('sucChatBtn')) {
         const btn = document.createElement('button');
         btn.id = 'sucChatBtn';
@@ -3039,7 +3062,6 @@ async function deleteReview(id) {
       }
     }
 
-    // 2. زر المحادثة في نافذة إدارة الحجز (متجاوب للجوال)
     const mbWa = document.getElementById('mbWaBtn');
     if (mbWa && mbWa.parentElement && !document.getElementById('mbChatBtn')) {
       mbWa.parentElement.classList.add('flex-wrap');
@@ -3056,7 +3078,7 @@ async function deleteReview(id) {
       mbWa.parentElement.insertBefore(btn, mbWa);
     }
 
-    // 3. أزرار المحادثة في لوحة التحكم للإدارة
+    let injectedNewAdminBtn = false;
     document.querySelectorAll('button[onclick^="printBookingInvoice("]').forEach(invBtn => {
       const parent = invBtn.parentElement;
       if (!parent || parent.querySelector('.admin-chat-btn')) return;
@@ -3071,25 +3093,66 @@ async function deleteReview(id) {
       chatBtn.type = 'button';
       chatBtn.dataset.bookingId = bId;
       chatBtn.className = 'admin-chat-btn px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs relative transition';
-      chatBtn.innerHTML = '💬 محادثة <span class="unread-dot hidden absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-red-600 text-white text-[9px] flex items-center justify-center font-black">!</span>';
+      chatBtn.innerHTML = '💬 محادثة <span class="unread-dot hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] flex items-center justify-center font-black shadow">0</span>';
       chatBtn.onclick = () => openBookingChat(bId, 'admin', guestName);
       parent.insertBefore(chatBtn, invBtn);
+      injectedNewAdminBtn = true;
     });
+
+    if (injectedNewAdminBtn) scheduleBadgeRefresh();
   }
 
-  async function refreshUnreadBadges() {
+  async function refreshUnreadBadges(silent = false) {
     if (typeof sb === 'undefined') return;
-    const { data } = await sb
+    if (typeof currentUser === 'undefined' || !currentUser) return;
+
+    const { data, error } = await sb
       .from('booking_messages')
       .select('booking_id')
       .eq('sender_role', 'guest')
-      .eq('is_read', false);
+      .or('is_read.eq.false,is_read.is.null');
 
-    const unreadSet = new Set((data || []).map(r => r.booking_id));
+    if (error) return;
+    const rows = data || [];
+    const counts = {};
+    rows.forEach(r => { counts[r.booking_id] = (counts[r.booking_id] || 0) + 1; });
+
     document.querySelectorAll('.admin-chat-btn').forEach(btn => {
       const dot = btn.querySelector('.unread-dot');
-      if (dot) dot.classList.toggle('hidden', !unreadSet.has(btn.dataset.bookingId));
+      if (!dot) return;
+      const cnt = counts[btn.dataset.bookingId] || 0;
+      dot.textContent = cnt > 9 ? '9+' : String(cnt);
+      dot.classList.toggle('hidden', cnt === 0);
     });
+
+    const totalUnread = rows.length;
+    if (!silent && lastKnownUnreadTotal !== null && totalUnread > lastKnownUnreadTotal) {
+      playChatAlertSound();
+      if (typeof showToast === 'function') showToast(`💬 لديك رسالة جديدة من ضيف (${totalUnread} غير مقروءة)`);
+    }
+    lastKnownUnreadTotal = totalUnread;
+  }
+
+  function ensureAdminChatAlertSubscription() {
+    if (typeof sb === 'undefined' || typeof currentUser === 'undefined' || !currentUser) return;
+    if (adminAlertChannel) return;
+    adminAlertChannel = sb.channel('global_admin_chat_alerts_' + Date.now())
+      .on('postgres_changes', {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'booking_messages',
+        filter: 'sender_role=eq.guest'
+      }, (payload) => {
+        if (typeof currentUser === 'undefined' || !currentUser) return;
+        if (currentChatBookingId !== payload.new.booking_id) {
+          playChatAlertSound();
+          if (typeof showToast === 'function') {
+            showToast(`💬 رسالة جديدة من الضيف (${payload.new.sender_name || payload.new.booking_id})`);
+          }
+        }
+        refreshUnreadBadges(true);
+      })
+      .subscribe();
   }
 
   const observer = new MutationObserver(() => {
@@ -3099,42 +3162,16 @@ async function deleteReview(id) {
 
   setTimeout(() => {
     fixMobileUIAndInjectChat();
-    refreshUnreadBadges();
-    function playChatAlertSound() {
-      if (typeof soundEnabled !== 'undefined' && !soundEnabled) return;
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        [880, 1174.66].forEach((freq, i) => {
-          const o = ctx.createOscillator(), g = ctx.createGain();
-          o.type = 'sine';
-          o.frequency.value = freq;
-          g.gain.setValueAtTime(0.16, ctx.currentTime + i * 0.14);
-          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.3);
-          o.connect(g); g.connect(ctx.destination);
-          o.start(ctx.currentTime + i * 0.14);
-          o.stop(ctx.currentTime + i * 0.14 + 0.32);
-        });
-      } catch {}
-    }
-
-    if (typeof sb !== 'undefined') {
-      sb.channel('global_admin_chat_alerts')
-        .on('postgres_changes', {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'booking_messages',
-          filter: 'sender_role=eq.guest'
-        }, (payload) => {
-          if (typeof currentUser === 'undefined' || !currentUser) return;
-          refreshUnreadBadges();
-          playChatAlertSound();
-          if (typeof showToast === 'function' && currentChatBookingId !== payload.new.booking_id) {
-            showToast(`💬 رسالة جديدة من الضيف (${payload.new.sender_name || payload.new.booking_id})`);
-          }
-        })
-        .subscribe();
-    }
+    refreshUnreadBadges(true);
+    ensureAdminChatAlertSubscription();
   }, 1200);
+
+  setInterval(() => {
+    if (typeof currentUser !== 'undefined' && currentUser) {
+      ensureAdminChatAlertSubscription();
+      refreshUnreadBadges(false);
+    }
+  }, 12000);
 })();
 </script>
   <!-- ==================== نظام حسابات العملاء (تسجيل الدخول / حسابي) ==================== -->
