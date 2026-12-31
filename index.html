@@ -1892,7 +1892,7 @@ async function renderBookingStyleCalendar(forcedBranchId = null) {
   const picker = document.getElementById('calStartDatePicker');
   if (picker) picker.value = formatLocalDate(calStartDate);
 
-  // اكتشاف الفرع النشط تلقائياً من اسم الفرع الظاهر
+  // اكتشاف الفرع النشط من التمرير المباشر أو من الزر النشط في تبويبات الفروع أو من النص الظاهر
   const activeNameEl = document.getElementById('activeBranchAvailName');
   const activeNameText = activeNameEl ? activeNameEl.textContent.trim() : '';
   const detectedBranch = BRANCHES.find(b => b.name === activeNameText);
@@ -1900,7 +1900,6 @@ async function renderBookingStyleCalendar(forcedBranchId = null) {
 
   const branchRooms = roomsState.filter(r => (r.branchId || r.branch_id) === activeBranchId);
 
-  // إعادة بناء قائمة فلتر الغرف للفرع الحالي دائماً
   const filterSel = document.getElementById('calRoomFilter');
   const prevRoomVal = filterSel && filterSel.dataset.branch === activeBranchId ? filterSel.value : 'all';
   if (filterSel) {
@@ -1915,7 +1914,6 @@ async function renderBookingStyleCalendar(forcedBranchId = null) {
     ? branchRooms
     : branchRooms.filter(r => r.id === selectedRoomFilter);
 
-  // تجهيز مصفوفة الأيام
   const daysArr = [];
   const arDays = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   const arMonths = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -1934,9 +1932,8 @@ async function renderBookingStyleCalendar(forcedBranchId = null) {
 
   const startStr = daysArr[0].dateStr;
   const endStr = daysArr[daysArr.length - 1].dateStr;
-
-  // جلب الإتاحة والحجوزات من Supabase لهذه الفترة
   const roomIds = roomsToShow.map(r => r.id);
+
   if (!roomIds.length) {
     container.innerHTML = '<div class="p-6 text-center text-xs text-gray-400">لا توجد وحدات مضافة في هذا الفرع.</div>';
     return;
@@ -1950,11 +1947,10 @@ async function renderBookingStyleCalendar(forcedBranchId = null) {
   const availMap = {};
   (availRows || []).forEach(a => { availMap[`${a.room_id}_${a.avail_date}`] = a; });
 
-  // بناء الجدول
   let html = `<table class="w-full border-collapse text-xs text-center select-none" dir="rtl">
     <thead>
       <tr class="bg-gray-50 border-b border-gray-200 text-gray-600">
-        <th class="sticky right-0 z-20 bg-gray-50 min-w-[210px] p-3 text-right border-l border-gray-200 font-extrabold text-navy-900">نوع الغرفة / الوحدة</th>`;
+        <th class="sticky right-0 z-20 bg-gray-50 min-w-[230px] p-3 text-right border-l border-gray-200 font-extrabold text-navy-900">نوع الغرفة / الوحدة</th>`;
 
   daysArr.forEach(d => {
     html += `<th class="min-w-[64px] p-2 border-l border-gray-200 ${d.isWeekend ? 'bg-amber-50/70' : ''}">
@@ -1969,20 +1965,21 @@ async function renderBookingStyleCalendar(forcedBranchId = null) {
     const defaultUnits = Number(room.units_count ?? 1);
     const defaultPrice = Number(room.price ?? 150);
 
-    // صف عنوان الغرفة وزر تعديل مجموعة
-    html += `<tr class="bg-gray-100/80 border-t-2 border-gray-300">
-      <td colspan="${daysArr.length + 1}" class="p-2.5 text-right">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-3">
-            <span class="font-extrabold text-sm text-navy-900">${esc(room.title)}</span>
-            <span class="text-[11px] text-gray-500">(الافتراضي: ${defaultUnits} وحدات • ${defaultPrice} SAR)</span>
+    // تثبيت اسم الغرفة وزر تعديل مجموعة في الخلية الأولى الثابتة (sticky) ليظل ظاهراً دائماً مهما مررت الجدول أفقياً
+    html += `<tr class="bg-gray-100 border-t-2 border-gray-300">
+      <td class="sticky right-0 z-20 bg-gray-100 p-2.5 text-right border-l border-gray-300">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold text-xs text-navy-900">${esc(room.title)}</div>
+            <div class="text-[10px] text-gray-500">الافتراضي: ${defaultUnits} وحدات • ${defaultPrice} SAR</div>
           </div>
-          <button type="button" onclick="openBulkEditModal('${room.id}', '${esc(room.title)}')" class="px-3 py-1.5 rounded bg-[#0071c2] hover:bg-[#005999] text-white text-xs font-bold shadow-sm">تعديل مجموعة</button>
+          <button type="button" onclick="openBulkEditModal('${room.id}', '${esc(room.title)}')" class="shrink-0 px-2.5 py-1.5 rounded bg-[#0071c2] hover:bg-[#005999] text-white text-[11px] font-bold shadow-sm">تعديل مجموعة</button>
         </div>
       </td>
+      <td colspan="${daysArr.length}" class="bg-gray-100/60"></td>
     </tr>`;
 
-    // 1. صف حالة الغرفة (أخضر قابل للحجز / أحمر غير متاحة)
+    // 1. حالة الغرفة
     html += `<tr class="border-b border-gray-200">
       <td class="sticky right-0 z-10 bg-white p-2 text-right font-bold text-gray-700 border-l border-gray-200">حالة الغرفة</td>`;
     daysArr.forEach(d => {
@@ -1995,7 +1992,7 @@ async function renderBookingStyleCalendar(forcedBranchId = null) {
     });
     html += `</tr>`;
 
-    // 2. صف الغرف المتاحة للحجز (قابل للتعديل المباشر)
+    // 2. الغرف المتاحة للحجز
     html += `<tr class="border-b border-gray-200 bg-white">
       <td class="sticky right-0 z-10 bg-white p-2 text-right font-bold text-gray-700 border-l border-gray-200">الغرف المتاحة للحجز</td>`;
     daysArr.forEach(d => {
@@ -2008,7 +2005,7 @@ async function renderBookingStyleCalendar(forcedBranchId = null) {
     });
     html += `</tr>`;
 
-    // 3. صف عدد الحجوزات الصافي (محسوب تلقائياً)
+    // 3. عدد الحجوزات الصافي
     html += `<tr class="border-b border-gray-200 bg-gray-50/50">
       <td class="sticky right-0 z-10 bg-white p-2 text-right font-bold text-gray-500 border-l border-gray-200">عدد الحجوزات الصافي</td>`;
     daysArr.forEach(d => {
@@ -2019,7 +2016,7 @@ async function renderBookingStyleCalendar(forcedBranchId = null) {
     });
     html += `</tr>`;
 
-    // 4. صف السعر اليومي (Standard Rate)
+    // 4. السعر اليومي
     html += `<tr class="border-b border-gray-300 bg-white">
       <td class="sticky right-0 z-10 bg-white p-2 text-right border-l border-gray-200">
         <div class="font-bold text-[#0071c2]">Standard Rate</div>
@@ -4170,6 +4167,42 @@ async function deleteReview(id) {
       }
     }).observe(branchLabel, { childList: true, characterData: true, subtree: true });
   }
+})();
+    (function fixAdminNavigationAndBranches() {
+  // 1. ربط نقرات تبويبات الفروع لتحديث التقويم فوراً
+  const branchTabsContainer = document.getElementById('branchSubTabs');
+  if (branchTabsContainer) {
+    branchTabsContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const btnText = btn.textContent.trim();
+      const matchedBranch = BRANCHES.find(b => btnText.includes(b.name));
+      if (matchedBranch) {
+        const lbl = document.getElementById('activeBranchAvailName');
+        if (lbl) lbl.textContent = matchedBranch.name;
+        setTimeout(() => {
+          if (typeof renderBookingStyleCalendar === 'function') {
+            renderBookingStyleCalendar(matchedBranch.id);
+          }
+        }, 50);
+      }
+    });
+  }
+
+  // 2. التأكد من عمل جميع أزرار التبويبات العلوية في لوحة التحكم
+  const tabMap = {
+    tabBookingsBtn: 'bookings',
+    tabRoomsBtn: 'rooms',
+    tabPhotosBtn: 'photos',
+    tabOpsBtn: 'ops',
+    tabReviewsBtn: 'reviews'
+  };
+  Object.entries(tabMap).forEach(([btnId, tabKey]) => {
+    const btn = document.getElementById(btnId);
+    if (btn) {
+      btn.onclick = () => switchAdminTab(tabKey);
+    }
+  });
 })();
 </script>
 </body>
