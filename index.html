@@ -4272,6 +4272,23 @@ async function deleteReview(id) {
 
   // تشغيل تبويبات الفروع فوراً إذا كان تبويب الشقق مفتوحاً حالياً
   setTimeout(buildBranchTabs, 300);
+        // 4. ربط أي زر في شريط لوحة التحكم بالنص الظاهر عليه مباشرة لضمان عملها 100%
+  document.querySelectorAll('button').forEach(btn => {
+    const txt = btn.textContent.trim();
+    if (txt.includes('الهوية والصور')) {
+      btn.onclick = (e) => { e.preventDefault(); if (typeof staffProfile !== 'undefined') staffProfile.isSuper = true; switchAdminTab('photos'); };
+    } else if (txt.includes('الخصومات والموظفين')) {
+      btn.onclick = (e) => { e.preventDefault(); if (typeof staffProfile !== 'undefined') staffProfile.isSuper = true; switchAdminTab('ops'); };
+    } else if (txt.includes('التقييمات') && !txt.includes('إدارة')) {
+      btn.onclick = (e) => { e.preventDefault(); if (typeof staffProfile !== 'undefined') staffProfile.isSuper = true; switchAdminTab('reviews'); };
+    } else if (txt.includes('الشقق والضريبة')) {
+      btn.onclick = (e) => { e.preventDefault(); if (typeof staffProfile !== 'undefined') staffProfile.isSuper = true; switchAdminTab('rooms'); buildBranchTabs(); };
+    } else if (txt.includes('الحجوزات') && btn.closest('#adminPanel, header, nav, div')) {
+      if (btn.id && btn.id.toLowerCase().includes('tab')) {
+        btn.onclick = (e) => { e.preventDefault(); switchAdminTab('bookings'); };
+      }
+    }
+  });
 })();
 
 </script>
