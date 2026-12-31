@@ -4243,20 +4243,25 @@ async function deleteReview(id) {
     selectCalendarBranch(BRANCHES[0].id);
   }
 
-  // 3. إعادة تعريف switchAdminTab بشكل آمن لا يتوقف أبداً مهما حصل
+  // 3. إعادة تعريف switchAdminTab لتشمل جميع اللوحات الـ 6 دون استثناء
   window.switchAdminTab = function(tab) {
     const panels = {
       bookings: ['adminBookingsPanel', 'tabBookingsBtn'],
       rooms: ['adminRoomsPanel', 'tabRoomsBtn'],
       photos: ['adminPhotosPanel', 'tabPhotosBtn'],
       ops: ['adminOpsPanel', 'tabOpsBtn'],
-      reviews: ['adminReviewsPanel', 'tabReviewsBtn']
+      reviews: ['adminReviewsPanel', 'tabReviewsBtn'],
+      analytics: ['adminAnalyticsPanel', 'tabAnalyticsBtn']
     };
+
     Object.entries(panels).forEach(([k, [pId, bId]]) => {
       const active = k === tab;
       const pEl = document.getElementById(pId);
       const bEl = document.getElementById(bId);
-      if (pEl) pEl.classList.toggle('hidden', !active);
+      if (pEl) {
+        pEl.classList.toggle('hidden', !active);
+        if (active) pEl.style.display = '';
+      }
       if (bEl) {
         bEl.className = active
           ? 'px-3 py-2 rounded-lg bg-gold-500 text-navy-950 text-xs font-bold'
@@ -4278,28 +4283,31 @@ async function deleteReview(id) {
         if (typeof loadAuditLogs === 'function') loadAuditLogs();
       }
       if (tab === 'reviews' && typeof loadReviewsFromDB === 'function') loadReviewsFromDB();
+      if (tab === 'analytics' && typeof renderAdminAnalytics === 'function') renderAdminAnalytics();
     } catch (err) {
       console.error('Tab load error:', err);
     }
   };
 
-  // 4. التقاط النقر على أي زر تبويب في لوحة التحكم مباشرة (حتى لو أُعيد رسمه)
+  // 4. التقاط النقر على أي عنصر (زر أو رابط) في شريط التبويبات العلوي مباشرة
   document.addEventListener('click', function(e) {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    const id = btn.id || '';
-    const txt = btn.textContent.trim();
+    const el = e.target.closest('button, a, [role="tab"]');
+    if (!el) return;
+    const id = el.id || '';
+    const txt = el.textContent.trim();
 
-    if (id === 'tabBookingsBtn' || (txt === 'الحجوزات' && btn.closest('#adminPanel'))) {
-      e.preventDefault(); switchAdminTab('bookings');
+    if (id === 'tabBookingsBtn' || (txt === 'الحجوزات' && el.closest('#adminPanel, nav, header'))) {
+      e.preventDefault(); e.stopPropagation(); switchAdminTab('bookings');
     } else if (id === 'tabRoomsBtn' || txt.includes('الشقق والضريبة')) {
-      e.preventDefault(); switchAdminTab('rooms');
+      e.preventDefault(); e.stopPropagation(); switchAdminTab('rooms');
     } else if (id === 'tabPhotosBtn' || txt.includes('الهوية والصور')) {
-      e.preventDefault(); switchAdminTab('photos');
+      e.preventDefault(); e.stopPropagation(); switchAdminTab('photos');
     } else if (id === 'tabOpsBtn' || txt.includes('الخصومات والموظفين') || txt.includes('الموظفين')) {
-      e.preventDefault(); switchAdminTab('ops');
+      e.preventDefault(); e.stopPropagation(); switchAdminTab('ops');
     } else if (id === 'tabReviewsBtn' || (txt.includes('التقييمات') && !txt.includes('إدارة'))) {
-      e.preventDefault(); switchAdminTab('reviews');
+      e.preventDefault(); e.stopPropagation(); switchAdminTab('reviews');
+    } else if (id === 'tabAnalyticsBtn' || txt.includes('الإحصائيات') || txt.includes('التحليلات')) {
+      e.preventDefault(); e.stopPropagation(); switchAdminTab('analytics');
     }
   }, true);
 
