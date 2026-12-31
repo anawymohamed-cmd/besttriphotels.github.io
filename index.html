@@ -1885,25 +1885,32 @@ function setCalendarStart(dateStr) {
   renderBookingStyleCalendar();
 }
 
-async function renderBookingStyleCalendar() {
+async function renderBookingStyleCalendar(forcedBranchId = null) {
   const container = document.getElementById('bookingStyleCalendarContainer');
   if (!container) return;
 
   const picker = document.getElementById('calStartDatePicker');
   if (picker) picker.value = formatLocalDate(calStartDate);
 
-  // تحديد الفرع النشط حالياً
-  const activeBranchId = typeof currentAdminBranchTab !== 'undefined' ? currentAdminBranchTab : (BRANCHES[0]?.id || '');
-  const branchRooms = roomsState.filter(r => r.branchId === activeBranchId || r.branch_id === activeBranchId);
+  // اكتشاف الفرع النشط تلقائياً من اسم الفرع الظاهر
+  const activeNameEl = document.getElementById('activeBranchAvailName');
+  const activeNameText = activeNameEl ? activeNameEl.textContent.trim() : '';
+  const detectedBranch = BRANCHES.find(b => b.name === activeNameText);
+  const activeBranchId = forcedBranchId || detectedBranch?.id || BRANCHES[0]?.id || '';
 
-  // تحديث قائمة فلتر الغرف
+  const branchRooms = roomsState.filter(r => (r.branchId || r.branch_id) === activeBranchId);
+
+  // إعادة بناء قائمة فلتر الغرف للفرع الحالي دائماً
   const filterSel = document.getElementById('calRoomFilter');
-  const selectedRoomFilter = filterSel ? filterSel.value : 'all';
-  if (filterSel && filterSel.options.length <= 1) {
+  const prevRoomVal = filterSel && filterSel.dataset.branch === activeBranchId ? filterSel.value : 'all';
+  if (filterSel) {
+    filterSel.dataset.branch = activeBranchId;
     filterSel.innerHTML = `<option value="all">جميع الغرف (${branchRooms.length})</option>` +
       branchRooms.map(r => `<option value="${r.id}">${esc(r.title)}</option>`).join('');
+    filterSel.value = branchRooms.some(r => r.id === prevRoomVal) ? prevRoomVal : 'all';
   }
 
+  const selectedRoomFilter = filterSel ? filterSel.value : 'all';
   const roomsToShow = selectedRoomFilter === 'all'
     ? branchRooms
     : branchRooms.filter(r => r.id === selectedRoomFilter);
