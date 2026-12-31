@@ -1985,7 +1985,7 @@ async function renderBookingStyleCalendar(forcedBranchId = null) {
     daysArr.forEach(d => {
       const rec = availMap[`${room.id}_${d.dateStr}`];
       const units = rec ? Number(rec.units_count) : defaultUnits;
-      const isOpen = units > 0 && room.available !== false;
+      const isOpen = units > 0;
       html += `<td onclick="quickToggleCellStatus('${room.id}', '${d.dateStr}', ${units}, ${defaultUnits})" title="انقر للفتح أو الإغلاق" class="p-1.5 border-l border-gray-200 cursor-pointer font-bold text-[10px] text-white transition ${isOpen ? 'bg-[#008009] hover:bg-green-700' : 'bg-[#cc0000] hover:bg-red-700'}">
         ${isOpen ? 'قابل للحجز' : 'غير متاحة'}
       </td>`;
