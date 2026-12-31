@@ -522,7 +522,7 @@
             <div class="min-w-0"><label data-i18n="bkRoomLbl" class="block text-xs font-bold text-gray-600 mb-1">نوع الشقة</label><select id="bkRoom" onchange="recalculateBooking()" class="w-full min-w-0 rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-bold bg-gray-50"></select></div>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="min-w-0"><label data-i18n="lblCheckIn" class="block text-xs font-bold text-gray-600 mb-1">تاريخ الوصول</label><input type="date" id="bkCheckIn" onchange="onBookingCheckInChange()" required class="w-full min-w-0 box-border rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-semibold" /></div>
             <div class="min-w-0"><label data-i18n="lblCheckOut" class="block text-xs font-bold text-gray-600 mb-1">تاريخ المغادرة</label><input type="date" id="bkCheckOut" onchange="ensureValidCheckout('bkCheckIn','bkCheckOut'); syncRoomOptions();"
  required class="w-full min-w-0 box-border rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-semibold" /></div>
@@ -1672,9 +1672,16 @@ function closeGalleryModal() {
       try { await sb.from('audit_logs').insert([{ actor_email: currentUser.email, action, details }]); } catch {}
     }
 
-    async function checkAdminSession() {
-      const { data: { session } } = await sb.auth.getSession(); currentUser = session?.user || null;
-      if (currentUser) { await loadStaffProfile(); await loadBookingsFromDB(); setupBookingsRealtime(); } else updatePendingBadge();
+   async function checkAdminSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session?.user) { currentUser = null; updatePendingBadge(); return; }
+      const { data: isSuper } = await sb.rpc('is_super_admin');
+      const { data: row } = await sb.from('admin_staff').select('*').ilike('email', session.user.email).maybeSingle();
+      if (!isSuper && !row) { currentUser = null; updatePendingBadge(); return; }
+      currentUser = session.user;
+      await loadStaffProfile();
+      await loadBookingsFromDB();
+      setupBookingsRealtime();
     }
     async function openAdminAuth() {
       const { data: { session } } = await sb.auth.getSession();
@@ -1715,116 +1722,94 @@ function closeGalleryModal() {
       btn.classList.add('bg-navy-900', 'text-white'); btn.classList.remove('text-gray-600'); renderAdminTable();
     }
 
-    function printBookingInvoice(id) {
-  const b = bookingsState.find(x => x.id === id);
-  if (!b) return;
-  const branch = BRANCHES.find(x => x.id === b.branchId) || { name: b.branchId };
-  const room = roomsState.find(x => x.id === b.roomId) || { title: b.roomTitle || 'وحدة فندقية' };
-  const logoUrl = photosState['site_logo']?.[0]?.url || '';
-  const roomPhotoUrl = (typeof photosState !== 'undefined' && (photosState[room.id]?.[0]?.url || photosState[`room_${room.id}`]?.[0]?.url)) || room.image || room.img || (Array.isArray(room.images) && room.images[0]) || '';
-  const dur = isMonthlyBranch(b.branchId) ? `${Math.max(1, Math.round(b.nights / 30))} شهر (${b.nights} ليلة)` : `${b.nights} ليالي`;
-  const mult = taxConfig.enabled ? 1.175 : 1.0;
-  const afterDisc = Number(b.total) / mult;
-  const subtotal = afterDisc + Number(b.discountAmount || 0);
-  const vat = taxConfig.enabled ? afterDisc * 0.15 : 0;
-  const accFee = taxConfig.enabled ? afterDisc * 0.025 : 0;
+   function printBookingInvoice(id) {
+      const b = bookingsState.find(x => x.id === id);
+      if (!b) return;
+      const branch = BRANCHES.find(x => x.id === b.branchId) || { name: b.branchId };
+      const room = roomsState.find(x => x.id === b.roomId) || { title: b.roomTitle || 'وحدة فندقية' };
+      const logoUrl = photosState['site_logo']?.[0]?.url || '';
+      const dur = isMonthlyBranch(b.branchId)
+        ? `${Math.max(1, Math.round(b.nights / 30))} شهر (${b.nights} ليلة)`
+        : `${b.nights} ${b.nights === 1 ? 'ليلة' : (b.nights <= 10 ? 'ليالٍ' : 'ليلة')}`;
+      const mult = taxConfig.enabled ? 1.175 : 1.0;
+      const afterDisc = Number(b.total) / mult;
+      const subtotal = afterDisc + Number(b.discountAmount || 0);
+      const vat = taxConfig.enabled ? afterDisc * 0.15 : 0;
+      const accFee = taxConfig.enabled ? afterDisc * 0.025 : 0;
+      const statusAr = { pending: 'بانتظار التأكيد', confirmed: 'مؤكد', checked_in: 'تم تسجيل الدخول', cancelled: 'ملغي' }[b.status || 'pending'] || 'مؤكد مبدئياً';
 
-  document.getElementById('invoicePrintArea').innerHTML = `
-    <div style="-webkit-print-color-adjust: exact; print-color-adjust: exact; position: relative; overflow: hidden;" class="max-w-2xl mx-auto border-2 border-navy-950 rounded-2xl bg-white">
-      
-      <!-- العلامة المائية: الشعار الذهبي في منتصف الصفحة تماماً -->
-      <div style="-webkit-print-color-adjust: exact; print-color-adjust: exact; position: absolute; inset: 0; top: 90px; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 50; mix-blend-mode: multiply;">
-        <img src="watermark.png" style="width: 380px; height: 380px; object-fit: contain; opacity: 0.16;" />
-      </div>
+      document.getElementById('invoicePrintArea').innerHTML = `
+        <div style="-webkit-print-color-adjust: exact; print-color-adjust: exact; position: relative; overflow: hidden;" class="max-w-2xl mx-auto border-2 border-navy-950 rounded-2xl bg-white text-navy-950">
+          ${logoUrl ? `<div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:0;"><img src="${logoUrl}" onerror="this.style.display='none'" style="width:260px; height:260px; object-fit:contain; opacity:0.05;" /></div>` : ''}
 
-      <!-- الترويسة العلوية الفاخرة بعرض الصفحة بالكامل -->
-      <div style="-webkit-print-color-adjust: exact; print-color-adjust: exact; background: #0a192f; position: relative; z-index: 1;" class="px-6 py-5 flex items-center justify-between border-b-4 border-gold-500">
-        <div class="flex items-center gap-4">
-          ${logoUrl
-            ? `<img src="${logoUrl}" onerror="this.outerHTML='<div style=\\'border:2px solid #d4af37;color:#d4af37;\\' class=\\'w-16 h-16 rounded-2xl font-black text-2xl flex items-center justify-center\\'>BT</div>'" style="background: #0a192f; border: 1.5px solid rgba(212,175,55,0.5);" class="w-16 h-16 object-cover rounded-2xl shadow-md" />`
-            : `<div style="border: 2px solid #d4af37; color: #d4af37;" class="w-16 h-16 rounded-2xl font-black text-2xl flex items-center justify-center">BT</div>`
-          }
-          <div>
-            <h2 style="color: #ffffff;" class="text-xl font-black tracking-tight">فنادق بيست تريب للضيافة</h2>
-            <div style="color: #d4af37;" class="text-xs font-bold mt-0.5">Best Trip Hospitality • سند تأكيد حجز وفاتورة مبدئية</div>
-            <div style="color: #cbd5e1;" class="text-[11px] mt-0.5">المملكة العربية السعودية • جدة • جازان</div>
-          </div>
-        </div>
-        <div class="text-left text-xs space-y-1.5">
-          <div style="background: rgba(212,175,55,0.18); border-color: #d4af37; color: #facc15;" class="inline-block px-3 py-1 rounded-full border text-[10px] font-extrabold">مؤكد مبدئياً • الدفع عند الوصول</div>
-          <div style="color: #e2e8f0;"><span style="color: #94a3b8;">رقم المرجع:</span> <strong class="font-mono text-white" dir="ltr">${esc(b.id)}</strong></div>
-          <div style="color: #e2e8f0;"><span style="color: #94a3b8;">تاريخ الإصدار:</span> <strong class="text-white">${formatLocalDate(new Date())}</strong></div>
-        </div>
-      </div>
-
-      <!-- محتوى الفاتورة -->
-      <div style="position: relative; z-index: 1;" class="p-6 space-y-5">
-        
-        <!-- بطاقة بيانات النزيل والإقامة + صورة الغرفة -->
-        <div style="-webkit-print-color-adjust: exact; print-color-adjust: exact; background: #f8fafc;" class="grid grid-cols-12 gap-4 text-xs p-4 rounded-2xl border border-gray-200 items-center">
-          <div class="${roomPhotoUrl ? 'col-span-4' : 'col-span-6'} space-y-1.5 border-l border-gray-200 pl-3">
-            <div class="text-[11px] font-extrabold text-gold-600 mb-1">بيانات النزيل</div>
-            <div><span class="text-gray-500">الاسم:</span> <strong class="text-navy-950">${esc(b.name)}</strong></div>
-            <div><span class="text-gray-500">الجوال:</span> <strong dir="ltr" class="text-navy-950">${esc(b.phone)}</strong></div>
-            <div><span class="text-gray-500">الضيوف:</span> <strong>${b.adults} بالغين • ${b.children} أطفال</strong></div>
-          </div>
-
-          <div class="${roomPhotoUrl ? 'col-span-5' : 'col-span-6'} space-y-1.5 pr-1">
-            <div class="text-[11px] font-extrabold text-gold-600 mb-1">تفاصيل الإقامة</div>
-            <div><span class="text-gray-500">الفرع:</span> <strong class="text-navy-950">${esc(branch.name)}</strong></div>
-            <div><span class="text-gray-500">الوحدة:</span> <strong class="text-navy-950">${esc(room.title)}</strong></div>
-            <div><span class="text-gray-500">الدخول:</span> <strong dir="ltr">${b.checkIn}</strong> <span class="text-[10px] text-gray-500">(03:00 م)</span></div>
-            <div><span class="text-gray-500">المغادرة:</span> <strong dir="ltr">${b.checkOut}</strong> <span class="text-[10px] text-gray-500">(12:00 ظ)</span></div>
-            <div><span class="text-gray-500">المدة:</span> <strong>${dur}</strong></div>
-          </div>
-
-          ${roomPhotoUrl ? `
-            <div class="col-span-3 flex justify-end">
-              <img src="${roomPhotoUrl}" onerror="this.parentElement.style.display='none'" class="w-full h-24 object-cover rounded-xl border border-gold-500/40 shadow-sm" />
+          <div style="position:relative; z-index:1;" class="p-5 sm:p-7 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b-2 border-gold-500 pb-4">
+              <div class="flex items-center gap-3">
+                ${logoUrl
+                  ? `<img src="${logoUrl}" onerror="this.style.display='none'" class="w-14 h-14 object-cover rounded-xl bg-navy-950 border border-gold-500/50 shrink-0" />`
+                  : `<div class="w-14 h-14 rounded-xl bg-navy-950 text-gold-400 font-black text-xl flex items-center justify-center border border-gold-500 shrink-0">BT</div>`
+                }
+                <div>
+                  <h2 class="text-lg sm:text-xl font-black text-navy-950">فنادق بيست تريب للضيافة</h2>
+                  <div class="text-xs text-gold-600 font-bold">Best Trip Hospitality • سند حجز وفاتورة مبدئية</div>
+                  <div class="text-[11px] text-gray-500">المملكة العربية السعودية • جدة وجازان</div>
+                </div>
+              </div>
+              <div class="text-start sm:text-left text-xs space-y-1 bg-sand px-3.5 py-2.5 rounded-xl border border-gold-500/30">
+                <div><span class="text-gray-500">رقم الحجز:</span> <strong class="font-mono text-navy-950" dir="ltr">${esc(b.id)}</strong></div>
+                <div><span class="text-gray-500">التاريخ:</span> <strong>${formatLocalDate(new Date())}</strong></div>
+                <div><span class="text-gray-500">الحالة:</span> <strong class="text-gold-600">${statusAr}</strong></div>
+              </div>
             </div>
-          ` : ''}
-        </div>
 
-        <!-- جدول التفاصيل المالية -->
-        <div style="-webkit-print-color-adjust: exact; print-color-adjust: exact;" class="border border-gray-200 rounded-2xl overflow-hidden text-xs">
-          <div style="background:#0a192f;color:#ffffff;" class="px-4 py-2.5 font-bold flex justify-between">
-            <span>البيان / الوصف</span>
-            <span>المبلغ (ر.س)</span>
-          </div>
-          <div style="background: #ffffff;" class="p-4 space-y-2.5">
-            <div class="flex justify-between">
-              <span>قيمة الإقامة الأساسية (${esc(room.title)} × ${dur})</span>
-              <strong>${subtotal.toFixed(2)} ر.س</strong>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="bg-sand p-4 rounded-xl border border-gray-200 space-y-1.5">
+                <div class="font-extrabold text-gold-600 text-[11px] mb-1">بيانات الضيف</div>
+                <div><span class="text-gray-500">الاسم:</span> <strong class="text-navy-950">${esc(b.name)}</strong></div>
+                <div><span class="text-gray-500">الجوال:</span> <strong dir="ltr" class="text-navy-950">${esc(b.phone)}</strong></div>
+                <div><span class="text-gray-500">عدد الضيوف:</span> <strong>${b.adults || 2} بالغين${b.children ? ` • ${b.children} أطفال` : ''}</strong></div>
+                ${b.notes ? `<div><span class="text-gray-500">ملاحظات:</span> <strong>${esc(b.notes)}</strong></div>` : ''}
+              </div>
+              <div class="bg-sand p-4 rounded-xl border border-gray-200 space-y-1.5">
+                <div class="font-extrabold text-gold-600 text-[11px] mb-1">تفاصيل الإقامة</div>
+                <div><span class="text-gray-500">الفرع:</span> <strong class="text-navy-950">${esc(branch.name)}</strong></div>
+                <div><span class="text-gray-500">الوحدة:</span> <strong class="text-navy-950">${esc(room.title)}</strong></div>
+                <div><span class="text-gray-500">الوصول:</span> <strong dir="ltr">${b.checkIn}</strong> <span class="text-[10px] text-gray-500">(03:00 م)</span></div>
+                <div><span class="text-gray-500">المغادرة:</span> <strong dir="ltr">${b.checkOut}</strong> <span class="text-[10px] text-gray-500">(12:00 ظ)</span></div>
+                <div><span class="text-gray-500">المدة:</span> <strong>${dur}</strong></div>
+              </div>
             </div>
-            ${b.discountAmount > 0 ? `<div class="flex justify-between text-green-700 font-semibold"><span>الخصم الترويجي (${esc(b.promoCode)})</span><span dir="ltr">-${b.discountAmount.toFixed(2)} ر.س</span></div>` : ''}
-            ${taxConfig.enabled ? `
-              <div class="flex justify-between text-gray-600"><span>ضريبة القيمة المضافة (15%)</span><span>${vat.toFixed(2)} ر.س</span></div>
-              <div class="flex justify-between text-gray-600"><span>رسوم مرافق الإيواء السياحي (2.5%)</span><span>${accFee.toFixed(2)} ر.س</span></div>
-            ` : `<div class="text-[11px] text-gray-500">* الأسعار المعروضة حسب إعدادات الضريبة المعتمدة لدى الفرع</div>`}
-            <div style="background: #fef9ec;" class="border-t border-gold-500/30 mt-3 pt-3 px-3 py-2.5 rounded-xl flex justify-between items-center text-sm font-black">
-              <span class="text-navy-950">الإجمالي المستحق عند الوصول</span>
-              <span class="text-base text-gold-600">${Number(b.total).toFixed(2)} ر.س</span>
+
+            <div class="border border-gray-200 rounded-xl overflow-hidden text-xs">
+              <div class="bg-sand px-4 py-2.5 font-extrabold text-navy-950 border-b border-gray-200 flex justify-between">
+                <span>التفاصيل المالية</span>
+                <span>المبلغ (ر.س)</span>
+              </div>
+              <div class="p-4 space-y-2">
+                <div class="flex justify-between"><span>قيمة الإقامة (${esc(room.title)} × ${dur})</span><strong>${subtotal.toFixed(2)} ر.س</strong></div>
+                ${b.discountAmount > 0 ? `<div class="flex justify-between text-green-700 font-bold"><span>الخصم (${esc(b.promoCode || '')})</span><span dir="ltr">-${Number(b.discountAmount).toFixed(2)} ر.س</span></div>` : ''}
+                ${taxConfig.enabled ? `
+                  <div class="flex justify-between text-gray-600"><span>ضريبة القيمة المضافة (15%)</span><span>${vat.toFixed(2)} ر.س</span></div>
+                  <div class="flex justify-between text-gray-600"><span>رسوم الإيواء السياحي (2.5%)</span><span>${accFee.toFixed(2)} ر.س</span></div>
+                ` : ''}
+                <div class="bg-gold-100 border border-gold-500/40 rounded-xl px-4 py-3 mt-2 flex justify-between items-center font-black text-sm">
+                  <span class="text-navy-950">الإجمالي المستحق عند الوصول</span>
+                  <span class="text-base text-gold-600">${Number(b.total).toFixed(2)} ر.س</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-[11px] text-gray-600 space-y-1 pt-3 border-t border-gray-200">
+              <div>• يُرجى إبراز أصل الهوية الوطنية أو الإقامة أو جواز السفر عند تسجيل الوصول.</div>
+              <div>• الإلغاء مجاني قبل 24 ساعة من موعد الوصول • الاستقبال يعمل 24 ساعة: <strong dir="ltr" class="text-navy-950">+966 54 701 0115</strong></div>
             </div>
           </div>
-        </div>
+        </div>`;
 
-        <!-- الشروط والتذييل الرسمي -->
-        <div class="text-[10px] text-gray-600 space-y-1 pt-2 border-t border-gray-200">
-          <div class="flex justify-between items-center">
-            <span>• يُرجى إبراز أصل الهوية الوطنية أو الإقامة أو جواز السفر عند تسجيل الوصول.</span>
-            <span class="font-bold text-navy-900">سند إلكتروني معتمد</span>
-          </div>
-          <div>• الإلغاء مجاني قبل 24 ساعة من موعد الوصول. للوصول المتأخر بعد الساعة 10 مساءً يُرجى التواصل مع الاستقبال.</div>
-          <div class="text-center font-bold text-navy-950 pt-2">شكراً لاختياركم فنادق بيست تريب للضيافة • خدمة الضيوف 24 ساعة: <span dir="ltr">+966 54 701 0115</span></div>
-        </div>
-
-      </div>
-    </div>`;
-
-  document.body.classList.add('printing-invoice');
-  window.addEventListener('afterprint', () => document.body.classList.remove('printing-invoice'), { once: true });
-  window.print();
-}
+      document.body.classList.add('printing-invoice');
+      window.addEventListener('afterprint', () => document.body.classList.remove('printing-invoice'), { once: true });
+      window.print();
+    }
     function updateNewRoomPriceLabel() { document.getElementById('newRoomPriceLbl').textContent = isMonthlyBranch(document.getElementById('newRoomBranch').value) ? 'السعر / شهر (ر.س)' : 'السعر / ليلة (ر.س)'; }
   function renderAdminRooms() {
   const branchSel = document.getElementById('newRoomBranch');
@@ -2150,7 +2135,7 @@ function renderAdminRoomsByBranch() {
         </div>
         <div>
           <label class="block text-[11px] text-gray-500 mb-1">العدد المتاح</label>
-          <input id="roomUnits_${r.id}" type="number" min="0" value="${Number(r.units_count ?? 0)}" class="w-full rounded-xl border border-gray-200 px-3 py-2 font-bold">
+          <input id="roomUnits_${r.id}" type="number" min="0" value="${Number(r.unitsCount ?? 0)}" class="w-full rounded-xl border border-gray-200 px-3 py-2 font-bold">
         </div>
         <div>
           <label class="block text-[11px] text-gray-500 mb-1">المساحة م²</label>
@@ -3409,7 +3394,7 @@ async function deleteReview(id) {
   }
 
   // إضافة زر حساب الضيف فوق الواتساب في أسفل يسار الشاشة
-  setTimeout(async () => {
+ setTimeout(async () => {
     if (!document.getElementById('floatingGuestAccountBtn')) {
       const btn = document.createElement('button');
       btn.id = 'floatingGuestAccountBtn';
@@ -3419,6 +3404,10 @@ async function deleteReview(id) {
       btn.innerHTML = '👤 دخول / تسجيل';
       document.body.appendChild(btn);
     }
+    const { data: { session } } = await sb.auth.getSession();
+    if (session?.user) await syncGuestAccountState(session.user);
+  }, 500);
+})();
 </script>
 </body>
 </html>
