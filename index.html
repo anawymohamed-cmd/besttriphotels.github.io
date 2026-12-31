@@ -4149,6 +4149,28 @@ async function deleteReview(id) {
     };
   }
 })();
+    // 1. حماية الدوال القديمة من التوقف عند غياب العناصر المحذوفة وتحديث التقويم تلقائياً
+(function patchAdminTabsAndCalendar() {
+  // إنشاء عناصر وهمية خفية إذا طلبها الكود القديم حتى لا يتوقف أي تبويب
+  ['availRoomSel', 'availStartDate', 'availDaysCount', 'availUnitsCount', 'roomAvailPreview'].forEach(id => {
+    if (!document.getElementById(id)) {
+      const dummy = document.createElement('div');
+      dummy.id = id;
+      dummy.style.display = 'none';
+      document.body.appendChild(dummy);
+    }
+  });
+
+  // مراقبة أي تغيير في اسم الفرع النشط لتحديث التقويم فوراً
+  const branchLabel = document.getElementById('activeBranchAvailName');
+  if (branchLabel) {
+    new MutationObserver(() => {
+      if (typeof renderBookingStyleCalendar === 'function') {
+        renderBookingStyleCalendar();
+      }
+    }).observe(branchLabel, { childList: true, characterData: true, subtree: true });
+  }
+})();
 </script>
 </body>
 </html>
