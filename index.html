@@ -743,45 +743,77 @@
       <div id="adminRoomsByBranchWrapper" class="space-y-4">
   <div id="branchSubTabs" class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-gray-200"></div>
 
-  <div id="branchAvailabilityBox" class="bg-white p-5 rounded-2xl border-2 border-navy-900/15 space-y-4">
-    <div>
-      <h3 class="font-extrabold text-base text-navy-900">
-        إتاحة الغرف لعدد أيام محدد — <span id="activeBranchAvailName" class="text-amber-700"></span>
-      </h3>
-      <p class="text-xs text-gray-500 mt-0.5">
-        اختر وحدة هذا الفرع وتاريخ البداية وعدد الأيام (0 لإغلاق الوحدة خلال الفترة).
-      </p>
+    <!-- تقويم الإتاحة والأسعار بنمط Booking.com -->
+  <div id="branchAvailabilityBox" class="bg-white p-5 rounded-2xl border border-gray-200 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h3 class="font-extrabold text-lg text-navy-900">التقويم — <span id="activeBranchAvailName" class="text-amber-700"></span></h3>
+        <p class="text-xs text-gray-500 mt-0.5">انقر على أي خلية لتعديل عدد الغرف المتاحة أو السعر اليومي مباشرة.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="calRoomFilter" onchange="renderBookingStyleCalendar()" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-navy-900">
+          <option value="all">جميع الغرف</option>
+        </select>
+        <div class="flex items-center bg-gray-100 rounded-xl p-1 border border-gray-200">
+          <button type="button" onclick="shiftCalendarDays(-15)" class="px-2.5 py-1 rounded-lg hover:bg-white text-xs font-bold">‹ السابق</button>
+          <input type="date" id="calStartDatePicker" onchange="setCalendarStart(this.value)" class="bg-transparent text-xs font-bold px-2 outline-none" />
+          <button type="button" onclick="shiftCalendarDays(15)" class="px-2.5 py-1 rounded-lg hover:bg-white text-xs font-bold">التالي ›</button>
+        </div>
+      </div>
     </div>
 
-    <form onsubmit="saveDateRangeAvailability(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-      <div class="lg:col-span-2">
-        <label class="block text-[11px] font-bold text-gray-500 mb-1">الشقة / الوحدة</label>
-        <select id="availRoomSel" onchange="renderRoomAvailPreview()" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold bg-gray-50"></select>
-      </div>
-      <div>
-        <label class="block text-[11px] font-bold text-gray-500 mb-1">تاريخ البداية</label>
-        <input type="date" id="availStartDate" required class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-semibold">
-      </div>
-      <div>
-        <label class="block text-[11px] font-bold text-gray-500 mb-1">عدد الأيام</label>
-        <input type="number" id="availDaysCount" required min="1" max="365" value="7" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold">
-      </div>
-      <div>
-        <label class="block text-[11px] font-bold text-gray-500 mb-1">العدد المتاح</label>
-        <input type="number" id="availUnitsCount" required min="0" value="3" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs font-extrabold bg-amber-50">
-      </div>
-      <div class="sm:col-span-2 lg:col-span-5 flex flex-wrap gap-2">
-        <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold">حفظ الإتاحة للأيام المحددة</button>
-        <button type="button" onclick="clearDateRangeAvailability()" class="px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-navy-900 text-xs font-bold">إرجاع هذه الأيام للافتراضي</button>
-      </div>
-    </form>
-
-    <div id="roomAvailPreview" class="flex flex-wrap gap-2 pt-3 border-t border-gray-100 text-xs"></div>
+    <!-- حاوية الجدول الأفقي -->
+    <div id="bookingStyleCalendarContainer" class="overflow-x-auto border border-gray-200 rounded-xl"></div>
   </div>
 
-  <div id="adminBranchRoomsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-</div>
+  <!-- نافذة تعديل مجموعة (Bulk Edit Modal) -->
+  <div id="bulkEditModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h4 class="font-extrabold text-base text-navy-900">تعديل مجموعة — <span id="bulkRoomTitle" class="text-amber-700"></span></h4>
+        <button type="button" onclick="closeBulkEditModal()" class="text-gray-400 hover:text-red-600 font-bold text-lg">✕</button>
+      </div>
+      <form onsubmit="submitBulkEdit(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="bulkRoomId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-gray-600 mb-1">من تاريخ</label>
+            <input type="date" id="bulkFromDate" required class="w-full rounded-xl border border-gray-300 px-3 py-2 font-semibold" />
+          </div>
+          <div>
+            <label class="block font-bold text-gray-600 mb-1">إلى تاريخ</label>
+            <input type="date" id="bulkToDate" required class="w-full rounded-xl border border-gray-300 px-3 py-2 font-semibold" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-gray-600 mb-1">أيام الأسبوع المشمولة</label>
+          <div class="flex flex-wrap gap-1.5" id="bulkWeekdays">
+            <label class="px-2.5 py-1 rounded-lg bg-gray-100 cursor-pointer font-bold"><input type="checkbox" value="0" checked class="ml-1">الأحد</label>
+            <label class="px-2.5 py-1 rounded-lg bg-gray-100 cursor-pointer font-bold"><input type="checkbox" value="1" checked class="ml-1">الإثنين</label>
+            <label class="px-2.5 py-1 rounded-lg bg-gray-100 cursor-pointer font-bold"><input type="checkbox" value="2" checked class="ml-1">الثلاثاء</label>
+            <label class="px-2.5 py-1 rounded-lg bg-gray-100 cursor-pointer font-bold"><input type="checkbox" value="3" checked class="ml-1">الأربعاء</label>
+            <label class="px-2.5 py-1 rounded-lg bg-gray-100 cursor-pointer font-bold"><input type="checkbox" value="4" checked class="ml-1">الخميس</label>
+            <label class="px-2.5 py-1 rounded-lg bg-amber-100 cursor-pointer font-bold"><input type="checkbox" value="5" checked class="ml-1">الجمعة</label>
+            <label class="px-2.5 py-1 rounded-lg bg-amber-100 cursor-pointer font-bold"><input type="checkbox" value="6" checked class="ml-1">السبت</label>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div>
+            <label class="block font-bold text-gray-600 mb-1">الغرف المتاحة للحجز</label>
+            <input type="number" id="bulkUnitsInput" min="0" placeholder="اتركه فارغاً بدون تغيير" class="w-full rounded-xl border border-gray-300 px-3 py-2 font-bold" />
+          </div>
+          <div>
+            <label class="block font-bold text-gray-600 mb-1">السعر اليومي (SAR)</label>
+            <input type="number" id="bulkPriceInput" min="1" step="0.5" placeholder="اتركه فارغاً بدون تغيير" class="w-full rounded-xl border border-gray-300 px-3 py-2 font-bold" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t">
+          <button type="button" onclick="closeBulkEditModal()" class="px-4 py-2 rounded-xl bg-gray-100 font-bold text-gray-700">إلغاء</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#0071c2] hover:bg-[#005999] text-white font-bold">حفظ التغييرات</button>
+        </div>
+      </form>
     </div>
+  </div>
 
     <!-- تبويب 3: الهوية والصور -->
     <div id="adminPhotosPanel" class="hidden max-w-6xl mx-auto px-4 sm:px-8 py-6 space-y-6">
@@ -1838,6 +1870,273 @@ function closeGalleryModal() {
           list.map(x => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border ${x.units_count > 0 ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-700'} font-bold text-[11px]">${x.avail_date}: ${x.units_count === 0 ? 'مغلق (0)' : `متاح ${x.units_count}`}<button type="button" onclick="deleteSingleAvailDate(${x.id})" class="text-red-500 hover:text-red-700">✕</button></span>`).join('')
         : '<span class="text-[11px] text-gray-400">لا توجد أيام مخصصة — تعمل هذه الوحدة حالياً بالعدد الافتراضي.</span>';
     }
+    let calStartDate = new Date();
+calStartDate.setHours(0, 0, 0, 0);
+const CAL_DAYS_VISIBLE = 21; // عدد الأيام الظاهرة في الشاشة
+
+function shiftCalendarDays(delta) {
+  calStartDate.setDate(calStartDate.getDate() + delta);
+  renderBookingStyleCalendar();
+}
+
+function setCalendarStart(dateStr) {
+  if (!dateStr) return;
+  calStartDate = new Date(dateStr + 'T00:00:00');
+  renderBookingStyleCalendar();
+}
+
+async function renderBookingStyleCalendar() {
+  const container = document.getElementById('bookingStyleCalendarContainer');
+  if (!container) return;
+
+  const picker = document.getElementById('calStartDatePicker');
+  if (picker) picker.value = formatLocalDate(calStartDate);
+
+  // تحديد الفرع النشط حالياً
+  const activeBranchId = typeof currentAdminBranchTab !== 'undefined' ? currentAdminBranchTab : (BRANCHES[0]?.id || '');
+  const branchRooms = roomsState.filter(r => r.branchId === activeBranchId || r.branch_id === activeBranchId);
+
+  // تحديث قائمة فلتر الغرف
+  const filterSel = document.getElementById('calRoomFilter');
+  const selectedRoomFilter = filterSel ? filterSel.value : 'all';
+  if (filterSel && filterSel.options.length <= 1) {
+    filterSel.innerHTML = `<option value="all">جميع الغرف (${branchRooms.length})</option>` +
+      branchRooms.map(r => `<option value="${r.id}">${esc(r.title)}</option>`).join('');
+  }
+
+  const roomsToShow = selectedRoomFilter === 'all'
+    ? branchRooms
+    : branchRooms.filter(r => r.id === selectedRoomFilter);
+
+  // تجهيز مصفوفة الأيام
+  const daysArr = [];
+  const arDays = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  const arMonths = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+  for (let i = 0; i < CAL_DAYS_VISIBLE; i++) {
+    const d = new Date(calStartDate);
+    d.setDate(d.getDate() + i);
+    daysArr.push({
+      dateStr: formatLocalDate(d),
+      dayName: arDays[d.getDay()],
+      dayNum: String(d.getDate()).padStart(2, '0'),
+      monthName: arMonths[d.getMonth()],
+      isWeekend: d.getDay() === 5 || d.getDay() === 6
+    });
+  }
+
+  const startStr = daysArr[0].dateStr;
+  const endStr = daysArr[daysArr.length - 1].dateStr;
+
+  // جلب الإتاحة والحجوزات من Supabase لهذه الفترة
+  const roomIds = roomsToShow.map(r => r.id);
+  if (!roomIds.length) {
+    container.innerHTML = '<div class="p-6 text-center text-xs text-gray-400">لا توجد وحدات مضافة في هذا الفرع.</div>';
+    return;
+  }
+
+  const [{ data: availRows }, { data: bookingRows }] = await Promise.all([
+    sb.from('room_availability').select('*').in('room_id', roomIds).gte('avail_date', startStr).lte('avail_date', endStr),
+    sb.from('bookings').select('room_id, check_in, check_out, status').in('room_id', roomIds).neq('status', 'cancelled').lt('check_in', endStr).gt('check_out', startStr)
+  ]);
+
+  const availMap = {};
+  (availRows || []).forEach(a => { availMap[`${a.room_id}_${a.avail_date}`] = a; });
+
+  // بناء الجدول
+  let html = `<table class="w-full border-collapse text-xs text-center select-none" dir="rtl">
+    <thead>
+      <tr class="bg-gray-50 border-b border-gray-200 text-gray-600">
+        <th class="sticky right-0 z-20 bg-gray-50 min-w-[210px] p-3 text-right border-l border-gray-200 font-extrabold text-navy-900">نوع الغرفة / الوحدة</th>`;
+
+  daysArr.forEach(d => {
+    html += `<th class="min-w-[64px] p-2 border-l border-gray-200 ${d.isWeekend ? 'bg-amber-50/70' : ''}">
+      <div class="text-[10px] text-gray-400">${d.monthName}</div>
+      <div class="font-bold text-gray-700">${d.dayName}</div>
+      <div class="text-sm font-black text-navy-900">${d.dayNum}</div>
+    </th>`;
+  });
+  html += `</tr></thead><tbody>`;
+
+  roomsToShow.forEach(room => {
+    const defaultUnits = Number(room.units_count ?? 1);
+    const defaultPrice = Number(room.price ?? 150);
+
+    // صف عنوان الغرفة وزر تعديل مجموعة
+    html += `<tr class="bg-gray-100/80 border-t-2 border-gray-300">
+      <td colspan="${daysArr.length + 1}" class="p-2.5 text-right">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="font-extrabold text-sm text-navy-900">${esc(room.title)}</span>
+            <span class="text-[11px] text-gray-500">(الافتراضي: ${defaultUnits} وحدات • ${defaultPrice} SAR)</span>
+          </div>
+          <button type="button" onclick="openBulkEditModal('${room.id}', '${esc(room.title)}')" class="px-3 py-1.5 rounded bg-[#0071c2] hover:bg-[#005999] text-white text-xs font-bold shadow-sm">تعديل مجموعة</button>
+        </div>
+      </td>
+    </tr>`;
+
+    // 1. صف حالة الغرفة (أخضر قابل للحجز / أحمر غير متاحة)
+    html += `<tr class="border-b border-gray-200">
+      <td class="sticky right-0 z-10 bg-white p-2 text-right font-bold text-gray-700 border-l border-gray-200">حالة الغرفة</td>`;
+    daysArr.forEach(d => {
+      const rec = availMap[`${room.id}_${d.dateStr}`];
+      const units = rec ? Number(rec.units_count) : defaultUnits;
+      const isOpen = units > 0 && room.available !== false;
+      html += `<td onclick="quickToggleCellStatus('${room.id}', '${d.dateStr}', ${units}, ${defaultUnits})" title="انقر للفتح أو الإغلاق" class="p-1.5 border-l border-gray-200 cursor-pointer font-bold text-[10px] text-white transition ${isOpen ? 'bg-[#008009] hover:bg-green-700' : 'bg-[#cc0000] hover:bg-red-700'}">
+        ${isOpen ? 'قابل للحجز' : 'غير متاحة'}
+      </td>`;
+    });
+    html += `</tr>`;
+
+    // 2. صف الغرف المتاحة للحجز (قابل للتعديل المباشر)
+    html += `<tr class="border-b border-gray-200 bg-white">
+      <td class="sticky right-0 z-10 bg-white p-2 text-right font-bold text-gray-700 border-l border-gray-200">الغرف المتاحة للحجز</td>`;
+    daysArr.forEach(d => {
+      const rec = availMap[`${room.id}_${d.dateStr}`];
+      const units = rec ? Number(rec.units_count) : defaultUnits;
+      const cellBg = units === 0 ? 'bg-red-50 text-red-700' : 'bg-white text-navy-900';
+      html += `<td class="p-1 border-l border-gray-200 ${cellBg}">
+        <input type="number" min="0" value="${units}" onchange="updateSingleCell('${room.id}', '${d.dateStr}', this.value, null)" class="w-12 text-center font-extrabold border border-gray-300 rounded py-1 focus:border-[#0071c2] outline-none ${cellBg}" />
+      </td>`;
+    });
+    html += `</tr>`;
+
+    // 3. صف عدد الحجوزات الصافي (محسوب تلقائياً)
+    html += `<tr class="border-b border-gray-200 bg-gray-50/50">
+      <td class="sticky right-0 z-10 bg-white p-2 text-right font-bold text-gray-500 border-l border-gray-200">عدد الحجوزات الصافي</td>`;
+    daysArr.forEach(d => {
+      const bookedCount = (bookingRows || []).filter(b => b.room_id === room.id && b.check_in <= d.dateStr && b.check_out > d.dateStr).length;
+      html += `<td class="p-1.5 border-l border-gray-200">
+        ${bookedCount > 0 ? `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-600 text-white font-bold text-[11px]">${bookedCount}</span>` : `<span class="text-gray-300">-</span>`}
+      </td>`;
+    });
+    html += `</tr>`;
+
+    // 4. صف السعر اليومي (Standard Rate)
+    html += `<tr class="border-b border-gray-300 bg-white">
+      <td class="sticky right-0 z-10 bg-white p-2 text-right border-l border-gray-200">
+        <div class="font-bold text-[#0071c2]">Standard Rate</div>
+        <div class="text-[10px] text-gray-400">السعر / ليلة (SAR)</div>
+      </td>`;
+    daysArr.forEach(d => {
+      const rec = availMap[`${room.id}_${d.dateStr}`];
+      const units = rec ? Number(rec.units_count) : defaultUnits;
+      const price = (rec && rec.custom_price != null) ? Number(rec.custom_price) : defaultPrice;
+      const cellBg = units === 0 ? 'bg-red-50/70 text-red-700' : 'bg-white text-navy-900';
+      html += `<td class="p-1 border-l border-gray-200 ${cellBg}">
+        <div class="text-[9px] text-gray-400">SAR</div>
+        <input type="number" min="1" step="0.5" value="${price}" onchange="updateSingleCell('${room.id}', '${d.dateStr}', null, this.value)" class="w-14 text-center font-bold border border-gray-200 rounded py-0.5 text-xs focus:border-[#0071c2] outline-none ${cellBg}" />
+      </td>`;
+    });
+    html += `</tr>`;
+  });
+
+  html += `</tbody></table>`;
+  container.innerHTML = html;
+}
+
+// تحديث خلية واحدة مباشرة عند الكتابة
+async function updateSingleCell(roomId, dateStr, newUnits, newPrice) {
+  const room = roomsState.find(r => r.id === roomId);
+  const { data: existing } = await sb.from('room_availability').select('*').eq('room_id', roomId).eq('avail_date', dateStr).maybeSingle();
+
+  const units = newUnits !== null ? Math.max(0, Number(newUnits)) : (existing ? existing.units_count : Number(room?.units_count ?? 1));
+  const price = newPrice !== null ? Math.max(1, Number(newPrice)) : (existing ? existing.custom_price : null);
+
+  const { error } = await sb.from('room_availability').upsert({
+    room_id: roomId,
+    avail_date: dateStr,
+    units_count: units,
+    custom_price: price,
+    updated_at: new Date().toISOString()
+  }, { onConflict: 'room_id,avail_date' });
+
+  if (error) { showToast(error.message, true); return; }
+  if (units > 0) await sb.from('rooms').update({ available: true }).eq('id', roomId);
+  await loadAvailabilityFromDB();
+  renderBookingStyleCalendar();
+  showToast(`تم تحديث ${dateStr} ✓`);
+}
+
+// فتح أو إغلاق يوم واحد بالضغط على الشريط الأخضر/الأحمر
+async function quickToggleCellStatus(roomId, dateStr, currentUnits, defaultUnits) {
+  const nextUnits = currentUnits > 0 ? 0 : Math.max(1, defaultUnits);
+  await updateSingleCell(roomId, dateStr, nextUnits, null);
+}
+
+// دوال نافذة تعديل مجموعة (Bulk Edit)
+function openBulkEditModal(roomId, roomTitle) {
+  document.getElementById('bulkRoomId').value = roomId;
+  document.getElementById('bulkRoomTitle').textContent = roomTitle;
+  document.getElementById('bulkFromDate').value = formatLocalDate(calStartDate);
+  const endD = new Date(calStartDate);
+  endD.setDate(endD.getDate() + 6);
+  document.getElementById('bulkToDate').value = formatLocalDate(endD);
+  document.getElementById('bulkUnitsInput').value = '';
+  document.getElementById('bulkPriceInput').value = '';
+  document.getElementById('bulkEditModal').classList.remove('hidden');
+}
+
+function closeBulkEditModal() {
+  document.getElementById('bulkEditModal').classList.add('hidden');
+}
+
+async function submitBulkEdit(e) {
+  e.preventDefault();
+  const roomId = document.getElementById('bulkRoomId').value;
+  const fromStr = document.getElementById('bulkFromDate').value;
+  const toStr = document.getElementById('bulkToDate').value;
+  const unitsVal = document.getElementById('bulkUnitsInput').value;
+  const priceVal = document.getElementById('bulkPriceInput').value;
+
+  if (unitsVal === '' && priceVal === '') {
+    showToast('يرجى إدخال العدد المتاح أو السعر على الأقل', true);
+    return;
+  }
+
+  const checkedDays = Array.from(document.querySelectorAll('#bulkWeekdays input:checked')).map(cb => Number(cb.value));
+  const room = roomsState.find(r => r.id === roomId);
+  const { data: existingRows } = await sb.from('room_availability').select('*').eq('room_id', roomId).gte('avail_date', fromStr).lte('avail_date', toStr);
+  const existingMap = {};
+  (existingRows || []).forEach(r => { existingMap[r.avail_date] = r; });
+
+  const upsertRows = [];
+  let cur = new Date(fromStr + 'T00:00:00');
+  const end = new Date(toStr + 'T00:00:00');
+
+  while (cur <= end) {
+    if (checkedDays.includes(cur.getDay())) {
+      const dStr = formatLocalDate(cur);
+      const prev = existingMap[dStr];
+      upsertRows.push({
+        room_id: roomId,
+        avail_date: dStr,
+        units_count: unitsVal !== '' ? Math.max(0, Number(unitsVal)) : (prev ? prev.units_count : Number(room?.units_count ?? 1)),
+        custom_price: priceVal !== '' ? Math.max(1, Number(priceVal)) : (prev ? prev.custom_price : null),
+        updated_at: new Date().toISOString()
+      });
+    }
+    cur.setDate(cur.getDate() + 1);
+  }
+
+  if (!upsertRows.length) {
+    showToast('لا توجد أيام مطابقة في النطاق المحدد', true);
+    return;
+  }
+
+  const { error } = await sb.from('room_availability').upsert(upsertRows, { onConflict: 'room_id,avail_date' });
+  if (error) { showToast(error.message, true); return; }
+
+  if (unitsVal !== '' && Number(unitsVal) > 0) {
+    await sb.from('rooms').update({ available: true }).eq('id', roomId);
+  }
+
+  closeBulkEditModal();
+  await Promise.all([loadAvailabilityFromDB(), loadRoomsFromDB()]);
+  renderBookingStyleCalendar();
+  showToast(`تم تحديث ${upsertRows.length} يوم بنجاح ✓`);
+}
+
 
     async function saveDateRangeAvailability(e) {
   e.preventDefault();
@@ -2085,6 +2384,7 @@ function renderAdminRoomsByBranch() {
   const gridEl = document.getElementById('adminBranchRoomsGrid');
   const selEl = document.getElementById('availRoomSel');
   const titleEl = document.getElementById('activeBranchAvailName');
+  if (typeof renderBookingStyleCalendar === 'function') renderBookingStyleCalendar();
   if (!tabsEl || !gridEl || !selEl) return;
 
   const branches = Array.isArray(BRANCHES) ? BRANCHES : [];
