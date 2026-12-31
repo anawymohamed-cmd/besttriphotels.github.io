@@ -3120,66 +3120,67 @@ async function deleteReview(id) {
 </script>
   <!-- ==================== نظام حسابات العملاء (تسجيل الدخول / حسابي) ==================== -->
 <div id="guestAuthModal" class="fixed inset-0 z-[9999] hidden bg-navy-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeGuestAuthModal()">
-  <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-gold-500/30 p-6 space-y-4">
-    <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+  <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-gold-500/30 flex flex-col" style="max-height: 88dvh;">
+    <div class="flex items-center justify-between border-b border-gray-100 px-5 py-4 shrink-0 bg-white">
       <div>
-        <h3 id="guestAuthTitle" class="text-lg font-extrabold text-navy-950">حساب الضيف</h3>
-        <p class="text-[11px] text-gray-500">سجّل دخولك لمتابعة حجوزاتك ومراسلة مكان الإقامة بسهولة</p>
+        <h3 id="guestAuthTitle" class="text-base font-extrabold text-navy-950">حساب الضيف</h3>
+        <p class="text-[11px] text-gray-500">سجّل دخولك لمتابعة حجوزاتك ومراسلة مكان الإقامة</p>
       </div>
-      <button type="button" onclick="closeGuestAuthModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-bold flex items-center justify-center">✕</button>
+      <button type="button" onclick="closeGuestAuthModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-bold flex items-center justify-center shrink-0">✕</button>
     </div>
 
-    <!-- أزرار التبديل بين الدخول والتسجيل -->
-    <div id="guestAuthTabs" class="grid grid-cols-2 gap-2 bg-sand p-1 rounded-xl text-xs font-bold">
-      <button type="button" id="tabLoginBtn" onclick="switchGuestAuthTab('login')" class="py-2 rounded-lg bg-navy-900 text-white transition">تسجيل الدخول</button>
-      <button type="button" id="tabRegisterBtn" onclick="switchGuestAuthTab('register')" class="py-2 rounded-lg text-gray-600 transition">إنشاء حساب جديد</button>
-    </div>
+    <div class="p-5 overflow-y-auto space-y-4 flex-1">
+      <!-- أزرار التبديل بين الدخول والتسجيل -->
+      <div id="guestAuthTabs" class="grid grid-cols-2 gap-2 bg-sand p-1 rounded-xl text-xs font-bold">
+        <button type="button" id="tabLoginBtn" onclick="switchGuestAuthTab('login')" class="py-2 rounded-lg bg-navy-900 text-white transition">تسجيل الدخول</button>
+        <button type="button" id="tabRegisterBtn" onclick="switchGuestAuthTab('register')" class="py-2 rounded-lg text-gray-600 transition">إنشاء حساب جديد</button>
+      </div>
 
-    <!-- نموذج تسجيل الدخول -->
-    <form id="guestLoginForm" onsubmit="submitGuestLogin(event)" class="space-y-3 text-xs">
-      <div>
-        <label class="block font-bold text-gray-700 mb-1">البريد الإلكتروني</label>
-        <input type="email" id="glEmail" required placeholder="name@example.com" dir="ltr" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:border-gold-500 focus:outline-none" />
-      </div>
-      <div>
-        <label class="block font-bold text-gray-700 mb-1">كلمة المرور</label>
-        <input type="password" id="glPass" required placeholder="••••••••" dir="ltr" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:border-gold-500 focus:outline-none" />
-      </div>
-      <button type="submit" id="glSubmitBtn" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold transition">دخول إلى حسابي</button>
-    </form>
-
-    <!-- نموذج إنشاء حساب جديد -->
-    <form id="guestRegisterForm" onsubmit="submitGuestRegister(event)" class="hidden space-y-3 text-xs">
-      <div>
-        <label class="block font-bold text-gray-700 mb-1">الاسم الكامل</label>
-        <input type="text" id="grName" required placeholder="مثال: عبدالله العتيبي" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:border-gold-500 focus:outline-none" />
-      </div>
-      <div>
-        <label class="block font-bold text-gray-700 mb-1">رقم الجوال (لربط حجوزاتك تلقائياً)</label>
-        <input type="tel" id="grPhone" required placeholder="05XXXXXXXX" dir="ltr" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:border-gold-500 focus:outline-none" />
-      </div>
-      <div>
-        <label class="block font-bold text-gray-700 mb-1">البريد الإلكتروني</label>
-        <input type="email" id="grEmail" required placeholder="name@example.com" dir="ltr" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:border-gold-500 focus:outline-none" />
-      </div>
-      <div>
-        <label class="block font-bold text-gray-700 mb-1">كلمة المرور (6 أحرف أو أكثر)</label>
-        <input type="password" id="grPass" required minlength="6" placeholder="••••••••" dir="ltr" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:border-gold-500 focus:outline-none" />
-      </div>
-      <button type="submit" id="grSubmitBtn" class="w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-extrabold transition">إنشاء الحساب الآن</button>
-    </form>
-
-    <!-- لوحة حساب العميل بعد تسجيل الدخول -->
-    <div id="guestProfileDashboard" class="hidden space-y-3 text-xs">
-      <div class="bg-sand p-3.5 rounded-2xl border border-gold-500/20 flex items-center justify-between">
+      <!-- نموذج تسجيل الدخول -->
+      <form id="guestLoginForm" onsubmit="submitGuestLogin(event)" class="space-y-3 text-xs">
         <div>
-          <div id="gpDisplayName" class="font-extrabold text-navy-950 text-sm"></div>
-          <div id="gpDisplayPhone" class="text-gray-500 font-mono mt-0.5" dir="ltr"></div>
+          <label class="block font-bold text-gray-700 mb-1">البريد الإلكتروني</label>
+          <input type="email" id="glEmail" required placeholder="name@example.com" dir="ltr" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:border-gold-500 focus:outline-none">
         </div>
-        <button type="button" onclick="logoutGuestAccount()" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold hover:bg-red-100">خروج</button>
+        <div>
+          <label class="block font-bold text-gray-700 mb-1">كلمة المرور</label>
+          <input type="password" id="glPass" required placeholder="••••••••" dir="ltr" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:border-gold-500 focus:outline-none">
+        </div>
+        <button type="submit" id="glSubmitBtn" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold transition">دخول إلى حسابي</button>
+      </form>
+
+      <!-- نموذج إنشاء حساب جديد -->
+      <form id="guestRegisterForm" onsubmit="submitGuestRegister(event)" class="hidden space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-gray-700 mb-1">الاسم الكامل</label>
+          <input type="text" id="grName" required placeholder="مثال: عبدالله العتيبي" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:border-gold-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 mb-1">رقم الجوال (لربط حجوزاتك تلقائياً)</label>
+          <input type="tel" id="grPhone" required placeholder="05XXXXXXXX" dir="ltr" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:border-gold-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 mb-1">البريد الإلكتروني</label>
+          <input type="email" id="grEmail" required placeholder="name@example.com" dir="ltr" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:border-gold-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block font-bold text-gray-700 mb-1">كلمة المرور (6 أحرف أو أكثر)</label>
+          <input type="password" id="grPass" required minlength="6" placeholder="••••••••" dir="ltr" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 focus:border-gold-500 focus:outline-none">
+        </div>
+        <button type="submit" id="grSubmitBtn" class="w-full py-3 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 font-extrabold transition">إنشاء الحساب الآن</button>
+      </form>
+
+      <!-- لوحة حساب العميل بعد تسجيل الدخول -->
+      <div id="guestProfileDashboard" class="hidden space-y-3 text-xs">
+        <div class="bg-sand p-3.5 rounded-2xl border border-gold-500/20 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div id="gpDisplayName" class="font-extrabold text-navy-950 text-sm truncate"></div>
+            <div id="gpDisplayPhone" class="text-gray-500 font-mono mt-0.5 truncate" dir="ltr"></div>
+          </div>
+          <button type="button" onclick="logoutGuestAccount()" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold hover:bg-red-100 shrink-0">خروج</button>
+        </div>
+        <div id="gpBookingsList" class="space-y-3"></div>
       </div>
-      <div class="font-extrabold text-navy-900">حجوزاتي المسجلة:</div>
-      <div id="gpBookingsList" class="max-h-60 overflow-y-auto space-y-2"></div>
     </div>
   </div>
 </div>
@@ -3344,7 +3345,7 @@ async function deleteReview(id) {
     let linkBoxHtml = '';
     if (!guestProfileData?.phone) {
       linkBoxHtml = `
-        <form onsubmit="saveGuestPhoneAndRefresh(event)" class="p-3 rounded-xl bg-gold-100 border border-gold-500/40 space-y-2 mb-3">
+        <form onsubmit="saveGuestPhoneAndRefresh(event)" class="p-3 rounded-xl bg-gold-100 border border-gold-500/40 space-y-2">
           <div class="font-bold text-navy-950 text-[11px]">اربط اسمك وجوالك لعرض جميع حجوزاتك:</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input type="text" id="gpLinkNameInput" placeholder="الاسم الكامل" value="${esc(guestProfileData?.full_name || '')}" class="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs">
@@ -3375,56 +3376,73 @@ async function deleteReview(id) {
       else activeBookings.push(b);
     });
 
+    const brNameOf = b => (typeof BRANCHES !== 'undefined' && BRANCHES.find(x => x.id === b.branch_id)?.name) || '';
+
     let html = linkBoxHtml;
-    html += `<div class="font-extrabold text-navy-900 text-xs mb-1.5 flex items-center justify-between">
-      <span>الحجوزات القائمة (${activeBookings.length})</span>
-      <span class="text-[10px] text-gold-600 font-normal">متاح التعديل والمراسلة</span>
+    html += `<div class="flex items-center justify-between pt-1">
+      <span class="font-extrabold text-navy-950 text-xs">الحجوزات القائمة (${activeBookings.length})</span>
+      <span class="text-[10px] text-gold-600 font-bold">متاح التعديل والمراسلة</span>
     </div>`;
 
     if (!activeBookings.length) {
-      html += `<div class="text-center text-gray-400 py-3 bg-gray-50 rounded-xl mb-3 text-[11px]">لا يوجد لديك حجز قائم حالياً.</div>`;
+      html += `<div class="text-center text-gray-400 py-4 bg-gray-50 rounded-xl text-[11px]">لا يوجد لديك حجز قائم حالياً.</div>`;
     } else {
-      html += `<div class="space-y-2 mb-4">` + activeBookings.map(b => {
+      html += `<div class="space-y-2.5">` + activeBookings.map(b => {
         const stBadge = b.status === 'confirmed'
-          ? '<span class="px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-[10px] font-bold">مؤكد</span>'
+          ? '<span class="px-2.5 py-0.5 rounded-full bg-green-100 text-green-800 text-[10px] font-bold shrink-0">مؤكد</span>'
           : (b.status === 'checked_in'
-            ? '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">مقيم حالياً</span>'
-            : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">بانتظار التأكيد</span>');
+            ? '<span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold shrink-0">مقيم حالياً</span>'
+            : '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0">بانتظار التأكيد</span>');
 
         return `
-          <div class="p-3 rounded-xl border-2 border-gold-500/40 bg-white space-y-2 shadow-sm">
+          <div class="p-3.5 rounded-2xl border-2 border-gold-500/40 bg-white space-y-2.5 shadow-sm">
             <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="font-extrabold text-navy-950">${esc(b.room_title || b.id)}</div>
-                <div class="text-[11px] text-gray-500 mt-0.5" dir="ltr">${b.check_in} → ${b.check_out} • ${Number(b.total).toFixed(2)} ر.س</div>
+              <div class="min-w-0">
+                <div class="font-extrabold text-navy-950 text-xs leading-snug">${esc(b.room_title || b.id)}</div>
+                ${brNameOf(b) ? `<div class="text-[11px] font-bold text-gold-600 mt-0.5">${esc(brNameOf(b))}</div>` : ''}
               </div>
               ${stBadge}
             </div>
-            <div class="flex gap-2 pt-1.5 border-t border-gray-100">
-              <button type="button" onclick="openActiveBookingControl('${b.id}', '${esc(b.phone)}')" class="flex-1 py-1.5 rounded-lg bg-navy-900 text-white font-bold text-[11px]">⚙️ تعديل / إدارة</button>
-              ${typeof openBookingChat === 'function' ? `<button type="button" onclick="closeGuestAuthModal(); openBookingChat('${b.id}', 'guest', '${esc(b.name)}')" class="flex-1 py-1.5 rounded-lg bg-gold-500 text-navy-950 font-extrabold text-[11px]">💬 محادثة</button>` : ''}
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-sand px-3 py-2 rounded-xl text-[11px]">
+              <div class="text-gray-700 font-semibold">من <strong dir="ltr">${b.check_in}</strong> إلى <strong dir="ltr">${b.check_out}</strong></div>
+              <div class="font-extrabold text-navy-950">${Number(b.total).toFixed(2)} ر.س</div>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-[10px] text-gray-400">
+              <span>رقم الحجز: <strong class="text-gray-600 font-mono" dir="ltr">${esc(b.id)}</strong></span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1 border-t border-gray-100">
+              <button type="button" onclick="openActiveBookingControl('${b.id}', '${esc(b.phone)}')" class="py-2 rounded-xl bg-navy-900 text-white font-bold text-[11px]">⚙️ تعديل / إدارة</button>
+              ${typeof openBookingChat === 'function' ? `<button type="button" onclick="closeGuestAuthModal(); openBookingChat('${b.id}', 'guest', '${esc(b.name)}')" class="py-2 rounded-xl bg-gold-500 text-navy-950 font-extrabold text-[11px]">💬 محادثة</button>` : ''}
             </div>
           </div>`;
       }).join('') + `</div>`;
     }
 
     if (pastBookings.length) {
-      html += `<div class="font-extrabold text-gray-600 text-xs mb-1.5 pt-2 border-t border-gray-200">سجل الحجوزات السابقة (${pastBookings.length})</div>`;
-      html += `<div class="space-y-2 opacity-85">` + pastBookings.map(b => {
-        let historyStatus = '';
-        if (b.status === 'cancelled') historyStatus = '<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-bold">ملغي (لم يتم السكن)</span>';
-        else if (b.status === 'checked_out' || b.status === 'confirmed') historyStatus = '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">✓ تم السكن</span>';
-        else historyStatus = '<span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 text-[10px] font-bold">منتهي (لم يتم السكن)</span>';
-
-        return `
-          <div class="p-3 rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-between gap-2">
-            <div>
-              <div class="font-bold text-gray-800">${esc(b.room_title || b.id)}</div>
-              <div class="text-[10px] text-gray-500 mt-0.5" dir="ltr">${b.check_in} → ${b.check_out} • ${Number(b.total).toFixed(2)} ر.س</div>
-            </div>
-            ${historyStatus}
-          </div>`;
-      }).join('') + `</div>`;
+      html += `
+        <div class="pt-2 border-t border-gray-200">
+          <button type="button" onclick="document.getElementById('gpPastList').classList.toggle('hidden')" class="w-full flex items-center justify-between py-2 px-3 rounded-xl bg-sand border border-gray-200 text-xs font-extrabold text-gray-700">
+            <span>سجل الحجوزات السابقة (${pastBookings.length})</span>
+            <span class="text-gold-600 text-[11px]">عرض / إخفاء ▾</span>
+          </button>
+          <div id="gpPastList" class="hidden space-y-2 mt-2">
+            ${pastBookings.map(b => {
+              const historyStatus = b.status === 'cancelled'
+                ? '<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-bold shrink-0">ملغي</span>'
+                : (b.status === 'checked_out' || b.status === 'confirmed'
+                  ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">✓ تم السكن</span>'
+                  : '<span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 text-[10px] font-bold shrink-0">منتهي</span>');
+              return `
+                <div class="p-3 rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-bold text-gray-800 truncate">${esc(b.room_title || b.id)}</div>
+                    <div class="text-[10px] text-gray-500 mt-0.5">${esc(brNameOf(b))} • <span dir="ltr">${b.check_in}</span> • <strong>${Number(b.total).toFixed(2)} ر.س</strong></div>
+                  </div>
+                  ${historyStatus}
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
     }
 
     listEl.innerHTML = html;
