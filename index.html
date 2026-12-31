@@ -4204,6 +4204,50 @@ async function deleteReview(id) {
     }
   });
 })();
+    (function finalAdminFix() {
+  // 1. حماية الدوال القديمة من التوقف عند غياب العناصر المحذوفة
+  ['availRoomSel', 'availStartDate', 'availDaysCount', 'availUnitsCount', 'roomAvailPreview'].forEach(id => {
+    if (!document.getElementById(id)) {
+      const dummy = document.createElement(id === 'availRoomSel' ? 'select' : 'input');
+      dummy.id = id;
+      dummy.style.display = 'none';
+      document.body.appendChild(dummy);
+    }
+  });
+
+  // 2. ربط نقرات تبويبات الفروع لتحديث التقويم فوراً
+  const branchTabsContainer = document.getElementById('branchSubTabs');
+  if (branchTabsContainer) {
+    branchTabsContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const btnText = btn.textContent.trim();
+      const matchedBranch = BRANCHES.find(b => btnText.includes(b.name));
+      if (matchedBranch) {
+        const lbl = document.getElementById('activeBranchAvailName');
+        if (lbl) lbl.textContent = matchedBranch.name;
+        setTimeout(() => {
+          if (typeof renderBookingStyleCalendar === 'function') {
+            renderBookingStyleCalendar(matchedBranch.id);
+          }
+        }, 50);
+      }
+    });
+  }
+
+  // 3. التأكد من عمل جميع أزرار التبويبات العلوية في لوحة التحكم
+  const tabMap = {
+    tabBookingsBtn: 'bookings',
+    tabRoomsBtn: 'rooms',
+    tabPhotosBtn: 'photos',
+    tabOpsBtn: 'ops',
+    tabReviewsBtn: 'reviews'
+  };
+  Object.entries(tabMap).forEach(([btnId, tabKey]) => {
+    const btn = document.getElementById(btnId);
+    if (btn) btn.onclick = () => switchAdminTab(tabKey);
+  });
+})();
 </script>
 </body>
 </html>
