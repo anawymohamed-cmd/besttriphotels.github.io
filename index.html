@@ -4315,6 +4315,16 @@ async function deleteReview(id) {
       else if (t.includes('الإحصائيات')) btn.onclick = () => openAdminSection('adminAnalyticsPanel', btn);
     });
   }
+  // تحرير جميع لوحات التحكم وإخراجها بجانب بعضها في الحاوية الرئيسية إذا تداخلت وسوم HTML
+  const roomsPanel = document.getElementById('adminRoomsPanel');
+  if (roomsPanel && roomsPanel.parentElement) {
+    ['adminPhotosPanel', 'adminOpsPanel', 'adminReviewsPanel', 'adminAnalyticsPanel'].forEach(id => {
+      const p = document.getElementById(id);
+      if (p && roomsPanel.contains(p)) {
+        roomsPanel.parentElement.appendChild(p);
+      }
+    });
+  }
 
   setTimeout(() => {
     bindTopAdminButtons();
