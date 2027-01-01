@@ -3925,13 +3925,12 @@ async function deleteReview(id) {
     return { device_type: isMobile ? 'mobile' : 'desktop', os_name: os };
   }
 
-  async function trackSiteEvent(eventType, branchId = null) {
+    async function trackSiteEvent(eventType, branchId = null) {
     try {
-      if (sessionStorage.getItem('bt_is_admin') === '1') return;
-      if (typeof staffProfile !== 'undefined' && typeof currentUser !== 'undefined' && currentUser && staffProfile.isSuper) {
-        sessionStorage.setItem('bt_is_admin', '1');
-        return;
-      }
+      // تجاهل فقط أحداث التصفح العام للمشرف، لكن اسمح بتسجيل تفاعلات الحجز والبحث والواتساب لاختبارها وتتبعها
+      const isAdminSession = sessionStorage.getItem('bt_is_admin') === '1';
+      if (isAdminSession && eventType === 'page_view') return;
+
       const { device_type, os_name } = detectDevice();
       await sb.from('site_visits').insert([{
         visitor_id: getVisitorId(),
@@ -3955,7 +3954,7 @@ async function deleteReview(id) {
     }
   }, 1500);
 
-  // تتبع البحث وفتح الحجز والواتساب
+  // تتبع البحث واختيار الفروع وفتح الحجز والواتساب لجميع الفروع الـ 7
   if (typeof handleHeroSearch === 'function') {
     const _origSearch = handleHeroSearch;
     window.handleHeroSearch = function(e) {
@@ -3964,14 +3963,26 @@ async function deleteReview(id) {
       return _origSearch.apply(this, arguments);
     };
   }
+
+  // تسجيل اهتمام بالفرع بمجرد تغييره في شريط البحث الرئيسي أو في نافذة الحجز
+  document.addEventListener('change', e => {
+    if (e.target?.id === 'heroBranch' && e.target.value && e.target.value !== 'all') {
+      trackSiteEvent('search', e.target.value);
+    } else if (e.target?.id === 'bkBranch' && e.target.value) {
+      trackSiteEvent('open_booking', e.target.value);
+    }
+  });
+
   if (typeof openBookingModal === 'function') {
     const _origBook = openBookingModal;
     window.openBookingModal = function(branchId = 'paris', roomId = null) {
       const isAdminOpen = !document.getElementById('adminDashboard')?.classList.contains('hidden');
-      if (!isAdminOpen) trackSiteEvent('open_booking', branchId);
+      const actualBranch = branchId || document.getElementById('heroBranch')?.value || 'paris';
+      if (!isAdminOpen && actualBranch !== 'all') trackSiteEvent('open_booking', actualBranch);
       return _origBook.apply(this, arguments);
     };
   }
+
   document.addEventListener('click', e => {
     const waLink = e.target.closest('a[href*="wa.me"]');
     if (waLink) trackSiteEvent('whatsapp_click');
