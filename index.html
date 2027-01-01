@@ -1621,7 +1621,8 @@ function closeGalleryModal() {
       const { data: res, error } = await sb.rpc('guest_create_booking', {
         p_id: refId, p_branch_id: branchId, p_room_id: roomId, p_name: guestName, p_phone: guestPhone,
         p_adults: adults, p_children: children, p_check_in: checkIn, p_check_out: checkOut,
-        p_notes: document.getElementById('bkNotes').value.trim(), p_promo_code: activePromo.code
+        p_notes: document.getElementById('bkNotes').value.trim(), p_promo_code: activePromo.code,
+        p_rooms_count: typeof window.calculateRequiredRoomsCount === 'function' ? window.calculateRequiredRoomsCount() : 1
       });
       btn.disabled = false; btn.textContent = I18N[currentLang].bkSubmit;
       if (error || !res) { showToast(error?.message || 'Error', true); return; }
@@ -1635,7 +1636,7 @@ function closeGalleryModal() {
       document.getElementById('successBookingId').textContent = refId;
       document.getElementById('successSummary').innerHTML = en
         ? `<div><strong>Branch:</strong> ${esc(bName(branch))}</div><div><strong>Unit:</strong> ${esc(rTitle(room))}</div><div><strong>Guest:</strong> ${esc(guestName)} (${esc(guestPhone)})</div><div><strong>Dates:</strong> ${checkIn} to ${checkOut} (${durTxt})</div>${finalDisc > 0 ? `<div class="text-green-700"><strong>Discount:</strong> -${finalDisc.toFixed(2)} ${cur}</div>` : ''}<div><strong>Total:</strong> <span class="text-gold-600 font-bold">${finalTotal.toFixed(2)} ${cur}</span></div>`
-        : `<div><strong>الفرع:</strong> ${esc(branch.name)}</div><div><strong>الوحدة:</strong> ${esc(room.title)}</div><div><strong>الضيف:</strong> ${esc(guestName)} (${esc(guestPhone)})</div><div><strong>من:</strong> ${checkIn} <strong>إلى:</strong> ${checkOut} (${durTxt})</div>${finalDisc > 0 ? `<div class="text-green-700"><strong>الخصم:</strong> -${finalDisc.toFixed(2)} ${cur}</div>` : ''}<div><strong>الإجمالي:</strong> <span class="text-gold-600 font-bold">${finalTotal.toFixed(2)} ${cur}</span> (الدفع عند الوصول)</div>`;
+        : `<div><strong>الفرع:</strong> ${esc(branch.name)}</div><div><strong>الوحدة:</strong> ${esc(room.title)}${res.rooms_count > 1 ? ` (×${res.rooms_count} وحدات)` : ''}</div><div><strong>الضيف:</strong> ${esc(guestName)} (${esc(guestPhone)})</div><div><strong>من:</strong> ${checkIn} <strong>إلى:</strong> ${checkOut} (${durTxt})</div>${finalDisc > 0 ? `<div class="text-green-700"><strong>الخصم:</strong> -${finalDisc.toFixed(2)} ${cur}</div>` : ''}<div><strong>الإجمالي:</strong> <span class="text-gold-600 font-bold">${finalTotal.toFixed(2)} ${cur}</span> (الدفع عند الوصول)</div>`;
       document.getElementById('successWhatsappBtn').href = `https://wa.me/966547010115?text=${encodeURIComponent(en ? `Booking Ref: ${refId}\nBranch: ${bName(branch)}\nUnit: ${rTitle(room)}\nName: ${guestName}\nTotal: ${finalTotal.toFixed(2)} SAR` : `تأكيد حجز رقم ${refId}\nالفرع: ${branch.name}\nالشقة: ${room.title}\nالاسم: ${guestName}\nالإجمالي: ${finalTotal.toFixed(2)} ر.س`)}`;
       if (currentUser) await loadBookingsFromDB();
     }
