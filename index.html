@@ -1085,77 +1085,97 @@
       return taxConfig.offLabel === 'inclusive' ? (en ? 'Price includes tax' : 'السعر شامل الضريبة') : (en ? 'Price excludes tax' : 'السعر غير شامل الضريبة');
     };
     let roomAvailabilityMap = {};
-    let roomAvailabilityRows = [];
+let roomCustomPriceMap = {};
+let roomAvailabilityRows = [];
 
-    async function loadAvailabilityFromDB() {
-    const todayStr = formatLocalDate(new Date());
+async function loadAvailabilityFromDB() {
+  const todayStr = formatLocalDate(new Date());
+  const { data, error } = await sb
+    .from('room_availability')
+    .select('*')
+    .gte('avail_date', todayStr)
+    .order('avail_date', { ascending: true });
 
-    const { data, error } = await sb
-        .from('room_availability')
-        .select('*')
-        .gte('avail_date', todayStr)
-        .order('avail_date', { ascending: true });
+  if (error) {
+    console.error('خطأ تحميل التوافر:', error);
+    return;
+  }
 
-    if (error) {
-        console.error('خطأ تحميل التوافر:', error);
-        return;
+  roomAvailabilityRows = data || [];
+  const uMap = {};
+  const pMap = {};
+
+  roomAvailabilityRows.forEach(row => {
+    const k = `${row.room_id}_${row.avail_date}`;
+    uMap[k] = Number(row.units_count);
+    if (row.custom_price !== null && row.custom_price !== undefined) {
+      pMap[k] = Number(row.custom_price);
     }
+  });
 
-    roomAvailabilityRows = data || [];
+  roomAvailabilityMap = uMap;
+  roomCustomPriceMap = pMap;
 
-    const map = {};
+  renderRooms();
+  recalculateBooking();
 
-    roomAvailabilityRows.forEach(row => {
-        map[`${row.room_id}_${row.avail_date}`] =
-            Number(row.units_count);
-    });
+  const adminDashboard = document.getElementById('adminDashboard');
+  if (adminDashboard && !adminDashboard.classList.contains('hidden')) {
+    if (typeof renderBookingStyleCalendar === 'function') renderBookingStyleCalendar();
+  }
 
-    roomAvailabilityMap = map;
-
-    renderRooms();
-
-    const adminDashboard = document.getElementById('adminDashboard');
-
-    if (
-        adminDashboard &&
-        !adminDashboard.classList.contains('hidden')
-    ) {
-        renderRoomAvailPreview();
-    }
-
-    const bookingModal = document.getElementById('bookingModal');
-    const bookingRoom = document.getElementById('bkRoom');
-
-        if (
-        bookingModal &&
-        !bookingModal.classList.contains('hidden')
-    ) {
-        syncRoomOptions();
-    }
+  const bookingModal = document.getElementById('bookingModal');
+  if (bookingModal && !bookingModal.classList.contains('hidden')) {
+    syncRoomOptions();
+  }
 }
 
-        function getRoomAvailableUnitsForRange(room, checkInStr, checkOutStr) {
-      if (!room) return 0;
-      const baseUnits = room.available === false ? 0 : Number(room.unitsCount ?? 0);
-      if (!checkInStr || !checkOutStr) return baseUnits;
+function getRoomAvailableUnitsForRange(room, checkInStr, checkOutStr) {
+  if (!room) return 0;
+  const baseUnits = Number(room.unitsCount ?? room.units_count ?? 0);
+  if (!checkInStr || !checkOutStr) return baseUnits;
 
-      const d1 = new Date(checkInStr + 'T00:00:00');
-      const d2 = new Date(checkOutStr + 'T00:00:00');
-      if (isNaN(d1) || isNaN(d2) || d2 <= d1) return baseUnits;
+  const d1 = new Date(checkInStr + 'T00:00:00');
+  const d2 = new Date(checkOutStr + 'T00:00:00');
+  if (isNaN(d1) || isNaN(d2) || d2 <= d1) return baseUnits;
 
-      const nights = Math.min(365, Math.ceil((d2 - d1) / 86400000));
-      let minUnits = Infinity;
+  const nights = Math.min(365, Math.ceil((d2 - d1) / 86400000));
+  let minUnits = Infinity;
 
-      for (let i = 0; i < nights; i++) {
-        const d = new Date(d1);
-        d.setDate(d.getDate() + i);
-        const key = `${room.id}_${formatLocalDate(d)}`;
-        const dayUnits = roomAvailabilityMap[key] !== undefined ? Number(roomAvailabilityMap[key]) : baseUnits;
-        if (dayUnits < minUnits) minUnits = dayUnits;
-      }
+  for (let i = 0; i < nights; i++) {
+    const d = new Date(d1);
+    d.setDate(d.getDate() + i);
+    const key = `${room.id}_${formatLocalDate(d)}`;
+    const dayUnits = roomAvailabilityMap[key] !== undefined ? Number(roomAvailabilityMap[key]) : baseUnits;
+    if (dayUnits < minUnits) minUnits = dayUnits;
+  }
 
-      return minUnits === Infinity ? baseUnits : minUnits;
-    }
+  return minUnits === Infinity ? baseUnits : minUnits;
+}
+
+function getRoomTotalPriceForRange(room, checkInStr, checkOutStr, monthlyQty = 1) {
+  if (!room) return 0;
+  if (isMonthlyBranch(room.branchId)) {
+    const firstKey = `${room.id}_${checkInStr}`;
+    const unitMonthlyPrice = roomCustomPriceMap[firstKey] !== undefined ? roomCustomPriceMap[firstKey] : Number(room.price);
+    return unitMonthlyPrice * monthlyQty;
+  }
+  if (!checkInStr || !checkOutStr) return Number(room.price);
+
+  const d1 = new Date(checkInStr + 'T00:00:00');
+  const d2 = new Date(checkOutStr + 'T00:00:00');
+  if (isNaN(d1) || isNaN(d2) || d2 <= d1) return Number(room.price);
+
+  const nights = Math.min(365, Math.ceil((d2 - d1) / 86400000));
+  let sum = 0;
+  for (let i = 0; i < nights; i++) {
+    const d = new Date(d1);
+    d.setDate(d.getDate() + i);
+    const key = `${room.id}_${formatLocalDate(d)}`;
+    sum += roomCustomPriceMap[key] !== undefined ? roomCustomPriceMap[key] : Number(room.price);
+  }
+  return sum;
+}
 
     function populateLanguageSelects() {
       const en = currentLang === 'en', curHeroB = document.getElementById('heroBranch').value || 'all', curRmB = document.getElementById('roomBranchFilter').value || 'all';
