@@ -4517,20 +4517,26 @@ async function deleteReview(id) {
     window.requiredRoomsCount = reqRooms;
 
     // تحديث عرض عدد الغرف المطلوبة بجانب المدة في ملخص السعر
+        // عرض عدد الوحدات المطلوبة بوضوح أعلى سطر "المدة:" داخل صندوق السعر
     const modal = document.getElementById('bookingModal');
     if (modal) {
       let badgeEl = document.getElementById('autoRoomsCountBadge');
-      const totalBox = modal.querySelector('.bg-sand, .bg-gray-50');
-      if (totalBox && !badgeEl) {
-        badgeEl = document.createElement('div');
-        badgeEl.id = 'autoRoomsCountBadge';
-        badgeEl.className = 'text-xs font-extrabold text-navy-900 pb-1.5 mb-1.5 border-b border-gray-200 flex justify-between';
-        totalBox.prepend(badgeEl);
+      if (!badgeEl) {
+        const durationLabel = Array.from(modal.querySelectorAll('div, span')).find(
+          el => el.children.length === 0 && el.textContent.trim().startsWith('المدة:')
+        );
+        const durationRow = durationLabel ? durationLabel.parentElement : null;
+        if (durationRow && durationRow.parentElement) {
+          badgeEl = document.createElement('div');
+          badgeEl.id = 'autoRoomsCountBadge';
+          badgeEl.className = 'flex items-center justify-between text-xs font-extrabold text-amber-800 bg-amber-100/80 border border-amber-300 rounded-lg px-2.5 py-1.5 mb-2';
+          durationRow.parentElement.insertBefore(badgeEl, durationRow);
+        }
       }
       if (badgeEl) {
         if (reqRooms > 1) {
           badgeEl.style.display = 'flex';
-          badgeEl.innerHTML = `<span>عدد الوحدات المطلوبة لتكفي الضيوف:</span><span class="text-amber-700">${reqRooms} وحدات</span>`;
+          badgeEl.innerHTML = `<span>عدد الوحدات المطلوبة للضيوف:</span><span>${reqRooms} ${reqRooms === 2 ? 'وحدتان (2)' : `وحدات (${reqRooms})`}</span>`;
         } else {
           badgeEl.style.display = 'none';
         }
