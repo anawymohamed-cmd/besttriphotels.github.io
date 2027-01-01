@@ -1,0 +1,21 @@
+{
+  "name": "فنادق بيست تريب | Best Trip Hotels",
+  "short_name": "Best Trip",
+  "description": "شقق فندقية ومخدومة في جدة وجازان — تأكيد فوري والدفع عند الوصول",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#060B1A",
+  "theme_color": "#060B1A",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
