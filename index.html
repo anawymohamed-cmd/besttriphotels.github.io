@@ -1289,6 +1289,7 @@ function getRoomTotalPriceForRange(room, checkInStr, checkOutStr, monthlyQty = 1
     async function loadRoomsFromDB() {
       const { data, error } = await sb.from('rooms').select('*').order('created_at', { ascending: true });
 if (!error && data && data.length) roomsState = data.map(r => ({ id: r.id, branchId: r.branch_id, title: r.title, area: Number(r.area), beds: r.beds, price: Number(r.price), unitsCount: Number(r.units_count ?? (r.available === false ? 0 : 5)), available: (r.available !== false) && Number(r.units_count ?? 1) > 0, img: r.img }));      renderRooms();
+      roomsState.sort((a, b) => (Number(a.price || 0) - Number(b.price || 0)) || (Number(a.area || 0) - Number(b.area || 0)));
       if (!document.getElementById('adminDashboard').classList.contains('hidden')) renderAdminRooms();
     }
     async function loadPhotosFromDB() {
