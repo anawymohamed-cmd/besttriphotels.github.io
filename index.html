@@ -4956,6 +4956,38 @@ async function deleteReview(id) {
     bindGuestChatBtn();
   }, 600);
 })();
+    (function fixBookingChatForceOpen() {
+  const origOpen = window.openBookingChat;
+  window.openBookingChat = function(bookingId, role, senderName) {
+    const modal = document.getElementById('bookingChatModal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+      modal.style.zIndex = '99999';
+    }
+    if (typeof origOpen === 'function') {
+      try {
+        origOpen.apply(this, arguments);
+      } catch (err) {
+        console.error('Chat error:', err);
+      }
+    }
+  };
+
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const txt = btn.textContent.trim();
+    if (txt.includes('محادثة') || btn.id === 'sucChatBtn' || btn.id === 'mbChatBtn') {
+      const modal = document.getElementById('bookingChatModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+        modal.style.zIndex = '99999';
+      }
+    }
+  });
+})();
 
 </script>
 </body>
