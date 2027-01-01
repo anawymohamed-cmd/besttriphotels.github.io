@@ -1485,44 +1485,38 @@ function closeGalleryModal() {
       bkBranch.value = branchId === 'all' ? 'paris' : branchId; syncRoomOptions(roomId);
     }
 
-   function syncRoomOptions(preferredRoomId = null) {
-      const en = currentLang === 'en', bId = document.getElementById('bkBranch').value, monthly = isMonthlyBranch(bId);
-      document.getElementById('bkMonthsWrap').classList.toggle('hidden', !monthly);
-      const outEl = document.getElementById('bkCheckOut'); outEl.readOnly = monthly; outEl.classList.toggle('bg-gray-100', monthly);
+   function syncRoomOptions() {
+  const brId = document.getElementById('bkBranch').value;
+  const sel = document.getElementById('bkRoom');
+  const bkIn = document.getElementById('bkCheckIn').value;
+  const bkOut = document.getElementById('bkCheckOut').value;
+  const prevVal = sel.value;
 
-      if (monthly) {
-        const inEl = document.getElementById('bkCheckIn'), months = Number(document.getElementById('bkMonths').value || 1);
-        const dIn = new Date((inEl.value || formatLocalDate(new Date())) + 'T00:00:00'), dOut = new Date(dIn);
-        dOut.setDate(dOut.getDate() + (months * 30));
-        outEl.value = formatLocalDate(dOut);
-      }
+  const list = roomsState.filter(r => (r.branchId || r.branch_id) === brId);
+  const unitLabel = isMonthlyBranch(brId) ? 'شهر' : 'ليلة';
 
-      const bkIn = document.getElementById('bkCheckIn').value;
-      const bkOut = document.getElementById('bkCheckOut').value;
-      const currentSelectedRoom = preferredRoomId || document.getElementById('bkRoom').value;
+  const d1 = new Date(bkIn + 'T00:00:00');
+  const d2 = new Date(bkOut + 'T00:00:00');
+  const nights = (!isNaN(d1) && !isNaN(d2) && d2 > d1) ? Math.max(1, Math.ceil((d2 - d1) / 86400000)) : 1;
 
-      // تصفية صارمة: غرف الفرع المختار فقط + المتاحة في التواريخ المختارة
-      const list = roomsState.filter(r => {
-        if (r.branchId !== bId) return false;
-        if (bkIn && bkOut) {
-          return getRoomAvailableUnitsForRange(r, bkIn, bkOut) > 0;
-        }
-        return Number(r.units_count || r.unitsCount || 0) > 0;
-      });
+  sel.innerHTML = list.map(r => {
+    const availUnits = getRoomAvailableUnitsForRange(r, bkIn, bkOut);
+    const totalForRange = getRoomTotalPriceForRange(r, bkIn, bkOut, 1);
+    const displayNightPrice = isMonthlyBranch(brId) ? totalForRange : Number((totalForRange / nights).toFixed(2));
+    const formattedPrice = formatPrice(displayNightPrice);
+    const disabledAttr = availUnits <= 0 ? 'disabled' : '';
+    const statusText = availUnits <= 0 ? ' — (غير متاحة)' : '';
 
-      const bkRoom = document.getElementById('bkRoom'), submitBtn = document.getElementById('bkSubmitBtn'), unitTxt = monthly ? (en ? '/mo' : '/شهر') : (en ? '/night' : '/ليلة');
-      if (!list.length) {
-        bkRoom.innerHTML = `<option value="">${en ? 'No units available in this branch' : 'لا توجد وحدات متاحة في هذا الفرع'}</option>`;
-        submitBtn.disabled = true;
-        submitBtn.textContent = en ? 'No units available' : 'لا توجد وحدات متاحة';
-      } else {
-        bkRoom.innerHTML = list.map(r => `<option value="${r.id}">${esc(rTitle(r))} (${getDisplayedUnitPrice(r.price).toFixed(2)} ${curLabel()}${unitTxt})</option>`).join('');
-        if (currentSelectedRoom && list.some(r => r.id === currentSelectedRoom)) bkRoom.value = currentSelectedRoom;
-        submitBtn.disabled = false;
-        submitBtn.textContent = I18N[currentLang].bkSubmit;
-      }
-      recalculateBooking();
-    }
+    return `<option value="${r.id}" ${disabledAttr}>${esc(r.title)} (${formattedPrice} / ${unitLabel})${statusText}</option>`;
+  }).join('');
+
+  if (list.some(r => r.id === prevVal && getRoomAvailableUnitsForRange(r, bkIn, bkOut) > 0)) {
+    sel.value = prevVal;
+  } else {
+    const firstAvail = list.find(r => getRoomAvailableUnitsForRange(r, bkIn, bkOut) > 0);
+    if (firstAvail) sel.value = firstAvail.id;
+  }
+}
 
     function onBookingCheckInChange() {
       if (!isMonthlyBranch(document.getElementById('bkBranch').value)) {
