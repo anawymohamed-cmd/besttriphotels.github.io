@@ -391,7 +391,7 @@
   <!-- ==================== نافذة تثبيت التطبيق على الجوال (PWA) ==================== -->
   <div id="pwaGuideModal" class="fixed inset-0 z-50 hidden bg-navy-950/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closePwaGuideModal()">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative my-6">
-      <button onclick="closePwaGuideModal()" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 font-bold text-xs">✕</button>
+      <button onclick="closePwaGuideModal()" class="absolute top-4 end-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 font-bold text-xs">✕</button>
       <div class="text-center mb-4">
         <div class="w-12 h-12 rounded-2xl bg-navy-950 text-gold-400 font-black text-lg flex items-center justify-center mx-auto mb-2">BT</div>
         <h3 data-i18n="pwaTitle" class="text-lg font-extrabold text-navy-900">تثبيت فنادق بيست تريب كتطبيق</h3>
@@ -421,7 +421,7 @@
   <!-- ==================== نافذة إدارة / تعديل / إلغاء الحجز للعملاء ==================== -->
   <div id="manageBookingModal" class="fixed inset-0 z-50 hidden bg-navy-950/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto" onclick="if(event.target===this) closeManageBookingModal()">
     <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl relative my-4 sm:my-8">
-      <button onclick="closeManageBookingModal()" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 font-bold text-xs">✕</button>
+      <button onclick="closeManageBookingModal()" class="absolute top-4 end-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 font-bold text-xs">✕</button>
       <span data-i18n="mbTag" class="text-xs font-bold text-gold-600">إدارة الحجز الذاتية</span>
       <h3 data-i18n="mbTitle" class="text-xl font-extrabold text-navy-900 mt-1 mb-4">الاستعلام أو تعديل / إلغاء الحجز</h3>
 
@@ -521,7 +521,7 @@
   <!-- ==================== نافذة الحجز الفوري ==================== -->
   <div id="bookingModal" class="fixed inset-0 z-[55] hidden bg-navy-950/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto" onclick="if(event.target===this) closeBookingModal()">
     <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-8 shadow-2xl relative my-4 sm:my-8">
-      <button onclick="closeBookingModal()" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 font-bold">✕</button>
+      <button onclick="closeBookingModal()" class="absolute top-4 end-4 w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 font-bold">✕</button>
 
       <div id="bookingFormContainer">
         <span data-i18n="bkTag" class="text-xs font-bold text-gold-600">تأكيد فوري • الدفع عند الوصول</span>
@@ -881,7 +881,7 @@
   <!-- ==================== نافذة إضافة تقييم للعميل ==================== -->
   <div id="reviewModal" class="fixed inset-0 z-[60] hidden bg-navy-950/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closeReviewModal()">
     <form onsubmit="submitGuestReview(event)" class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative my-8 space-y-3">
-      <button type="button" onclick="closeReviewModal()" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-bold text-xs">✕</button>
+      <button type="button" onclick="closeReviewModal()" class="absolute top-4 end-4 w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-bold text-xs">✕</button>
       <h3 class="text-lg font-extrabold text-navy-900">شاركنا تقييمك لإقامتك</h3>
       <div><label class="block text-xs font-bold text-gray-600 mb-1">اسمك</label><input type="text" id="revNameInput" required placeholder="مثال: خالد العتيبي" class="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs" /></div>
       <div class="grid grid-cols-2 gap-2">
@@ -1172,7 +1172,39 @@
     const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     const bName = b => currentLang === 'en' ? (b.nameEn || b.name) : b.name;
     const bCity = b => currentLang === 'en' ? (b.cityEn || b.city) : b.city;
-    const rTitle = r => currentLang === 'en' ? (ROOM_EN[r.id]?.[0] || r.title) : r.title;
+    function autoTranslateRoomEn(title) {
+      let t = String(title || '');
+      const map = [
+        ['شقة ثلاث غرف نوم عائلية', '3-Bedroom Family Apartment'],
+        ['شقة ثلاث غرف نوم', '3-Bedroom Apartment'],
+        ['شقة 3 غرف نوم', '3-Bedroom Apartment'],
+        ['شقة غرفتين نوم وصالة', '2-Bedroom Apartment with Living Room'],
+        ['شقة غرفتين بدون صالة', '2-Bedroom Apartment (No Living Room)'],
+        ['شقة غرفتين بشرفة', '2-Bedroom Balcony Apartment'],
+        ['شقة غرفتين', '2-Bedroom Apartment'],
+        ['شقة غرفة نوم واحدة', '1-Bedroom Apartment'],
+        ['شقة غرفة وصالة', '1-Bedroom Apartment with Living Room'],
+        ['استوديو قياسي', 'Standard Studio'],
+        ['استوديو مدمج', 'Compact Studio'],
+        ['استوديو', 'Studio'],
+        ['استديو', 'Studio'],
+        ['جناح جونيور', 'Junior Suite'],
+        ['جناح ملكي', 'Royal Suite'],
+        ['جناح', 'Suite'],
+        ['(سرير مزدوج)', '(Double Bed)'],
+        ['(أسرّة منفصلة)', '(Twin Beds)'],
+        ['(اسرة منفصلة)', '(Twin Beds)'],
+        ['(إطلالة بحرية)', '(Sea View)'],
+        ['سرير مزدوج', 'Double Bed'],
+        ['سريران منفصلان', '2 Single Beds'],
+        ['جازان', 'Jazan'],
+        ['ديلوكس', 'Deluxe'],
+        ['عائلية', 'Family']
+      ];
+      map.forEach(([ar, en]) => { t = t.split(ar).join(en); });
+      return t;
+    }
+    const rTitle = r => currentLang === 'en' ? (ROOM_EN[r.id]?.[0] || autoTranslateRoomEn(r.title)) : r.title;
     const rBeds = r => currentLang === 'en' ? (ROOM_EN[r.id]?.[1] || r.beds) : r.beds;
     const curLabel = () => currentLang === 'en' ? 'SAR' : 'ر.س';
     const monthLabel = m => currentLang === 'en' ? `${m} ${m===1?'Month':'Months'} (${m*30} Nights)` : `${m===1?'شهر واحد':(m===2?'شهران':(m<=10?m+' أشهر':m+' شهراً'))} (${m*30} ليلة)`;
@@ -3029,7 +3061,7 @@
           const btn = document.createElement('button');
           btn.id = 'mbChatBtn'; btn.type = 'button';
           btn.className = 'w-full sm:w-auto py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 font-bold text-xs transition flex items-center justify-center gap-1.5';
-          btn.textContent = '💬 محادثة مكان الإقامة';
+          btn.textContent = (typeof currentLang !== 'undefined' && currentLang === 'en') ? '💬 Chat with Property' : '💬 محادثة مكان الإقامة';
           btn.onclick = () => {
             if (typeof activeGuestBooking !== 'undefined' && activeGuestBooking) openBookingChat(activeGuestBooking.id, 'guest', activeGuestBooking.name);
           };
@@ -3611,7 +3643,7 @@
       }
     })();
 
-    // روابط Google Maps المباشرة لكل فرع
+    // روابط Google Maps المباشرة لكل فرع (بالعربية والإنجليزية)
     (function injectHotelLocationOnly() {
       const domain = ['https:/', 'maps.app.goo.gl', ''].join('/');
       const branchMaps = {
@@ -3626,6 +3658,7 @@
       const getBranchMapUrl = branchId => branchMaps[branchId] || branchMaps.paris;
 
       function updateBookingModalMapLink() {
+        const en = typeof currentLang !== 'undefined' && currentLang === 'en';
         const brSel = document.getElementById('bkBranch'); if (!brSel || !brSel.parentElement) return;
         let linkEl = document.getElementById('bkBranchMapOnlyLink');
         if (!linkEl) {
@@ -3635,14 +3668,18 @@
           brSel.parentElement.appendChild(linkEl);
         }
         linkEl.href = getBranchMapUrl(brSel.value);
-        linkEl.textContent = '📍 لوكيشن الفندق على خرائط قوقل ↗';
+        linkEl.textContent = en ? '📍 Hotel Location on Google Maps ↗' : '📍 لوكيشن الفندق على خرائط قوقل ↗';
 
         const sucMap = document.getElementById('successMapBtn');
-        if (sucMap) sucMap.href = getBranchMapUrl(brSel.value);
+        if (sucMap) {
+          sucMap.href = getBranchMapUrl(brSel.value);
+          sucMap.textContent = en ? '📍 Hotel Location' : '📍 لوكيشن الفندق';
+        }
       }
 
       function injectMapButtons() {
         if (!Array.isArray(BRANCHES)) return;
+        const en = typeof currentLang !== 'undefined' && currentLang === 'en';
         const successCont = document.getElementById('bookingSuccessContainer');
         if (successCont && !successCont.classList.contains('hidden')) {
           const brId = document.getElementById('bkBranch')?.value;
@@ -3651,61 +3688,82 @@
             const mapBtn = document.createElement('a');
             mapBtn.id = 'successMapBtn'; mapBtn.href = getBranchMapUrl(brId); mapBtn.target = '_blank'; mapBtn.rel = 'noopener';
             mapBtn.className = 'inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-[#0071c2] hover:bg-[#005999] text-white text-xs font-extrabold shadow-sm';
-            mapBtn.textContent = '📍 لوكيشن الفندق';
+            mapBtn.textContent = en ? '📍 Hotel Location' : '📍 لوكيشن الفندق';
             waBtn.parentElement.insertBefore(mapBtn, waBtn);
           }
         }
         document.querySelectorAll('#branchesGrid .rounded-2xl').forEach(card => {
-          if (card.dataset.mapInjected) return;
           const heading = card.querySelector('h3'); if (!heading) return;
           const matchedBr = BRANCHES.find(b => heading.textContent.trim() === b.name || heading.textContent.trim() === b.nameEn);
-          if (matchedBr) {
-            card.dataset.mapInjected = '1';
-            const btn = document.createElement('a');
-            btn.href = getBranchMapUrl(matchedBr.id); btn.target = '_blank'; btn.rel = 'noopener';
-            btn.className = 'inline-flex items-center gap-1 mt-1 mb-2 px-3 py-1 rounded-lg bg-blue-50 text-[#0071c2] hover:bg-blue-100 text-xs font-extrabold';
-            btn.textContent = '📍 لوكيشن الفندق ↗';
+          if (!matchedBr) return;
+          let btn = card.querySelector('.branch-map-btn');
+          if (!btn) {
+            btn = document.createElement('a');
+            btn.target = '_blank'; btn.rel = 'noopener';
+            btn.className = 'branch-map-btn inline-flex items-center gap-1 mt-1 mb-2 px-3 py-1 rounded-lg bg-blue-50 text-[#0071c2] hover:bg-blue-100 text-xs font-extrabold';
             heading.insertAdjacentElement('afterend', btn);
           }
+          btn.href = getBranchMapUrl(matchedBr.id);
+          btn.textContent = en ? '📍 Hotel Location ↗' : '📍 لوكيشن الفندق ↗';
         });
       }
 
       document.addEventListener('change', e => { if (e.target?.id === 'bkBranch') updateBookingModalMapLink(); });
-      setInterval(() => { updateBookingModalMapLink(); injectMapButtons(); }, 700);
+      setInterval(() => { updateBookingModalMapLink(); injectMapButtons(); }, 500);
     })();
 
-    // وقت الوصول المتوقع وأزرار الطلبات السريعة
+    // وقت الوصول المتوقع وأزرار الطلبات السريعة (بالعربية والإنجليزية)
     (function setupArrivalTimeAndQuickRequests() {
-      const arrivalOptions = [
-        { val: '', label: 'غير محدد (الدخول المعتاد 3:00 عصراً)' },
-        { val: '02:00 ظهراً - 04:00 عصراً', label: '02:00 ظهراً - 04:00 عصراً' },
-        { val: '04:00 عصراً - 08:00 مساءً', label: '04:00 عصراً - 08:00 مساءً' },
-        { val: '08:00 مساءً - 12:00 منتصف الليل', label: '08:00 مساءً - 12:00 منتصف الليل' },
-        { val: 'بعد منتصف الليل (وصول متأخر)', label: 'بعد منتصف الليل (وصول متأخر)' }
+      const optionsAr = [
+        ['', 'غير محدد (الدخول المعتاد 3:00 عصراً)'],
+        ['02:00 ظهراً - 04:00 عصراً', '02:00 ظهراً - 04:00 عصراً'],
+        ['04:00 عصراً - 08:00 مساءً', '04:00 عصراً - 08:00 مساءً'],
+        ['08:00 مساءً - 12:00 منتصف الليل', '08:00 مساءً - 12:00 منتصف الليل'],
+        ['بعد منتصف الليل (وصول متأخر)', 'بعد منتصف الليل (وصول متأخر)']
       ];
-      const quickTags = ['طابق مرتفع', 'طابق أرضي', 'سرير أطفال', 'دخول مبكر', 'غرفة هادئة'];
+      const optionsEn = [
+        ['', 'Not specified (Standard check-in 3:00 PM)'],
+        ['02:00 PM - 04:00 PM', '02:00 PM - 04:00 PM'],
+        ['04:00 PM - 08:00 PM', '04:00 PM - 08:00 PM'],
+        ['08:00 PM - 12:00 AM', '08:00 PM - 12:00 AM'],
+        ['After Midnight (Late Arrival)', 'After Midnight (Late Arrival)']
+      ];
+      const tagsAr = ['طابق مرتفع', 'طابق أرضي', 'سرير أطفال', 'دخول مبكر', 'غرفة هادئة'];
+      const tagsEn = ['High Floor', 'Ground Floor', 'Baby Crib', 'Early Check-in', 'Quiet Room'];
 
       function injectFields() {
         const notesEl = document.getElementById('bkNotes');
-        if (!notesEl || document.getElementById('arrivalAndRequestsBox')) return;
-        const wrapper = document.createElement('div');
-        wrapper.id = 'arrivalAndRequestsBox';
-        wrapper.className = 'space-y-3 mb-3 p-3 rounded-xl bg-sand border border-gray-200';
+        if (!notesEl) return;
+        const lang = (typeof currentLang !== 'undefined' && currentLang === 'en') ? 'en' : 'ar';
+        const en = lang === 'en';
+        let wrapper = document.getElementById('arrivalAndRequestsBox');
+
+        if (wrapper && wrapper.dataset.lang === lang) return;
+        if (!wrapper) {
+          wrapper = document.createElement('div');
+          wrapper.id = 'arrivalAndRequestsBox';
+          wrapper.className = 'space-y-3 mb-3 p-3 rounded-xl bg-sand border border-gray-200';
+          const targetContainer = notesEl.closest('div') || notesEl.parentElement;
+          targetContainer.parentElement.insertBefore(wrapper, targetContainer);
+        }
+        wrapper.dataset.lang = lang;
+
+        const opts = en ? optionsEn : optionsAr;
+        const tags = en ? tagsEn : tagsAr;
         wrapper.innerHTML = `
           <div>
-            <label for="bkArrivalTime" class="block text-xs font-extrabold text-navy-900 mb-1">🕒 وقت الوصول المتوقع</label>
+            <label for="bkArrivalTime" class="block text-xs font-extrabold text-navy-900 mb-1">${en ? '🕒 Expected Arrival Time' : '🕒 وقت الوصول المتوقع'}</label>
             <select id="bkArrivalTime" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-navy-900 outline-none focus:border-gold-500">
-              ${arrivalOptions.map(o => `<option value="${o.val}">${o.label}</option>`).join('')}
+              ${opts.map(([val, lbl]) => `<option value="${val}">${lbl}</option>`).join('')}
             </select>
           </div>
           <div>
-            <div class="text-xs font-extrabold text-navy-900 mb-1.5">✨ طلبات سريعة (اختياري)</div>
+            <div class="text-xs font-extrabold text-navy-900 mb-1.5">${en ? '✨ Quick Requests (Optional)' : '✨ طلبات سريعة (اختياري)'}</div>
             <div class="flex flex-wrap gap-1.5" id="quickRequestChips">
-              ${quickTags.map(tag => `<button type="button" data-req-tag="${tag}" class="px-2.5 py-1 rounded-lg border border-gray-300 bg-white text-gray-700 hover:border-gold-500 text-[11px] font-bold transition">+ ${tag}</button>`).join('')}
+              ${tags.map(tag => `<button type="button" data-req-tag="${tag}" class="px-2.5 py-1 rounded-lg border border-gray-300 bg-white text-gray-700 hover:border-gold-500 text-[11px] font-bold transition">+ ${tag}</button>`).join('')}
             </div>
           </div>`;
-        const targetContainer = notesEl.closest('div') || notesEl.parentElement;
-        targetContainer.parentElement.insertBefore(wrapper, targetContainer);
+
         wrapper.querySelectorAll('[data-req-tag]').forEach(btn => {
           btn.addEventListener('click', () => {
             btn.classList.toggle('selected-req');
@@ -3720,24 +3778,26 @@
       document.addEventListener('submit', e => {
         const notesEl = document.getElementById('bkNotes');
         if (!notesEl || !e.target.contains(notesEl)) return;
+        const en = typeof currentLang !== 'undefined' && currentLang === 'en';
         const arrivalVal = document.getElementById('bkArrivalTime')?.value || '';
         const selectedTags = Array.from(document.querySelectorAll('#quickRequestChips .selected-req')).map(b => b.dataset.reqTag);
         const extras = [];
-        if (arrivalVal) extras.push(`وقت الوصول: ${arrivalVal}`);
-        if (selectedTags.length) extras.push(`طلبات: ${selectedTags.join('، ')}`);
+        if (arrivalVal) extras.push(`${en ? 'Arrival' : 'وقت الوصول'}: ${arrivalVal}`);
+        if (selectedTags.length) extras.push(`${en ? 'Requests' : 'طلبات'}: ${selectedTags.join('، ')}`);
         if (extras.length) {
           const currentNotes = notesEl.value.trim(), prefix = `[${extras.join(' | ')}]`;
           if (!currentNotes.startsWith('[')) notesEl.value = currentNotes ? `${prefix} - ${currentNotes}` : prefix;
         }
       }, true);
 
-      setInterval(injectFields, 600);
+      setInterval(injectFields, 450);
     })();
 
-    // شارة الندرة الذكية على بطاقات الغرف
+    // شارة الندرة الذكية على بطاقات الغرف (بالعربية والإنجليزية)
     (function injectScarcityBadgesOnRoomCards() {
       function applyBadges() {
         if (!Array.isArray(roomsState) || !roomsState.length) return;
+        const en = typeof currentLang !== 'undefined' && currentLang === 'en';
         const checkInStr = document.getElementById('heroCheckIn')?.value || document.getElementById('bkCheckIn')?.value || formatLocalDate(new Date());
         const tomorrow = new Date(checkInStr + 'T00:00:00'); tomorrow.setDate(tomorrow.getDate() + 1);
         const checkOutStr = document.getElementById('heroCheckOut')?.value || document.getElementById('bkCheckOut')?.value || formatLocalDate(tomorrow);
@@ -3757,7 +3817,9 @@
               badge.className = 'scarcity-urgency-badge w-full order-first inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[11px] font-extrabold mb-1 animate-pulse';
               footer.insertBefore(badge, footer.firstChild);
             }
-            badge.innerHTML = availUnits === 1 ? '<span>🔥</span><span>متبقي وحدة واحدة فقط في هذه التواريخ!</span>' : '<span>⚡</span><span>متبقي وحدتان فقط في هذه التواريخ!</span>';
+            badge.innerHTML = availUnits === 1
+              ? (en ? '<span>🔥</span><span>Only 1 unit left for these dates!</span>' : '<span>🔥</span><span>متبقي وحدة واحدة فقط في هذه التواريخ!</span>')
+              : (en ? '<span>⚡</span><span>Only 2 units left for these dates!</span>' : '<span>⚡</span><span>متبقي وحدتان فقط في هذه التواريخ!</span>');
           } else if (badge) {
             badge.remove();
           }
@@ -3767,7 +3829,7 @@
       document.addEventListener('change', e => {
         if (e.target && ['heroCheckIn', 'heroCheckOut', 'heroBranch', 'bkCheckIn', 'bkCheckOut'].includes(e.target.id)) setTimeout(applyBadges, 100);
       });
-      setInterval(applyBadges, 900);
+      setInterval(applyBadges, 700);
     })();
 
     // تحويل الأرقام إلى الإنجليزية تلقائياً
