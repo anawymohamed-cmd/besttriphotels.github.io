@@ -4790,6 +4790,63 @@ async function deleteReview(id) {
 
   setInterval(injectFields, 700);
 })();
+    // إضافة شارة الندرة الذكية ("متبقي وحدة واحدة فقط") تلقائياً على بطاقات الغرف حسب التوفر الفعلي
+(function injectScarcityBadgesOnRoomCards() {
+  function applyBadges() {
+    if (!Array.isArray(roomsState) || !roomsState.length) return;
+
+    const checkInStr = document.getElementById('heroCheckIn')?.value || document.getElementById('bkCheckIn')?.value || formatLocalDate(new Date());
+    const tomorrow = new Date(checkInStr + 'T00:00:00');
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const checkOutStr = document.getElementById('heroCheckOut')?.value || document.getElementById('bkCheckOut')?.value || formatLocalDate(tomorrow);
+
+    // البحث عن جميع أزرار "احجز الآن" في بطاقات الغرف بالواجهة الرئيسية
+    document.querySelectorAll('#roomsGrid button, #roomsContainer button, [id*="room"] button').forEach(btn => {
+      const onclickAttr = btn.getAttribute('onclick') || '';
+      if (!onclickAttr.includes('openBookingModal')) return;
+
+      // استخراج معرف الغرفة من زر الحجز
+      const match = onclickAttr.match(/openBookingModal\s*\(\s*['"][^'"]*['"]\s*,\s*['"]([^'"]+)['"]/);
+      if (!match || !match[1]) return;
+
+      const roomId = match[1];
+      const room = roomsState.find(r => r.id === roomId);
+      if (!room) return;
+
+      const availUnits = typeof getRoomAvailableUnitsForRange === 'function'
+        ? getRoomAvailableUnitsForRange(room, checkInStr, checkOutStr)
+        : Number(room.unitsCount ?? room.units_count ?? 0);
+
+      const card = btn.closest('.rounded-2xl, .rounded-3xl, article') || btn.parentElement;
+      if (!card) return;
+
+      let badge = card.querySelector('.scarcity-urgency-badge');
+
+      // إظهار الشارة فقط إذا كان المتاح 1 أو 2 وحدة
+      if (availUnits === 1 || availUnits === 2) {
+        if (!badge) {
+          badge = document.createElement('div');
+          badge.className = 'scarcity-urgency-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[11px] font-extrabold mb-2 animate-pulse';
+          btn.parentElement.insertBefore(badge, btn);
+        }
+        badge.innerHTML = availUnits === 1
+          ? '<span>🔥</span><span>متبقي وحدة واحدة فقط في هذه التواريخ!</span>'
+          : '<span>⚡</span><span>متبقي وحدتان فقط في هذه التواريخ!</span>';
+      } else if (badge) {
+        badge.remove();
+      }
+    });
+  }
+
+  // تحديث الشارات عند تغيير تواريخ البحث أو بعد تحميل التوفر
+  document.addEventListener('change', e => {
+    if (e.target && ['heroCheckIn', 'heroCheckOut', 'heroBranch', 'bkCheckIn', 'bkCheckOut'].includes(e.target.id)) {
+      setTimeout(applyBadges, 100);
+    }
+  });
+
+  setInterval(applyBadges, 1000);
+})();
 
 </script>
 </body>
