@@ -1487,38 +1487,71 @@ function closeGalleryModal() {
     }
 
    function syncRoomOptions() {
-  const brId = document.getElementById('bkBranch').value;
+  const brEl = document.getElementById('bkBranch');
   const sel = document.getElementById('bkRoom');
-  const bkIn = document.getElementById('bkCheckIn').value;
-  const bkOut = document.getElementById('bkCheckOut').value;
+  const inEl = document.getElementById('bkCheckIn');
+  const outEl = document.getElementById('bkCheckOut');
+  if (!brEl || !sel) return;
+
+  const brId = brEl.value;
+  const bkIn = inEl ? inEl.value : '';
+  const bkOut = outEl ? outEl.value : '';
   const prevVal = sel.value;
 
-  const list = roomsState.filter(r => (r.branchId || r.branch_id) === brId);
-  const unitLabel = isMonthlyBranch(brId) ? 'شهر' : 'ليلة';
+  const list = (Array.isArray(roomsState) ? roomsState : []).filter(
+    r => String(r.branchId || r.branch_id || '').trim() === String(brId).trim()
+  );
+
+  const isMonthly = typeof isMonthlyBranch === 'function' ? isMonthlyBranch(brId) : (brId === 'cityzone' || brId === 'istanbul');
+  const unitLabel = isMonthly ? 'شهر' : 'ليلة';
 
   const d1 = new Date(bkIn + 'T00:00:00');
   const d2 = new Date(bkOut + 'T00:00:00');
   const nights = (!isNaN(d1) && !isNaN(d2) && d2 > d1) ? Math.max(1, Math.ceil((d2 - d1) / 86400000)) : 1;
 
+  if (!list.length) {
+    sel.innerHTML = '<option value="">لا توجد وحدات مسجلة لهذا الفرع</option>';
+    return;
+  }
+
   sel.innerHTML = list.map(r => {
-    const availUnits = getRoomAvailableUnitsForRange(r, bkIn, bkOut);
-    const totalForRange = getRoomTotalPriceForRange(r, bkIn, bkOut, 1);
-    const displayNightPrice = isMonthlyBranch(brId) ? totalForRange : Number((totalForRange / nights).toFixed(2));
-    const formattedPrice = formatPrice(displayNightPrice);
+    const availUnits = typeof getRoomAvailableUnitsForRange === 'function'
+      ? getRoomAvailableUnitsForRange(r, bkIn, bkOut)
+      : Number(r.unitsCount ?? r.units_count ?? 1);
+
+    const totalForRange = typeof getRoomTotalPriceForRange === 'function'
+      ? getRoomTotalPriceForRange(r, bkIn, bkOut, 1)
+      : Number(r.price || 0) * (isMonthly ? 1 : nights);
+
+    const displayNightPrice = isMonthly ? totalForRange : Number((totalForRange / nights).toFixed(2));
+    const formattedPrice = typeof formatPrice === 'function'
+      ? formatPrice(displayNightPrice)
+      : `${displayNightPrice.toFixed(2)} ر.س`;
+
     const disabledAttr = availUnits <= 0 ? 'disabled' : '';
-    const statusText = availUnits <= 0 ? ' — (غير متاحة)' : '';
+    const statusText = availUnits <= 0 ? ' — (مكتمل الحجز)' : '';
 
     return `<option value="${r.id}" ${disabledAttr}>${esc(r.title)} (${formattedPrice} / ${unitLabel})${statusText}</option>`;
   }).join('');
 
-  if (list.some(r => r.id === prevVal && getRoomAvailableUnitsForRange(r, bkIn, bkOut) > 0)) {
-    sel.value = prevVal;
-  } else {
-    const firstAvail = list.find(r => getRoomAvailableUnitsForRange(r, bkIn, bkOut) > 0);
-    if (firstAvail) sel.value = firstAvail.id;
-  }
-}
+  const availableRooms = list.filter(r => {
+    const u = typeof getRoomAvailableUnitsForRange === 'function'
+      ? getRoomAvailableUnitsForRange(r, bkIn, bkOut)
+      : Number(r.unitsCount ?? r.units_count ?? 1);
+    return u > 0;
+  });
 
+  if (availableRooms.some(r => r.id === prevVal)) {
+    sel.value = prevVal;
+  } else if (availableRooms.length > 0) {
+    sel.value = availableRooms[0].id;
+  } else {
+    sel.selectedIndex = 0;
+  }
+
+  if (typeof recalculateBooking === 'function') recalculateBooking();
+}
+    
     function onBookingCheckInChange() {
       if (!isMonthlyBranch(document.getElementById('bkBranch').value)) {
         syncDatePair('bkCheckIn', 'bkCheckOut');
