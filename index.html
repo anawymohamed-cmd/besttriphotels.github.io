@@ -4956,39 +4956,7 @@ async function deleteReview(id) {
     bindGuestChatBtn();
   }, 600);
 })();
-    (function fixBookingChatForceOpen() {
-  const origOpen = window.openBookingChat;
-  window.openBookingChat = function(bookingId, role, senderName) {
-    const modal = document.getElementById('bookingChatModal');
-    if (modal) {
-      modal.classList.remove('hidden');
-      modal.style.display = 'flex';
-      modal.style.zIndex = '99999';
-    }
-    if (typeof origOpen === 'function') {
-      try {
-        origOpen.apply(this, arguments);
-      } catch (err) {
-        console.error('Chat error:', err);
-      }
-    }
-  };
-
-  document.addEventListener('click', function(e) {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    const txt = btn.textContent.trim();
-    if (txt.includes('محادثة') || btn.id === 'sucChatBtn' || btn.id === 'mbChatBtn') {
-      const modal = document.getElementById('bookingChatModal');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.style.display = 'flex';
-        modal.style.zIndex = '99999';
-      }
-    }
-  });
-})();
-    // إجبار زر "محادثة" في جدول الحجوزات ونافذة العميل على العمل وفتح المحادثة فوراً
+   // تشغيل جميع أزرار المحادثة (في شاشة التأكيد، إدارة حجزي، ولوحة التحكم) وإجبار النافذة على الظهور
 (function fixBookingChatForceOpen() {
   const origOpen = window.openBookingChat;
 
@@ -5008,28 +4976,45 @@ async function deleteReview(id) {
     }
   };
 
-  // التقاط النقر في مرحلة Capture قبل أي عنصر آخر
   document.addEventListener('click', function(e) {
     const targetEl = e.target.closest('button, a');
     if (!targetEl) return;
 
     const txt = targetEl.textContent.trim();
-    if (txt.includes('محادثة') || targetEl.id === 'sucChatBtn' || targetEl.id === 'mbChatBtn') {
-      // إذا كان الزر بداخل صف في جدول الحجوزات بلوحة التحكم
-      const row = targetEl.closest('tr');
-      if (row) {
-        e.preventDefault();
-        e.stopPropagation();
-        // استخراج رقم الحجز من أول خلية في الصف أو من خاصية onclick
-        const onclickStr = targetEl.getAttribute('onclick') || '';
-        const matchId = onclickStr.match(/openBookingChat\s*\(\s*['"]([^'"]+)['"]/);
-        const firstCellText = row.querySelector('td')?.textContent?.trim()?.split(/\s+/)[0] || '';
-        const bookingId = matchId ? matchId[1] : firstCellText;
 
-        if (bookingId) {
-          window.openBookingChat(bookingId, 'admin', 'مكان الإقامة');
-        }
-      }
+    // 1. زر المحادثة في شاشة تأكيد الحجز للضيف
+    if (targetEl.id === 'sucChatBtn' || txt.includes('محادثة مكان الإقامة')) {
+      e.preventDefault();
+      e.stopPropagation();
+      const rawRef = document.getElementById('successBookingId')?.textContent || '';
+      const refMatch = rawRef.match(/BT-\d{4}-\d+/i) || [rawRef.replace('رقم الحجز المرجعي:', '').trim()];
+      const ref = refMatch[0];
+      const gName = document.getElementById('bkName')?.value?.trim() || 'الضيف';
+      if (ref) window.openBookingChat(ref, 'guest', gName);
+      return;
+    }
+
+    // 2. زر المحادثة في نافذة "إدارة حجزي" للضيف
+    if (targetEl.id === 'mbChatBtn') {
+      e.preventDefault();
+      e.stopPropagation();
+      const mbContainer = targetEl.closest('#manageBookingModal, [id*="manage"]');
+      const refMatch = (mbContainer?.textContent || '').match(/BT-\d{4}-\d+/i);
+      const ref = refMatch ? refMatch[0] : (document.getElementById('mbRefInput')?.value?.trim() || '');
+      if (ref) window.openBookingChat(ref, 'guest', 'الضيف');
+      return;
+    }
+
+    // 3. زر "محادثة" في جدول لوحة التحكم
+    if (txt.includes('محادثة') && targetEl.closest('tr')) {
+      e.preventDefault();
+      e.stopPropagation();
+      const row = targetEl.closest('tr');
+      const onclickStr = targetEl.getAttribute('onclick') || '';
+      const matchId = onclickStr.match(/openBookingChat\s*\(\s*['"]([^'"]+)['"]/);
+      const refMatch = row.textContent.match(/BT-\d{4}-\d+/i);
+      const bookingId = matchId ? matchId[1] : (refMatch ? refMatch[0] : '');
+      if (bookingId) window.openBookingChat(bookingId, 'admin', 'مكان الإقامة');
     }
   }, true);
 })();
