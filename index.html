@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="Best Trip" />
   <link id="pwaAppleIcon" rel="apple-touch-icon" href="" />
   <link id="pwaFavIcon" rel="icon" type="image/png" href="" />
+  <link rel="manifest" href="manifest.json" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -718,6 +719,7 @@
       </div>
 
       <div class="overflow-x-auto bg-white rounded-2xl border border-gray-200">
+        <div id="adminArrivalsAlert" class="hidden bg-amber-50 border-2 border-amber-300 text-amber-900 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold"></div>
         <table class="w-full text-right text-xs min-w-[780px]">
           <thead class="bg-sand text-navy-900 border-b border-gray-200">
             <tr>
@@ -771,6 +773,7 @@
             <div>
               <h3 class="font-extrabold text-base sm:text-lg text-navy-900">التقويم — <span id="activeBranchAvailName" class="text-amber-700"></span></h3>
               <p class="text-xs text-gray-500 mt-0.5">انقر على أي خلية لتعديل عدد الغرف المتاحة أو السعر اليومي مباشرة.</p>
+              <div id="branchOccupancyBadge" class="inline-flex items-center gap-1.5 mt-1.5 px-2.5 py-1 rounded-lg bg-navy-900 text-gold-400 text-[11px] font-extrabold"></div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <select id="calRoomFilter" onchange="renderBookingStyleCalendar()" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-navy-900">
@@ -1428,7 +1431,29 @@
       const iconUrl = logoUrl || c.toDataURL('image/png');
       document.getElementById('pwaAppleIcon').href = iconUrl; document.getElementById('pwaFavIcon').href = iconUrl;
     }
-    function openPwaInstallGuide() { document.getElementById('pwaGuideModal').classList.remove('hidden'); syncFloatingWa(); }
+    let deferredPwaPrompt = null;
+ window.addEventListener('beforeinstallprompt', e => {
+   e.preventDefault();
+   deferredPwaPrompt = e;
+ });
+ if ('serviceWorker' in navigator) {
+   window.addEventListener('load', () => {
+     navigator.serviceWorker.register('./sw.js').catch(() => {});
+   });
+ }
+ async function openPwaInstallGuide() {
+   if (deferredPwaPrompt) {
+     deferredPwaPrompt.prompt();
+     const res = await deferredPwaPrompt.userChoice;
+     if (res.outcome === 'accepted') {
+       deferredPwaPrompt = null;
+       showToast('تم تثبيت التطبيق بنجاح ✓');
+       return;
+     }
+   }
+   document.getElementById('pwaGuideModal').classList.remove('hidden');
+   syncFloatingWa();
+ }
     function closePwaGuideModal() { document.getElementById('pwaGuideModal').classList.add('hidden'); syncFloatingWa(); }
 
     function applyBrandAssets() {
@@ -2339,6 +2364,19 @@
 
       const availMap = {};
       (availRows || []).forEach(a => { availMap[`${a.room_id}_${a.avail_date}`] = a; });
+      const todayStr = formatLocalDate(new Date());
+   let occBooked = 0, occTotal = 0;
+   branchRooms.forEach(rm => {
+     const defU = Number(rm.unitsCount ?? rm.units_count ?? 0);
+     const recToday = availRows?.find(a => a.room_id === rm.id && a.avail_date === todayStr);
+     const availToday = recToday ? Number(recToday.units_count) : defU;
+     const bookedToday = (bookingRows || []).filter(b => b.room_id === rm.id && b.check_in <= todayStr && b.check_out > todayStr).length;
+     occBooked += bookedToday;
+     occTotal += (bookedToday + availToday);
+   });
+   const occPct = occTotal > 0 ? Math.round((occBooked / occTotal) * 100) : 0;
+   const occEl = document.getElementById('branchOccupancyBadge');
+   if (occEl) occEl.textContent = `📊 إشغال الفرع اليوم: ${occPct}% (${occBooked} محجوز من أصل ${occTotal})`;
 
       let html = `<table class="w-full border-collapse text-xs text-center select-none" dir="rtl">
         <thead>
@@ -2428,6 +2466,7 @@
     }
 
     async function updateSingleCell(roomId, dateStr, newUnits, newPrice) {
+      if (dateStr < formatLocalDate(new Date())) { showToast('لا يمكن تعديل أيام سابقة', true); return; }
       const room = roomsState.find(r => r.id === roomId);
       const { data: existing } = await sb.from('room_availability').select('*').eq('room_id', roomId).eq('avail_date', dateStr).maybeSingle();
       const baseUnits = Number(room?.unitsCount ?? room?.units_count ?? 1);
@@ -2485,9 +2524,10 @@
       let cur = new Date(fromStr + 'T00:00:00');
       const end = new Date(toStr + 'T00:00:00');
 
-      while (cur <= end) {
-        if (checkedDays.includes(cur.getDay())) {
-          const dStr = formatLocalDate(cur);
+      const todayStrBulk = formatLocalDate(new Date());
+ while (cur <= end) {
+   const dStr = formatLocalDate(cur);
+   if (dStr >= todayStrBulk && checkedDays.includes(cur.getDay())) {
           const prev = existingMap[dStr];
           upsertRows.push({
             room_id: roomId, avail_date: dStr,
@@ -2671,6 +2711,20 @@
       setText('kpiConfirmed', filtered.filter(b => b.status === 'confirmed' || b.status === 'checked_in').length);
       setText('kpiRevenue', filtered.filter(b => b.status !== 'cancelled').reduce((sum, b) => sum + Number(b.total || 0), 0).toFixed(2) + ' ر.س');
 
+      const todayStr = formatLocalDate(new Date());
+   const pendingArrivals = bookingsState.filter(b =>
+     (staffProfile.isSuper || b.branchId === staffProfile.branchId) &&
+     b.checkIn === todayStr && (b.status === 'pending' || b.status === 'confirmed')
+   );
+   const alertBox = document.getElementById('adminArrivalsAlert');
+   if (alertBox) {
+     if (pendingArrivals.length > 0) {
+       alertBox.classList.remove('hidden');
+       alertBox.innerHTML = `<span>⏰ تنبيه الاستقبال: يوجد <strong>${pendingArrivals.length}</strong> حجوزات موعد وصولها اليوم (${todayStr}) ولم يُسجّل دخولها بعد.</span><button type="button" onclick="setQuickFilter('arrivals', document.querySelectorAll('.qf-btn')[1])" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold shrink-0">عرض وصول اليوم</button>`;
+     } else {
+       alertBox.classList.add('hidden');
+     }
+   }
       const statusBadge = { pending: 'bg-amber-100 text-amber-800', confirmed: 'bg-green-100 text-green-800', checked_in: 'bg-blue-100 text-blue-800', cancelled: 'bg-red-100 text-red-800' };
       const adminBody = document.getElementById('adminTableBody');
       if (!adminBody) return;
