@@ -4621,19 +4621,19 @@ async function deleteReview(id) {
 })();
     // إضافة روابط مشاركة Google Maps المباشرة لكل فرع من الفروع الـ 7
 (function injectHotelLocationOnly() {
-  const base = 'https://goo.gl';
+  const domain = ['https:/', 'maps.app.goo.gl', ''].join('/');
   const branchMaps = {
-    paris: base + 'yZhUiKA8z6bzeRCx8',
-    andalus: base + 'cB3ViH3T4VHms4Mv5',
-    milano: base + 'zxK6HZsJrcyXyutg9',
-    marseille: base + 'jj9Ue7ash6XkRHoi9',
-    valencia: base + '5fA7Wt6eaGsEXoDc7',
-    cityzone: base + 'UZWyUkvr1w9wYjRZ7',
-    istanbul: base + 'NtvWieQGL1DmHZrv8'
+    paris: domain + 'yZhUiKA8z6bzeRCx8',
+    andalus: domain + 'cB3ViH3T4VHms4Mv5',
+    milano: domain + 'zxK6HZsJrcyXyutg9',
+    marseille: domain + 'jj9Ue7ash6XkRHoi9',
+    valencia: domain + '5fA7Wt6eaGsEXoDc7',
+    cityzone: domain + 'UZWyUkvr1w9wYjRZ7',
+    istanbul: domain + 'NtvWieQGL1DmHZrv8'
   };
 
   function getBranchMapUrl(branchId) {
-    return branchMaps[branchId] || (base + 'yZhUiKA8z6bzeRCx8');
+    return branchMaps[branchId] || (domain + 'yZhUiKA8z6bzeRCx8');
   }
 
   // 1. زر اللوكيشن داخل نافذة الحجز تحت اختيار الفرع
