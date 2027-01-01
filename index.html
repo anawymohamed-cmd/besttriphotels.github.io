@@ -56,10 +56,30 @@
     ::-webkit-scrollbar-track { background: #F1EFEA; }
     ::-webkit-scrollbar-thumb { background: #C59B43; border-radius: 4px; }
 
-    /* تحسينات الجوال: منع الزوم التلقائي على الآيفون وتحسين مناطق اللمس */
+    /* تحسينات الجوال الشاملة */
     @media screen and (max-width: 768px) {
       input, select, textarea {
         font-size: 16px !important;
+        max-width: 100%;
+      }
+      input[type="date"] {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+      }
+      select {
+        text-overflow: ellipsis;
+        overflow: hidden;
+      }
+      /* إراحة الحواف والمسافات داخل نوافذ الحجز وإدارة الحجز على الجوال */
+      #bookingModal > div,
+      #manageBookingModal > div,
+      #pwaGuideModal > div,
+      #reviewModal > form {
+        max-height: 92dvh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)) !important;
       }
       .admin-chat-btn {
         padding: 8px 12px !important;
@@ -519,16 +539,18 @@
   </div>
 
   <!-- ==================== نافذة الحجز الفوري ==================== -->
-  <div id="bookingModal" class="fixed inset-0 z-[55] hidden bg-navy-950/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto" onclick="if(event.target===this) closeBookingModal()">
-    <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-8 shadow-2xl relative my-4 sm:my-8">
-      <button onclick="closeBookingModal()" class="absolute top-4 end-4 w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 font-bold">✕</button>
+  <div id="bookingModal" class="fixed inset-0 z-[55] hidden bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto" onclick="if(event.target===this) closeBookingModal()">
+    <div class="bg-white rounded-2xl sm:rounded-3xl max-w-xl w-full p-4 sm:p-8 shadow-2xl relative my-auto">
+      <button onclick="closeBookingModal()" aria-label="Close" class="absolute top-3.5 end-3.5 w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 font-bold z-10">✕</button>
 
       <div id="bookingFormContainer">
-        <span data-i18n="bkTag" class="text-xs font-bold text-gold-600">تأكيد فوري • الدفع عند الوصول</span>
-        <h3 data-i18n="bkTitle" class="text-xl font-extrabold text-navy-900 mt-1 mb-5">إتمام طلب الحجز</h3>
+        <div class="pe-12 mb-4">
+          <span data-i18n="bkTag" class="block text-xs font-bold text-gold-600">تأكيد فوري • الدفع عند الوصول</span>
+          <h3 data-i18n="bkTitle" class="text-lg sm:text-xl font-extrabold text-navy-900 mt-1">إتمام طلب الحجز</h3>
+        </div>
 
-        <form onsubmit="submitBooking(event)" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <form onsubmit="submitBooking(event)" class="space-y-3.5 sm:space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div class="min-w-0"><label data-i18n="bkBranchLbl" class="block text-xs font-bold text-gray-600 mb-1">الفرع</label><select id="bkBranch" onchange="onBookingBranchChange()" class="w-full min-w-0 rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-bold bg-gray-50"></select></div>
             <div class="min-w-0"><label data-i18n="bkRoomLbl" class="block text-xs font-bold text-gray-600 mb-1">نوع الشقة</label><select id="bkRoom" onchange="recalculateBooking()" class="w-full min-w-0 rounded-xl border border-gray-200 px-3 py-2.5 text-xs font-bold bg-gray-50"></select></div>
           </div>
