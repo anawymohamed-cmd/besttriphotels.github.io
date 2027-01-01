@@ -818,7 +818,9 @@
       </form>
     </div>
   </div>
-
+        <div id="adminBranchRoomsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </div>
+  </div>
     <!-- تبويب 3: الهوية والصور -->
     <div id="adminPhotosPanel" class="hidden max-w-6xl mx-auto px-4 sm:px-8 py-6 space-y-6">
       <div class="bg-white p-5 rounded-2xl border-2 border-gold-500/30 space-y-4">
@@ -1215,7 +1217,7 @@ function getRoomTotalPriceForRange(room, checkInStr, checkOutStr, monthlyQty = 1
       clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
     }
     function syncFloatingWa() {
-      const ids = ['brochureModal', 'galleryModal', 'bookingModal', 'manageBookingModal', 'pwaGuideModal', 'adminAuthModal', 'adminDashboard'];
+      const ids = ['brochureModal', 'galleryModal', 'bookingModal', 'manageBookingModal', 'pwaGuideModal', 'adminAuthModal', 'adminDashboard', 'bookingChatModal', 'guestAuthModal'];
       document.getElementById('floatingWaBtn').classList.toggle('hidden', ids.some(id => !document.getElementById(id).classList.contains('hidden')));
     }
     function toggleMobileMenu(force) {
@@ -2023,7 +2025,7 @@ async function renderBookingStyleCalendar(forcedBranchId = null) {
   html += `</tr></thead><tbody>`;
 
   roomsToShow.forEach(room => {
-    const defaultUnits = Number(room.units_count ?? 0);
+    const defaultUnits = Number(room.unitsCount ?? room.units_count ?? 0);
     const defaultPrice = Number(room.price ?? 150);
 
     // تثبيت اسم الغرفة وزر تعديل مجموعة في الخلية الأولى الثابتة (sticky) ليظل ظاهراً دائماً مهما مررت الجدول أفقياً
@@ -2105,7 +2107,7 @@ async function updateSingleCell(roomId, dateStr, newUnits, newPrice) {
   const room = roomsState.find(r => r.id === roomId);
   const { data: existing } = await sb.from('room_availability').select('*').eq('room_id', roomId).eq('avail_date', dateStr).maybeSingle();
 
-  const units = newUnits !== null ? Math.max(0, Number(newUnits)) : (existing ? existing.units_count : Number(room?.units_count ?? 1));
+  const units = newUnits !== null ? Math.max(0, Number(newUnits)) : (existing ? existing.units_count : Number(room?.unitsCount ?? room?.units_count ?? 1));
   const price = newPrice !== null ? Math.max(1, Number(newPrice)) : (existing ? existing.custom_price : null);
 
   const { error } = await sb.from('room_availability').upsert({
@@ -2176,7 +2178,7 @@ async function submitBulkEdit(e) {
       upsertRows.push({
         room_id: roomId,
         avail_date: dStr,
-        units_count: unitsVal !== '' ? Math.max(0, Number(unitsVal)) : (prev ? prev.units_count : Number(room?.units_count ?? 1)),
+        units_count: unitsVal !== '' ? Math.max(0, Number(unitsVal)) : (prev ? prev.units_count : Number(room?.unitsCount ?? room?.units_count ?? 1)),
         custom_price: priceVal !== '' ? Math.max(1, Number(priceVal)) : (prev ? prev.custom_price : null),
         updated_at: new Date().toISOString()
       });
@@ -3298,14 +3300,18 @@ async function deleteReview(id) {
       ? `محادثة الضيف (${senderName || bookingId})`
       : 'محادثة مكان الإقامة';
     document.getElementById('chatModalSub').textContent = `Ref: ${bookingId}`;
-    document.getElementById('bookingChatModal').classList.remove('hidden');
+    const chatModal = document.getElementById('bookingChatModal');
+if (chatModal.parentElement !== document.body) document.body.appendChild(chatModal);
+chatModal.classList.remove('hidden');
+if (typeof syncFloatingWa === 'function') syncFloatingWa();
 
     await loadChatMessages();
     subscribeToBookingChat(bookingId);
   };
 
   window.closeBookingChat = function() {
-    document.getElementById('bookingChatModal').classList.add('hidden');
+  document.getElementById('bookingChatModal').classList.add('hidden');
+  if (typeof syncFloatingWa === 'function') syncFloatingWa();
     currentChatBookingId = null;
     if (chatChannel && typeof sb !== 'undefined') {
       sb.removeChannel(chatChannel);
