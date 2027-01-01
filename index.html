@@ -4440,6 +4440,84 @@ async function deleteReview(id) {
     }
   });
 })();
+    // ضبط الحد الأقصى لعدد البالغين والأطفال تلقائياً حسب نوع وحجم الشقة
+(function enforceRoomGuestCapacity() {
+  function getMaxGuestsForRoom(room) {
+    if (!room) return { maxAdults: 4, maxChildren: 2, maxTotal: 5 };
+    const title = String(room.title || '');
+    const area = Number(room.area || 0);
+
+    // 1. استوديو أو غرفة مفردة
+    if (title.includes('استوديو') || title.includes('استديو') || title.includes('اسديو') || title.includes('جناح جونيور') || (area > 0 && area <= 45)) {
+      return { maxAdults: 2, maxChildren: 2, maxTotal: 3 };
+    }
+    // 2. شقة غرفة نوم واحدة وصالة
+    if (title.includes('غرفة نوم واحدة') || title.includes('غرفة وصالة') || title.includes('غرفه') || (area > 45 && area <= 75)) {
+      return { maxAdults: 3, maxChildren: 2, maxTotal: 4 };
+    }
+    // 3. شقة غرفتين نوم
+    if (title.includes('غرفتين') || title.includes('غرفنتين') || (area > 75 && area <= 105)) {
+      return { maxAdults: 5, maxChildren: 3, maxTotal: 6 };
+    }
+    // 4. شقة 3 غرف نوم
+    if (title.includes('3 غرف') || title.includes('ثلاث غرف') || area > 105) {
+      return { maxAdults: 7, maxChildren: 4, maxTotal: 9 };
+    }
+    return { maxAdults: 4, maxChildren: 2, maxTotal: 5 };
+  }
+
+  function updateGuestSelectLimits() {
+    const roomSel = document.getElementById('bkRoom');
+    const adultsSel = document.getElementById('bkAdults');
+    const childrenSel = document.getElementById('bkChildren');
+    if (!roomSel || !adultsSel || !childrenSel) return;
+
+    const room = (Array.isArray(roomsState) ? roomsState : []).find(r => r.id === roomSel.value);
+    const cap = getMaxGuestsForRoom(room);
+
+    const curAdults = Math.min(cap.maxAdults, Math.max(1, Number(adultsSel.value || 2)));
+    const curChildren = Math.min(cap.maxChildren, Math.max(0, Number(childrenSel.value || 0)));
+
+    // تحديث قائمة البالغين
+    let aHtml = '';
+    for (let i = 1; i <= cap.maxAdults; i++) {
+      aHtml += `<option value="${i}" ${i === curAdults ? 'selected' : ''}>${i} ${i === 1 ? 'بالغ' : (i === 2 ? 'بالغان' : 'بالغين')}</option>`;
+    }
+    adultsSel.innerHTML = aHtml;
+
+    // تحديث قائمة الأطفال
+    let cHtml = '';
+    for (let i = 0; i <= cap.maxChildren; i++) {
+      const lbl = i === 0 ? 'بدون أطفال' : (i === 1 ? 'طفل واحد' : (i === 2 ? 'طفلان' : `${i} أطفال`));
+      cHtml += `<option value="${i}" ${i === curChildren ? 'selected' : ''}>${lbl}</option>`;
+    }
+    childrenSel.innerHTML = cHtml;
+
+    // عرض سعة الشقة القصوى تحت حقل اختيار الشقة
+    let hintEl = document.getElementById('roomCapacityHint');
+    if (!hintEl) {
+      hintEl = document.createElement('div');
+      hintEl.id = 'roomCapacityHint';
+      hintEl.className = 'text-[11px] font-bold text-amber-700 mt-1';
+      roomSel.parentElement.appendChild(hintEl);
+    }
+    hintEl.textContent = `السعة القصوى المسموحة لهذه الوحدة: حتى ${cap.maxAdults} بالغين و ${cap.maxChildren} أطفال`;
+  }
+
+  document.addEventListener('change', (e) => {
+    if (e.target && (e.target.id === 'bkRoom' || e.target.id === 'bkBranch')) {
+      setTimeout(updateGuestSelectLimits, 50);
+    }
+  });
+
+  // تحديث الحدود فور فتح نافذة الحجز
+  const modal = document.getElementById('bookingModal');
+  if (modal) {
+    new MutationObserver(() => {
+      if (!modal.classList.contains('hidden')) updateGuestSelectLimits();
+    }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+  }
+})();
 
 </script>
 </body>
