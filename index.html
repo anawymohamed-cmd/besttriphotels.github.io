@@ -1809,7 +1809,7 @@ function closeGalleryModal() {
       const b = bookingsState.find(x => x.id === id);
       if (!b) return;
       const branch = BRANCHES.find(x => x.id === b.branchId) || { name: b.branchId };
-      const room = roomsState.find(x => x.id === b.roomId) || { title: b.roomTitle || 'وحدة فندقية' };
+      const room = { title: b.roomTitle || b.room_title || roomsState.find(x => x.id === b.roomId)?.title || 'وحدة فندقية' };
       const logoUrl = photosState['site_logo']?.[0]?.url || '';
       const dur = isMonthlyBranch(b.branchId)
         ? `${Math.max(1, Math.round(b.nights / 30))} شهر (${b.nights} ليلة)`
