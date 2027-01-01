@@ -1132,7 +1132,8 @@ async function loadAvailabilityFromDB() {
 
 function getRoomAvailableUnitsForRange(room, checkInStr, checkOutStr) {
   if (!room) return 0;
-  const baseUnits = Number(room.unitsCount ?? room.units_count ?? 0);
+  const rawUnits = room.unitsCount ?? room.units_count;
+const baseUnits = (rawUnits !== null && rawUnits !== undefined && Number(rawUnits) > 0) ? Number(rawUnits) : 1;
   if (!checkInStr || !checkOutStr) return baseUnits;
 
   const d1 = new Date(checkInStr + 'T00:00:00');
