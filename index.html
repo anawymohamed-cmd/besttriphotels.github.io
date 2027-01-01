@@ -805,6 +805,10 @@
           <div>
             <label class="block font-bold text-gray-600 mb-1">السعر اليومي (SAR)</label>
             <input type="number" id="bulkPriceInput" min="1" step="0.5" placeholder="اتركه فارغاً بدون تغيير" class="w-full rounded-xl border border-gray-300 px-3 py-2 font-bold" />
+            <label class="flex items-center gap-1.5 mt-1.5 text-[11px] font-bold text-amber-800 cursor-pointer">
+  <input type="checkbox" id="bulkSetDefaultPriceChk" class="accent-amber-600 rounded" />
+  <span>تعيين كسعر افتراضي دائم للوحدة</span>
+</label>
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-3 border-t">
@@ -2188,8 +2192,13 @@ async function submitBulkEdit(e) {
   const { error } = await sb.from('room_availability').upsert(upsertRows, { onConflict: 'room_id,avail_date' });
   if (error) { showToast(error.message, true); return; }
 
-  if (unitsVal !== '' && Number(unitsVal) > 0) {
-    await sb.from('rooms').update({ available: true }).eq('id', roomId);
+    const roomUpdates = {};
+  if (unitsVal !== '' && Number(unitsVal) > 0) roomUpdates.available = true;
+  if (priceVal !== '' && document.getElementById('bulkSetDefaultPriceChk')?.checked) {
+    roomUpdates.price = Math.max(1, Number(priceVal));
+  }
+  if (Object.keys(roomUpdates).length > 0) {
+    await sb.from('rooms').update(roomUpdates).eq('id', roomId);
   }
 
   closeBulkEditModal();
