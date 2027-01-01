@@ -4484,23 +4484,47 @@ async function deleteReview(id) {
   }
 
   // تحديد سعة الغرفة الواحدة حسب نوعها
+    // تحديد سعة كل مسمى غرفة/شقة بشكل مستقل تماماً
   function getSingleRoomCapacity(room) {
     if (!room) return { maxAdults: 3, maxChildren: 2 };
-    const title = String(room.title || '');
-    const area = Number(room.area || 0);
+    const title = String(room.title || '').trim();
 
-    if (title.includes('استوديو') || title.includes('استديو') || title.includes('اسديو') || title.includes('جناح جونيور') || (area > 0 && area <= 45)) {
-      return { maxAdults: 2, maxChildren: 1 };
-    }
-    if (title.includes('غرفة نوم واحدة') || title.includes('غرفة وصالة') || title.includes('غرفه') || (area > 45 && area <= 75)) {
+    // 1. الجناح (جناح جونيور / جناح ملكي)
+    if (title.includes('جناح')) {
       return { maxAdults: 3, maxChildren: 2 };
     }
-    if (title.includes('غرفتين') || title.includes('غرفنتين') || (area > 75 && area <= 105)) {
-      return { maxAdults: 5, maxChildren: 3 };
+
+    // 2. الاستوديو (بجميع صيغه: استوديو / استديو / اسديو)
+    if (title.includes('استوديو') || title.includes('استديو') || title.includes('اسديو')) {
+      return { maxAdults: 2, maxChildren: 1 };
     }
-    if (title.includes('3 غرف') || title.includes('ثلاث غرف') || area > 105) {
-      return { maxAdults: 7, maxChildren: 4 };
+
+    // 3. غرفة مفردة / غرفة سرير مزدوج (بدون صالة)
+    if (title.includes('غرفة سرير') || title.includes('غرفه سرير')) {
+      return { maxAdults: 2, maxChildren: 1 };
     }
+
+    // 4. شقة غرفة نوم واحدة وصالة
+    if (title.includes('غرفة نوم واحدة') || title.includes('غرفة وصالة')) {
+      return { maxAdults: 3, maxChildren: 2 };
+    }
+
+    // 5. شقة غرفتين بدون صالة
+    if (title.includes('غرفتين بدون صالة') || title.includes('غرفنتين بدون صالة')) {
+      return { maxAdults: 4, maxChildren: 2 };
+    }
+
+    // 6. شقة غرفتين نوم وصالة
+    if (title.includes('غرفتين')) {
+      return { maxAdults: 5, maxChildren: 2 };
+    }
+
+    // 7. شقة 3 غرف نوم وصالة
+    if (title.includes('3 غرف') || title.includes('ثلاث غرف')) {
+      return { maxAdults: 6, maxChildren: 3 };
+    }
+
+    // القيمة الافتراضية لأي مسمى جديد تضيفه مستقبلاً
     return { maxAdults: 3, maxChildren: 2 };
   }
 
