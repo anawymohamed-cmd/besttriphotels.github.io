@@ -1133,7 +1133,7 @@ async function loadAvailabilityFromDB() {
 function getRoomAvailableUnitsForRange(room, checkInStr, checkOutStr) {
   if (!room) return 0;
   const rawUnits = room.unitsCount ?? room.units_count;
-const baseUnits = (rawUnits !== null && rawUnits !== undefined && Number(rawUnits) > 0) ? Number(rawUnits) : 1;
+const baseUnits = (rawUnits !== null && rawUnits !== undefined) ? Math.max(0, Number(rawUnits)) : 0;
   if (!checkInStr || !checkOutStr) return baseUnits;
 
   const d1 = new Date(checkInStr + 'T00:00:00');
@@ -2011,7 +2011,7 @@ async function renderBookingStyleCalendar(forcedBranchId = null) {
   html += `</tr></thead><tbody>`;
 
   roomsToShow.forEach(room => {
-    const defaultUnits = Number(room.units_count ?? 1);
+    const defaultUnits = Number(room.units_count ?? 0);
     const defaultPrice = Number(room.price ?? 150);
 
     // تثبيت اسم الغرفة وزر تعديل مجموعة في الخلية الأولى الثابتة (sticky) ليظل ظاهراً دائماً مهما مررت الجدول أفقياً
@@ -4379,6 +4379,27 @@ async function deleteReview(id) {
     bindTopAdminButtons();
     buildBranchTabs();
   }, 500);
+})();
+// تحويل جميع الأرقام في الموقع والتقويم ولوحة التحكم إلى أرقام إنجليزية (0-9) تلقائياً
+(function enforceEnglishDigits() {
+  const arToEn = s => s.replace(/[٠-٩]/g, d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
+
+  function convertNode(node) {
+    if (node.nodeType === 3) {
+      const converted = arToEn(node.nodeValue);
+      if (converted !== node.nodeValue) node.nodeValue = converted;
+    } else if (node.nodeType === 1 && node.tagName !== 'SCRIPT' && node.tagName !== 'STYLE') {
+      if (node.value && typeof node.value === 'string' && /[٠-٩]/.test(node.value)) {
+        node.value = arToEn(node.value);
+      }
+      node.childNodes.forEach(convertNode);
+    }
+  }
+
+  convertNode(document.body);
+  new MutationObserver(mutations => {
+    mutations.forEach(m => m.addedNodes.forEach(convertNode));
+  }).observe(document.body, { childList: true, subtree: true });
 })();
 
 </script>
