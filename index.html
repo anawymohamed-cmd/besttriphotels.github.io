@@ -4125,32 +4125,39 @@ async function deleteReview(id) {
       </div>
     `;
 
-    // أكثر الفروع طلباً
-    const topBr = data.top_branches || [];
+        // أكثر الفروع طلباً (يعرض جميع الفروع السبعة مرتبة حسب الاهتمام)
+    const topBrRaw = data.top_branches || [];
+    const hitsMap = {};
+    topBrRaw.forEach(tb => { hitsMap[tb.branch_id] = Number(tb.hits || 0); });
+
+    const allBranchesSorted = (typeof BRANCHES !== 'undefined' ? BRANCHES : [])
+      .map(b => ({ id: b.id, name: b.name, hits: hitsMap[b.id] || 0 }))
+      .sort((a, b) => b.hits - a.hits);
+
     document.getElementById('analyticsBranchesBox').innerHTML = `
       <h4 class="font-extrabold text-sm text-navy-900">أكثر الفروع اهتماماً</h4>
       <div class="space-y-2 text-xs">
-        ${topBr.length ? topBr.map(tb => {
-          const brName = (typeof BRANCHES !== 'undefined' && BRANCHES.find(b => b.id === tb.branch_id)?.name) || tb.branch_id;
-          return `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-sand">
-            <span class="font-bold text-navy-900 truncate">${esc(brName)}</span>
-            <span class="px-2.5 py-0.5 rounded-lg bg-navy-900 text-gold-400 font-extrabold shrink-0">${tb.hits}</span>
-          </div>`;
-        }).join('') : '<div class="text-gray-400 py-6 text-center">لا توجد بيانات فروع بعد</div>'}
+        ${allBranchesSorted.length ? allBranchesSorted.map(tb => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-sand">
+            <span class="font-bold text-navy-900 truncate">${esc(tb.name)}</span>
+            <span dir="ltr" class="px-2.5 py-0.5 rounded-lg ${tb.hits > 0 ? 'bg-navy-900 text-gold-400' : 'bg-gray-200 text-gray-500'} font-extrabold shrink-0">${tb.hits}</span>
+          </div>
+        `).join('') : '<div class="text-gray-400 py-6 text-center">لا توجد بيانات فروع بعد</div>'}
       </div>
     `;
 
-    // آخر 20 حركة
+    // آخر 20 حركة (بأرقام إنجليزية واضحة)
     const evLabels = {
       page_view: '👁️ زيارة الموقع',
       search: '🔍 بحث عن شقق',
       open_booking: '🛏️ فتح نافذة الحجز',
-      whatsapp_click: '💬 ضغط واتساب'
+      whatsapp_click: '💬 ضغط واتساب',
+      branch_view: '🏨 استعراض فرع'
     };
     const rec = data.recent_events || [];
     document.getElementById('analyticsRecentList').innerHTML = rec.length ? rec.map(ev => {
       const brName = (ev.branch_id && ev.branch_id !== 'all' && typeof BRANCHES !== 'undefined') ? (BRANCHES.find(b => b.id === ev.branch_id)?.name || ev.branch_id) : '';
-      const timeStr = new Date(ev.created_at).toLocaleString('ar-SA', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      const timeStr = new Date(ev.created_at).toLocaleString('en-GB', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true });
       return `<div class="py-2 flex flex-wrap items-center justify-between gap-2">
         <div>
           <strong class="text-navy-900">${evLabels[ev.event_type] || ev.event_type}</strong>
@@ -4158,7 +4165,7 @@ async function deleteReview(id) {
         </div>
         <div class="text-[11px] text-gray-500 flex items-center gap-2">
           <span class="px-2 py-0.5 rounded bg-sand font-semibold">${ev.device_type === 'mobile' ? '📱' : '💻'} ${esc(ev.os_name || '')}</span>
-          <span dir="ltr">${timeStr}</span>
+          <span dir="ltr" class="font-mono">${timeStr}</span>
         </div>
       </div>`;
     }).join('') : '<div class="py-6 text-center text-gray-400">لا توجد زيارات مسجلة بعد</div>';
