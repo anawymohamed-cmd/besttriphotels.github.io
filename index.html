@@ -4924,6 +4924,38 @@ async function deleteReview(id) {
   cleanDuplicateFloatingButtons();
   setTimeout(cleanDuplicateFloatingButtons, 1500);
 })();
+    // ضمان عمل ورفع طبقة نافذة المحادثة الداخلية للضيف ولوحة التحكم فوق جميع النوافذ
+(function fixBookingChatModalLayerAndButtons() {
+  function ensureChatTopLayer() {
+    const chatModal = document.getElementById('bookingChatModal') || document.querySelector('[id*="ChatModal"]');
+    if (chatModal) {
+      chatModal.style.zIndex = '9999';
+    }
+  }
+
+  // التأكد من ربط زر المحادثة في شاشة تأكيد الحجز للضيف
+  function bindGuestChatBtn() {
+    const sucBtn = document.getElementById('sucChatBtn');
+    if (sucBtn && !sucBtn.dataset.fixedBind) {
+      sucBtn.dataset.fixedBind = '1';
+      sucBtn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const ref = document.getElementById('successBookingId')?.textContent?.trim();
+        const gName = document.getElementById('bkName')?.value?.trim() || 'الضيف';
+        if (typeof openBookingChat === 'function' && ref) {
+          openBookingChat(ref, 'guest', gName);
+          ensureChatTopLayer();
+        }
+      };
+    }
+  }
+
+  setInterval(() => {
+    ensureChatTopLayer();
+    bindGuestChatBtn();
+  }, 600);
+})();
 
 </script>
 </body>
