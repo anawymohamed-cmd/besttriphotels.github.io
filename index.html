@@ -4408,6 +4408,38 @@ async function deleteReview(id) {
     mutations.forEach(m => m.addedNodes.forEach(convertNode));
   }).observe(document.body, { childList: true, subtree: true });
 })();
+    // تتبع دقيق لجميع الفروع عند البحث أو الاختيار أو فتح نافذة الحجز
+(function fixBranchAnalyticsTracking() {
+  // 1. تسجيل اهتمام بالفرع عند اختياره من قائمة الفروع في الواجهة الرئيسية
+  const mainBranchSel = document.getElementById('searchBranch') || document.getElementById('filterBranch');
+  if (mainBranchSel) {
+    mainBranchSel.addEventListener('change', () => {
+      if (mainBranchSel.value && mainBranchSel.value !== 'all' && typeof trackSiteEvent === 'function') {
+        trackSiteEvent('search', mainBranchSel.value);
+      }
+    });
+  }
+
+  // 2. تسجيل اهتمام بالفرع الفعلي المختار عند فتح نافذة الحجز أو تغيير الفرع بداخلها
+  const bkBranchSel = document.getElementById('bkBranch');
+  if (bkBranchSel) {
+    bkBranchSel.addEventListener('change', () => {
+      if (bkBranchSel.value && typeof trackSiteEvent === 'function') {
+        trackSiteEvent('open_booking', bkBranchSel.value);
+      }
+    });
+  }
+
+  // 3. ربط فتح تبويب الإحصائيات بتحميل البيانات مباشرة
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button, a');
+    if (btn && (btn.id === 'tabAnalyticsBtn' || btn.textContent.includes('الإحصائيات'))) {
+      setTimeout(() => {
+        if (typeof loadSiteAnalytics === 'function') loadSiteAnalytics();
+      }, 100);
+    }
+  });
+})();
 
 </script>
 </body>
