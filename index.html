@@ -4988,6 +4988,51 @@ async function deleteReview(id) {
     }
   });
 })();
+    // إجبار زر "محادثة" في جدول الحجوزات ونافذة العميل على العمل وفتح المحادثة فوراً
+(function fixBookingChatForceOpen() {
+  const origOpen = window.openBookingChat;
+
+  window.openBookingChat = function(bookingId, role, senderName) {
+    const modal = document.getElementById('bookingChatModal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      modal.style.setProperty('display', 'flex', 'important');
+      modal.style.setProperty('z-index', '999999', 'important');
+    }
+    if (typeof origOpen === 'function') {
+      try {
+        return origOpen.apply(this, arguments);
+      } catch (err) {
+        console.error('Chat error:', err);
+      }
+    }
+  };
+
+  // التقاط النقر في مرحلة Capture قبل أي عنصر آخر
+  document.addEventListener('click', function(e) {
+    const targetEl = e.target.closest('button, a');
+    if (!targetEl) return;
+
+    const txt = targetEl.textContent.trim();
+    if (txt.includes('محادثة') || targetEl.id === 'sucChatBtn' || targetEl.id === 'mbChatBtn') {
+      // إذا كان الزر بداخل صف في جدول الحجوزات بلوحة التحكم
+      const row = targetEl.closest('tr');
+      if (row) {
+        e.preventDefault();
+        e.stopPropagation();
+        // استخراج رقم الحجز من أول خلية في الصف أو من خاصية onclick
+        const onclickStr = targetEl.getAttribute('onclick') || '';
+        const matchId = onclickStr.match(/openBookingChat\s*\(\s*['"]([^'"]+)['"]/);
+        const firstCellText = row.querySelector('td')?.textContent?.trim()?.split(/\s+/)[0] || '';
+        const bookingId = matchId ? matchId[1] : firstCellText;
+
+        if (bookingId) {
+          window.openBookingChat(bookingId, 'admin', 'مكان الإقامة');
+        }
+      }
+    }
+  }, true);
+})();
 
 </script>
 </body>
