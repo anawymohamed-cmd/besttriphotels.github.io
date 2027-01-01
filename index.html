@@ -1556,7 +1556,8 @@ function closeGalleryModal() {
         nights = Math.max(1, Math.ceil((d2 - d1) / 86400000) || 1); qty = nights;
         document.getElementById('bkNightsLabel').textContent = en ? `${nights} ${nights===1?'Night':'Nights'}` : `${nights} ${nights===1?'ليلة':(nights<=10?'ليالٍ':'ليلة')}`;
       }
-      const subtotal = Number(room.price) * qty, discount = activePromo.percent > 0 ? Number((subtotal * activePromo.percent / 100).toFixed(2)) : 0;
+      const subtotal = getRoomTotalPriceForRange(room, document.getElementById('bkCheckIn').value, document.getElementById('bkCheckOut').value, qty);
+      const discount = activePromo.percent > 0 ? Number((subtotal * activePromo.percent / 100).toFixed(2)) : 0;
       const afterDisc = Math.max(0, subtotal - discount), vat = taxConfig.enabled ? afterDisc * 0.15 : 0, cityTax = taxConfig.enabled ? afterDisc * 0.025 : 0, total = afterDisc + vat + cityTax;
       document.getElementById('bkDiscountRow').classList.toggle('hidden', discount <= 0);
       document.getElementById('bkDiscountLabel').textContent = `-${discount.toFixed(2)} ${cur} (${activePromo.percent}%)`;
