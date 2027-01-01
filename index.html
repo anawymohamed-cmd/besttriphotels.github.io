@@ -1584,8 +1584,12 @@ function closeGalleryModal() {
         nights = Math.max(1, Math.ceil((d2 - d1) / 86400000) || 1); qty = nights;
         document.getElementById('bkNightsLabel').textContent = en ? `${nights} ${nights===1?'Night':'Nights'}` : `${nights} ${nights===1?'ليلة':(nights<=10?'ليالٍ':'ليلة')}`;
       }
-      const roomsMultiplier = typeof window.calculateRequiredRoomsCount === 'function' ? window.calculateRequiredRoomsCount() : 1;
-      const subtotal = getRoomTotalPriceForRange(room, document.getElementById('bkCheckIn').value, document.getElementById('bkCheckOut').value, qty) * roomsMultiplier;
+      const alloc = typeof window.getSmartRoomAllocation === 'function' ? window.getSmartRoomAllocation() : { roomsCount: 1, extraRoom: null };
+      const bkInVal = document.getElementById('bkCheckIn').value;
+      const bkOutVal = document.getElementById('bkCheckOut').value;
+      const primaryTotal = getRoomTotalPriceForRange(room, bkInVal, bkOutVal, qty) * alloc.roomsCount;
+      const extraTotal = alloc.extraRoom ? getRoomTotalPriceForRange(alloc.extraRoom, bkInVal, bkOutVal, qty) : 0;
+      const subtotal = primaryTotal + extraTotal;
       const discount = activePromo.percent > 0 ? Number((subtotal * activePromo.percent / 100).toFixed(2)) : 0;
       const afterDisc = Math.max(0, subtotal - discount), vat = taxConfig.enabled ? afterDisc * 0.15 : 0, cityTax = taxConfig.enabled ? afterDisc * 0.025 : 0, total = afterDisc + vat + cityTax;
       document.getElementById('bkDiscountRow').classList.toggle('hidden', discount <= 0);
@@ -1622,7 +1626,8 @@ function closeGalleryModal() {
         p_id: refId, p_branch_id: branchId, p_room_id: roomId, p_name: guestName, p_phone: guestPhone,
         p_adults: adults, p_children: children, p_check_in: checkIn, p_check_out: checkOut,
         p_notes: document.getElementById('bkNotes').value.trim(), p_promo_code: activePromo.code,
-        p_rooms_count: typeof window.calculateRequiredRoomsCount === 'function' ? window.calculateRequiredRoomsCount() : 1
+        p_rooms_count: window.requiredRoomsCount || 1,
+        p_extra_room_id: window.selectedExtraRoomId || ''
       });
       btn.disabled = false; btn.textContent = I18N[currentLang].bkSubmit;
       if (error || !res) { showToast(error?.message || 'Error', true); return; }
@@ -1636,7 +1641,7 @@ function closeGalleryModal() {
       document.getElementById('successBookingId').textContent = refId;
       document.getElementById('successSummary').innerHTML = en
         ? `<div><strong>Branch:</strong> ${esc(bName(branch))}</div><div><strong>Unit:</strong> ${esc(rTitle(room))}</div><div><strong>Guest:</strong> ${esc(guestName)} (${esc(guestPhone)})</div><div><strong>Dates:</strong> ${checkIn} to ${checkOut} (${durTxt})</div>${finalDisc > 0 ? `<div class="text-green-700"><strong>Discount:</strong> -${finalDisc.toFixed(2)} ${cur}</div>` : ''}<div><strong>Total:</strong> <span class="text-gold-600 font-bold">${finalTotal.toFixed(2)} ${cur}</span></div>`
-        : `<div><strong>الفرع:</strong> ${esc(branch.name)}</div><div><strong>الوحدة:</strong> ${esc(room.title)}${res.rooms_count > 1 ? ` (×${res.rooms_count} وحدات)` : ''}</div><div><strong>الضيف:</strong> ${esc(guestName)} (${esc(guestPhone)})</div><div><strong>من:</strong> ${checkIn} <strong>إلى:</strong> ${checkOut} (${durTxt})</div>${finalDisc > 0 ? `<div class="text-green-700"><strong>الخصم:</strong> -${finalDisc.toFixed(2)} ${cur}</div>` : ''}<div><strong>الإجمالي:</strong> <span class="text-gold-600 font-bold">${finalTotal.toFixed(2)} ${cur}</span> (الدفع عند الوصول)</div>`;
+        : `<div><strong>الفرع:</strong> ${esc(branch.name)}</div><div><strong>الوحدة:</strong> ${esc(room.title)}${res.extra_room_title ? ` + ${esc(res.extra_room_title)}` : (res.rooms_count > 1 ? ` (×${res.rooms_count} وحدات)` : '')}</div><div><strong>الضيف:</strong> ${esc(guestName)} (${esc(guestPhone)})</div><div><strong>من:</strong> ${checkIn} <strong>إلى:</strong> ${checkOut} (${durTxt})</div>${finalDisc > 0 ? `<div class="text-green-700"><strong>الخصم:</strong> -${finalDisc.toFixed(2)} ${cur}</div>` : ''}<div><strong>الإجمالي:</strong> <span class="text-gold-600 font-bold">${finalTotal.toFixed(2)} ${cur}</span> (الدفع عند الوصول)</div>`;
       document.getElementById('successWhatsappBtn').href = `https://wa.me/966547010115?text=${encodeURIComponent(en ? `Booking Ref: ${refId}\nBranch: ${bName(branch)}\nUnit: ${rTitle(room)}\nName: ${guestName}\nTotal: ${finalTotal.toFixed(2)} SAR` : `تأكيد حجز رقم ${refId}\nالفرع: ${branch.name}\nالشقة: ${room.title}\nالاسم: ${guestName}\nالإجمالي: ${finalTotal.toFixed(2)} ر.س`)}`;
       if (currentUser) await loadBookingsFromDB();
     }
@@ -4454,13 +4459,11 @@ async function deleteReview(id) {
   });
 })();
     // ضبط الحد الأقصى لعدد البالغين والأطفال تلقائياً حسب نوع وحجم الشقة
-// حساب عدد الغرف المطلوبة تلقائياً حسب عدد البالغين والأطفال وإخفاء نص السعة القصوى
-(function autoMultiplyRoomsByGuests() {
-  // إزالة نص السعة القصوى إن وجد
+// اختيار أصغر غرفة متاحة في نفس الفرع تلقائياً لتغطية عدد الأفراد الزائد بأقل تكلفة
+(function autoSmartExtraRoomByGuests() {
   const oldHint = document.getElementById('roomCapacityHint');
   if (oldHint) oldHint.remove();
 
-  // إرجاع قوائم البالغين والأطفال لخيارات واسعة (حتى 15 بالغ و 10 أطفال)
   function restoreWideGuestOptions() {
     const adultsSel = document.getElementById('bkAdults');
     const childrenSel = document.getElementById('bkChildren');
@@ -4483,97 +4486,114 @@ async function deleteReview(id) {
     }
   }
 
-  // تحديد سعة الغرفة الواحدة حسب نوعها
-    // تحديد سعة كل مسمى غرفة/شقة بشكل مستقل تماماً
-  function getSingleRoomCapacity(room) {
+  window.getSingleRoomCapacity = function(room) {
     if (!room) return { maxAdults: 3, maxChildren: 2 };
     const title = String(room.title || '').trim();
-
-    // 1. الجناح (جناح جونيور / جناح ملكي)
-    if (title.includes('جناح')) {
-      return { maxAdults: 3, maxChildren: 2 };
-    }
-
-    // 2. الاستوديو (بجميع صيغه: استوديو / استديو / اسديو)
-    if (title.includes('استوديو') || title.includes('استديو') || title.includes('اسديو')) {
-      return { maxAdults: 2, maxChildren: 1 };
-    }
-
-    // 3. غرفة مفردة / غرفة سرير مزدوج (بدون صالة)
-    if (title.includes('غرفة سرير') || title.includes('غرفه سرير')) {
-      return { maxAdults: 2, maxChildren: 1 };
-    }
-
-    // 4. شقة غرفة نوم واحدة وصالة
-    if (title.includes('غرفة نوم واحدة') || title.includes('غرفة وصالة')) {
-      return { maxAdults: 3, maxChildren: 2 };
-    }
-
-    // 5. شقة غرفتين بدون صالة
-    if (title.includes('غرفتين بدون صالة') || title.includes('غرفنتين بدون صالة')) {
-      return { maxAdults: 4, maxChildren: 2 };
-    }
-
-    // 6. شقة غرفتين نوم وصالة
-    if (title.includes('غرفتين')) {
-      return { maxAdults: 5, maxChildren: 2 };
-    }
-
-    // 7. شقة 3 غرف نوم وصالة
-    if (title.includes('3 غرف') || title.includes('ثلاث غرف')) {
-      return { maxAdults: 6, maxChildren: 3 };
-    }
-
-    // القيمة الافتراضية لأي مسمى جديد تضيفه مستقبلاً
+    if (title.includes('جناح')) return { maxAdults: 4, maxChildren: 2 };
+    if (title.includes('استوديو') || title.includes('استديو') || title.includes('اسديو')) return { maxAdults: 2, maxChildren: 1 };
+    if (title.includes('غرفة سرير') || title.includes('غرفه سرير')) return { maxAdults: 2, maxChildren: 1 };
+    if (title.includes('غرفة نوم واحدة') || title.includes('غرفة وصالة')) return { maxAdults: 3, maxChildren: 2 };
+    if (title.includes('غرفتين بدون صالة') || title.includes('غرفنتين بدون صالة')) return { maxAdults: 4, maxChildren: 2 };
+    if (title.includes('غرفتين')) return { maxAdults: 5, maxChildren: 3 };
+    if (title.includes('3 غرف') || title.includes('ثلاث غرف')) return { maxAdults: 7, maxChildren: 4 };
     return { maxAdults: 3, maxChildren: 2 };
-  }
-
-  // حساب عدد الغرف المطلوبة وتخزينه في window.requiredRoomsCount
-  window.calculateRequiredRoomsCount = function() {
-    const roomSel = document.getElementById('bkRoom');
-    const adults = Number(document.getElementById('bkAdults')?.value || 2);
-    const children = Number(document.getElementById('bkChildren')?.value || 0);
-    const room = (Array.isArray(roomsState) ? roomsState : []).find(r => r.id === roomSel?.value);
-    const cap = getSingleRoomCapacity(room);
-
-    const roomsForAdults = Math.ceil(adults / cap.maxAdults);
-    const roomsForChildren = cap.maxChildren > 0 ? Math.ceil(children / cap.maxChildren) : 1;
-    const reqRooms = Math.max(1, roomsForAdults, roomsForChildren);
-    window.requiredRoomsCount = reqRooms;
-
-    // تحديث عرض عدد الغرف المطلوبة بجانب المدة في ملخص السعر
-        // عرض عدد الوحدات المطلوبة بوضوح أعلى سطر "المدة:" داخل صندوق السعر
-    const modal = document.getElementById('bookingModal');
-    if (modal) {
-      let badgeEl = document.getElementById('autoRoomsCountBadge');
-      if (!badgeEl) {
-        const durationLabel = Array.from(modal.querySelectorAll('div, span')).find(
-          el => el.children.length === 0 && el.textContent.trim().startsWith('المدة:')
-        );
-        const durationRow = durationLabel ? durationLabel.parentElement : null;
-        if (durationRow && durationRow.parentElement) {
-          badgeEl = document.createElement('div');
-          badgeEl.id = 'autoRoomsCountBadge';
-          badgeEl.className = 'flex items-center justify-between text-xs font-extrabold text-amber-800 bg-amber-100/80 border border-amber-300 rounded-lg px-2.5 py-1.5 mb-2';
-          durationRow.parentElement.insertBefore(badgeEl, durationRow);
-        }
-      }
-      if (badgeEl) {
-        if (reqRooms > 1) {
-          badgeEl.style.display = 'flex';
-          badgeEl.innerHTML = `<span>عدد الوحدات المطلوبة للضيوف:</span><span>${reqRooms} ${reqRooms === 2 ? 'وحدتان (2)' : `وحدات (${reqRooms})`}</span>`;
-        } else {
-          badgeEl.style.display = 'none';
-        }
-      }
-    }
-    return reqRooms;
   };
 
+  // حساب الخطة المثلى: إما غرفة إضافية أصغر متاحة أو مضاعفة نفس الغرفة
+  window.getSmartRoomAllocation = function() {
+    const brId = document.getElementById('bkBranch')?.value;
+    const roomId = document.getElementById('bkRoom')?.value;
+    const bkIn = document.getElementById('bkCheckIn')?.value;
+    const bkOut = document.getElementById('bkCheckOut')?.value;
+    const adults = Number(document.getElementById('bkAdults')?.value || 2);
+    const children = Number(document.getElementById('bkChildren')?.value || 0);
+
+    const primaryRoom = (Array.isArray(roomsState) ? roomsState : []).find(r => r.id === roomId);
+    if (!primaryRoom) return { roomsCount: 1, extraRoom: null };
+
+    const cap = window.getSingleRoomCapacity(primaryRoom);
+    const extraAdults = Math.max(0, adults - cap.maxAdults);
+    const extraChildren = Math.max(0, children - cap.maxChildren);
+
+    // إذا كانت الغرفة المختارة تكفي جميع الضيوف
+    if (extraAdults === 0 && extraChildren === 0) {
+      window.selectedExtraRoomId = '';
+      window.requiredRoomsCount = 1;
+      updateAllocationBadge(1, null);
+      return { roomsCount: 1, extraRoom: null };
+    }
+
+    // البحث في نفس الفرع عن أرخص/أصغر غرفة متاحة تكفي الأفراد الزائدين
+    const branchRooms = roomsState.filter(r => (r.branchId || r.branch_id) === brId);
+    const candidates = branchRooms
+      .map(r => {
+        const avail = typeof getRoomAvailableUnitsForRange === 'function' ? getRoomAvailableUnitsForRange(r, bkIn, bkOut) : 1;
+        const neededAvail = r.id === primaryRoom.id ? 2 : 1; // إذا كانت نفس الغرفة نحتاج وحدتين متاحتين
+        const rCap = window.getSingleRoomCapacity(r);
+        const price = typeof getRoomTotalPriceForRange === 'function' ? getRoomTotalPriceForRange(r, bkIn, bkOut, 1) : Number(r.price || 0);
+        return { room: r, avail, neededAvail, cap: rCap, price };
+      })
+      .filter(c => c.avail >= c.neededAvail && c.cap.maxAdults >= extraAdults && c.cap.maxChildren >= extraChildren)
+      .sort((a, b) => a.price - b.price);
+
+    if (candidates.length > 0) {
+      const best = candidates[0];
+      if (best.room.id === primaryRoom.id) {
+        window.selectedExtraRoomId = '';
+        window.requiredRoomsCount = 2;
+        updateAllocationBadge(2, null);
+        return { roomsCount: 2, extraRoom: null };
+      } else {
+        window.selectedExtraRoomId = best.room.id;
+        window.requiredRoomsCount = 1;
+        updateAllocationBadge(1, best.room);
+        return { roomsCount: 1, extraRoom: best.room };
+      }
+    }
+
+    // في حال عدم توفر غرفة أصغر، نضاعف نفس الغرفة
+    const roomsForAdults = Math.ceil(adults / cap.maxAdults);
+    const roomsForChildren = cap.maxChildren > 0 ? Math.ceil(children / cap.maxChildren) : 1;
+    const reqRooms = Math.max(2, roomsForAdults, roomsForChildren);
+    window.selectedExtraRoomId = '';
+    window.requiredRoomsCount = reqRooms;
+    updateAllocationBadge(reqRooms, null);
+    return { roomsCount: reqRooms, extraRoom: null };
+  };
+
+  function updateAllocationBadge(roomsCount, extraRoom) {
+    const modal = document.getElementById('bookingModal');
+    if (!modal) return;
+    let badgeEl = document.getElementById('autoRoomsCountBadge');
+    if (!badgeEl) {
+      const durationLabel = Array.from(modal.querySelectorAll('div, span')).find(
+        el => el.children.length === 0 && el.textContent.trim().startsWith('المدة:')
+      );
+      const durationRow = durationLabel ? durationLabel.parentElement : null;
+      if (durationRow && durationRow.parentElement) {
+        badgeEl = document.createElement('div');
+        badgeEl.id = 'autoRoomsCountBadge';
+        badgeEl.className = 'flex items-center justify-between text-xs font-extrabold text-amber-800 bg-amber-100/80 border border-amber-300 rounded-lg px-2.5 py-1.5 mb-2';
+        durationRow.parentElement.insertBefore(badgeEl, durationRow);
+      }
+    }
+    if (!badgeEl) return;
+
+    if (extraRoom) {
+      badgeEl.style.display = 'flex';
+      badgeEl.innerHTML = `<span>إضافة تلقائية للعدد الزائد:</span><span>+ ${esc(extraRoom.title)}</span>`;
+    } else if (roomsCount > 1) {
+      badgeEl.style.display = 'flex';
+      badgeEl.innerHTML = `<span>عدد الوحدات المطلوبة للضيوف:</span><span>${roomsCount} وحدات</span>`;
+    } else {
+      badgeEl.style.display = 'none';
+    }
+  }
+
   document.addEventListener('change', (e) => {
-    if (e.target && ['bkAdults', 'bkChildren', 'bkRoom', 'bkBranch'].includes(e.target.id)) {
+    if (e.target && ['bkAdults', 'bkChildren', 'bkRoom', 'bkBranch', 'bkCheckIn', 'bkCheckOut'].includes(e.target.id)) {
       restoreWideGuestOptions();
-      window.calculateRequiredRoomsCount();
+      window.getSmartRoomAllocation();
       if (typeof recalculateBooking === 'function') recalculateBooking();
     }
   });
@@ -4583,7 +4603,7 @@ async function deleteReview(id) {
     new MutationObserver(() => {
       if (!modal.classList.contains('hidden')) {
         restoreWideGuestOptions();
-        window.calculateRequiredRoomsCount();
+        window.getSmartRoomAllocation();
         if (typeof recalculateBooking === 'function') recalculateBooking();
       }
     }).observe(modal, { attributes: true, attributeFilter: ['class'] });
