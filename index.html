@@ -4704,6 +4704,92 @@ async function deleteReview(id) {
     injectMapButtons();
   }, 800);
 })();
+    // إضافة حقل وقت الوصول المتوقع وأزرار الطلبات السريعة في نافذة الحجز
+(function setupArrivalTimeAndQuickRequests() {
+  const arrivalOptions = [
+    { val: '', label: 'غير محدد (الدخول المعتاد 4:00 عصراً)' },
+    { val: '02:00 ظهراً - 04:00 عصراً', label: '02:00 ظهراً - 04:00 عصراً' },
+    { val: '04:00 عصراً - 08:00 مساءً', label: '04:00 عصراً - 08:00 مساءً' },
+    { val: '08:00 مساءً - 12:00 منتصف الليل', label: '08:00 مساءً - 12:00 منتصف الليل' },
+    { val: 'بعد منتصف الليل (وصول متأخر)', label: 'بعد منتصف الليل (وصول متأخر)' }
+  ];
+
+  const quickTags = [
+    'طابق مرتفع',
+    'طابق أرضي',
+    'سرير أطفال',
+    'دخول مبكر',
+    'غرفة هادئة'
+  ];
+
+  function injectFields() {
+    const notesEl = document.getElementById('bkNotes');
+    if (!notesEl || document.getElementById('arrivalAndRequestsBox')) return;
+
+    const wrapper = document.createElement('div');
+    wrapper.id = 'arrivalAndRequestsBox';
+    wrapper.className = 'space-y-3 mb-3 p-3 rounded-xl bg-sand border border-gray-200';
+
+    wrapper.innerHTML = `
+      <div>
+        <label for="bkArrivalTime" class="block text-xs font-extrabold text-navy-900 mb-1">🕒 وقت الوصول المتوقع</label>
+        <select id="bkArrivalTime" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-navy-900 outline-none focus:border-gold-500">
+          ${arrivalOptions.map(o => `<option value="${o.val}">${o.label}</option>`).join('')}
+        </select>
+      </div>
+      <div>
+        <div class="text-xs font-extrabold text-navy-900 mb-1.5">✨ طلبات سريعة (اختياري)</div>
+        <div class="flex flex-wrap gap-1.5" id="quickRequestChips">
+          ${quickTags.map(tag => `
+            <button type="button" data-req-tag="${tag}" class="px-2.5 py-1 rounded-lg border border-gray-300 bg-white text-gray-700 hover:border-gold-500 text-[11px] font-bold transition">
+              + ${tag}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+
+    // إدراج الحقول فوق حقل الملاحظات مباشرة
+    const targetContainer = notesEl.closest('div') || notesEl.parentElement;
+    targetContainer.parentElement.insertBefore(wrapper, targetContainer);
+
+    // تفعيل اختيار وإلغاء اختيار أزرار الطلبات السريعة
+    wrapper.querySelectorAll('[data-req-tag]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('selected-req');
+        const isSel = btn.classList.contains('selected-req');
+        btn.className = isSel
+          ? 'px-2.5 py-1 rounded-lg border border-navy-900 bg-navy-900 text-gold-400 text-[11px] font-extrabold transition selected-req'
+          : 'px-2.5 py-1 rounded-lg border border-gray-300 bg-white text-gray-700 hover:border-gold-500 text-[11px] font-bold transition';
+      });
+    });
+  }
+
+  // دمج وقت الوصول والطلبات المختارة داخل حقل الملاحظات تلقائياً لحظة إرسال الحجز
+  document.addEventListener('submit', e => {
+    const form = e.target;
+    const notesEl = document.getElementById('bkNotes');
+    if (!notesEl || !form.contains(notesEl)) return;
+
+    const arrivalVal = document.getElementById('bkArrivalTime')?.value || '';
+    const selectedTags = Array.from(document.querySelectorAll('#quickRequestChips .selected-req'))
+      .map(b => b.dataset.reqTag);
+
+    const extras = [];
+    if (arrivalVal) extras.push(`وقت الوصول: ${arrivalVal}`);
+    if (selectedTags.length) extras.push(`طلبات: ${selectedTags.join('، ')}`);
+
+    if (extras.length) {
+      const currentNotes = notesEl.value.trim();
+      const prefix = `[${extras.join(' | ')}]`;
+      if (!currentNotes.startsWith('[')) {
+        notesEl.value = currentNotes ? `${prefix} - ${currentNotes}` : prefix;
+      }
+    }
+  }, true);
+
+  setInterval(injectFields, 700);
+})();
 
 </script>
 </body>
