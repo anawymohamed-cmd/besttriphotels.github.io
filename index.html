@@ -2725,6 +2725,12 @@
        alertBox.classList.add('hidden');
      }
    }
+      const guestVisitsMap = {};
+   bookingsState.forEach(bk => {
+     if (bk.status === 'cancelled') return;
+     const pKey = String(bk.phone || '').replace(/\D/g, '').slice(-9);
+     if (pKey.length >= 8) guestVisitsMap[pKey] = (guestVisitsMap[pKey] || 0) + 1;
+   });
       const statusBadge = { pending: 'bg-amber-100 text-amber-800', confirmed: 'bg-green-100 text-green-800', checked_in: 'bg-blue-100 text-blue-800', cancelled: 'bg-red-100 text-red-800' };
       const adminBody = document.getElementById('adminTableBody');
       if (!adminBody) return;
@@ -2733,9 +2739,14 @@
         const guestPhoneClean = b.phone.replace(/^0/, '966'), guestsLabel = `${b.adults || 2} بالغين` + (b.children ? ` • ${b.children} أطفال` : '');
         const dur = isMonthlyBranch(b.branchId) ? `${Math.max(1, Math.round(b.nights / 30))} شهر (${b.nights} ليلة)` : `${b.nights} ليالٍ`;
         const waConfirm = encodeURIComponent(`مرحباً ${b.name}، نؤكد لكم حجزكم رقم ${b.id} في ${branch.name} بتاريخ ${b.checkIn}. نتمنى لكم إقامة سعيدة.`);
+        const phoneKey = String(b.phone || '').replace(/\D/g, '').slice(-9);
+     const visitCount = guestVisitsMap[phoneKey] || 1;
+     const vipBadge = visitCount >= 2
+       ? `<span class="inline-flex items-center gap-1 mr-1 px-2 py-0.5 rounded-full bg-gold-100 text-gold-600 border border-gold-500/40 text-[10px] font-extrabold">⭐ عميل متكرر (${visitCount})</span>`
+       : '';
         return `<tr class="hover:bg-sand/60">
           <td class="p-4 font-bold text-navy-900"><div>${esc(b.id)}</div>${b.promoCode ? `<div class="text-[10px] text-green-700 mt-0.5">خصم: ${esc(b.promoCode)}</div>` : ''}</td>
-          <td class="p-4"><div class="font-bold">${esc(b.name)}</div><div class="text-gray-500" dir="ltr">${esc(b.phone)}</div><div class="text-[11px] text-navy-700 font-semibold mt-0.5">${guestsLabel}</div>${b.notes ? `<div class="text-[11px] text-amber-700 mt-0.5">ملاحظة: ${esc(b.notes)}</div>` : ''}</td>
+          <td class="p-4"><div class="font-bold flex flex-wrap items-center gap-1">${esc(b.name)}${vipBadge}</div><div class="text-gray-500" dir="ltr">${esc(b.phone)}</div><div class="text-[11px] text-navy-700 font-semibold mt-0.5">${guestsLabel}</div>${b.notes ? `<div class="text-[11px] text-amber-700 mt-0.5">ملاحظة: ${esc(b.notes)}</div>` : ''}</td>
           <td class="p-4"><div class="font-bold">${esc(branch.name)}</div><div class="text-gray-500">${esc(room.title)}</div></td>
           <td class="p-4"><div>دخول: <strong>${b.checkIn}</strong></div><div>خروج: <strong>${b.checkOut}</strong> (${dur})</div></td>
           <td class="p-4 font-extrabold text-gold-600">${Number(b.total).toFixed(2)} ر.س</td>
