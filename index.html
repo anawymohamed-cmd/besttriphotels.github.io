@@ -904,6 +904,41 @@
     </div>
   </div>
 
+  <div id="adminEditBookingModal" dir="rtl" class="fixed inset-0 z-[9999] hidden bg-navy-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto" onclick="if(event.target===this) closeAdminEditBookingModal()">
+<div class="bg-white rounded-2xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl relative my-auto max-h-[92dvh] overflow-y-auto">
+<button type="button" onclick="closeAdminEditBookingModal()" class="absolute top-3.5 end-3.5 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-xs">✕</button>
+<div class="pe-10 mb-4">
+<div class="text-xs font-bold text-gold-600">تعديل إداري</div>
+<h3 class="text-lg font-extrabold text-navy-900">تعديل الحجز <span id="admEditIdLbl" class="font-mono text-sm text-amber-700" dir="ltr"></span></h3>
+</div>
+<form onsubmit="saveAdminBookingEdit(event)" class="space-y-3 text-xs">
+<input type="hidden" id="admEditId" />
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div><label class="block font-bold text-gray-600 mb-1">اسم الضيف</label><input type="text" id="admEditName" required class="w-full rounded-xl border border-gray-300 px-3 py-2 font-bold" /></div>
+<div><label class="block font-bold text-gray-600 mb-1">رقم الجوال</label><input type="tel" id="admEditPhone" required dir="ltr" class="w-full rounded-xl border border-gray-300 px-3 py-2 font-bold" /></div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div><label class="block font-bold text-gray-600 mb-1">الفرع</label><select id="admEditBranch" onchange="syncAdminEditRooms()" class="w-full rounded-xl border border-gray-300 px-3 py-2 font-bold bg-gray-50"></select></div>
+<div><label class="block font-bold text-gray-600 mb-1">الشقة / الوحدة</label><select id="admEditRoom" class="w-full rounded-xl border border-gray-300 px-3 py-2 font-bold bg-gray-50"></select></div>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div class="min-w-0"><label class="block font-bold text-gray-600 mb-1">الدخول</label><input type="date" id="admEditIn" required class="w-full min-w-0 box-border rounded-xl border border-gray-300 px-3 py-2 font-semibold" /></div>
+<div class="min-w-0"><label class="block font-bold text-gray-600 mb-1">الخروج</label><input type="date" id="admEditOut" required class="w-full min-w-0 box-border rounded-xl border border-gray-300 px-3 py-2 font-semibold" /></div>
+</div>
+<div class="grid grid-cols-3 gap-2">
+<div><label class="block font-bold text-gray-600 mb-1">البالغين</label><input type="number" id="admEditAdults" min="1" class="w-full rounded-xl border border-gray-300 px-3 py-2 font-bold" /></div>
+<div><label class="block font-bold text-gray-600 mb-1">الأطفال</label><input type="number" id="admEditChildren" min="0" class="w-full rounded-xl border border-gray-300 px-3 py-2 font-bold" /></div>
+<div><label class="block font-bold text-gray-600 mb-1">الإجمالي (ر.س)</label><input type="number" id="admEditTotal" step="0.01" min="0" required class="w-full rounded-xl border border-gray-300 px-3 py-2 font-bold text-gold-600" /></div>
+</div>
+<button type="button" onclick="recalcAdminEditTotal()" class="w-full py-2 rounded-xl bg-gold-100 hover:bg-gold-500/30 text-navy-900 font-bold text-[11px]">↻ إعادة حساب الإجمالي تلقائياً حسب التواريخ والشقة</button>
+<div><label class="block font-bold text-gray-600 mb-1">ملاحظات</label><input type="text" id="admEditNotes" class="w-full rounded-xl border border-gray-300 px-3 py-2" /></div>
+<div class="flex gap-2 pt-2">
+<button type="submit" id="admEditSaveBtn" class="flex-1 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold">حفظ التعديلات</button>
+<button type="button" onclick="closeAdminEditBookingModal()" class="px-4 py-2.5 rounded-xl bg-gray-100 text-gray-700 font-bold">إلغاء</button>
+</div>
+</form>
+</div>
+</div>
   <!-- ==================== نافذة إضافة تقييم للعميل ==================== -->
   <div id="reviewModal" class="fixed inset-0 z-[60] hidden bg-navy-950/85 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closeReviewModal()">
     <form onsubmit="submitGuestReview(event)" class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative my-8 space-y-3">
@@ -950,6 +985,12 @@
         <button type="button" onclick="closeBookingChat()" class="w-9 h-9 rounded-full bg-white/10 active:bg-white/25 text-white text-sm font-bold flex items-center justify-center">✕</button>
       </div>
       <div id="chatMessagesBox" class="flex-1 p-4 overflow-y-auto space-y-3 bg-sand text-xs"></div>
+      <div id="adminChatQuickReplies" class="hidden px-3 py-2 bg-gray-50 border-t border-gray-200 flex gap-1.5 overflow-x-auto shrink-0">
+     <button type="button" onclick="insertAdminQuickReply('location')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-blue-50 text-[#0071c2] border border-blue-200 text-[11px] font-bold">📍 اللوكيشن</button>
+     <button type="button" onclick="insertAdminQuickReply('confirm')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-green-50 text-green-800 border border-green-200 text-[11px] font-bold">✅ تأكيد الحجز</button>
+     <button type="button" onclick="insertAdminQuickReply('checkin')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-gold-100 text-navy-900 border border-gold-500/30 text-[11px] font-bold">🔑 أوقات الدخول</button>
+     <button type="button" onclick="insertAdminQuickReply('parking')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-white text-navy-900 border border-gray-200 text-[11px] font-bold">🚗 المواقف والخدمات</button>
+   </div>
       <form onsubmit="sendBookingChatMessage(event)" class="p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] bg-white border-t border-gray-200 flex gap-2 shrink-0">
         <input type="text" id="chatInputText" required placeholder="اكتب رسالتك لمكان الإقامة..." class="flex-1 rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm focus:outline-none focus:border-gold-500" />
         <button type="submit" id="chatSendBtn" class="px-5 py-2.5 rounded-xl bg-gold-500 active:bg-gold-600 text-navy-950 font-extrabold text-xs shrink-0 transition">إرسال</button>
@@ -2645,11 +2686,76 @@
           <td class="p-4"><div>دخول: <strong>${b.checkIn}</strong></div><div>خروج: <strong>${b.checkOut}</strong> (${dur})</div></td>
           <td class="p-4 font-extrabold text-gold-600">${Number(b.total).toFixed(2)} ر.س</td>
           <td class="p-4"><select onchange="updateBookingStatus('${b.id}', this.value)" class="px-2.5 py-1.5 rounded-lg font-bold text-[11px] ${statusBadge[b.status] || statusBadge.pending} border-0 cursor-pointer"><option value="pending" ${b.status === 'pending' ? 'selected' : ''}>بانتظار التأكيد</option><option value="confirmed" ${b.status === 'confirmed' ? 'selected' : ''}>مؤكد</option><option value="checked_in" ${b.status === 'checked_in' ? 'selected' : ''}>تم تسجيل الدخول</option><option value="cancelled" ${b.status === 'cancelled' ? 'selected' : ''}>ملغي</option></select></td>
-          <td class="p-4"><div class="flex flex-wrap items-center gap-1.5"><button onclick="printBookingInvoice('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-navy-900 text-white font-bold text-[11px] hover:bg-navy-800">فاتورة</button><a href="https://wa.me/${guestPhoneClean}?text=${waConfirm}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-green-600 text-white font-bold text-[11px] hover:bg-green-700">واتساب</a>${staffProfile.isSuper ? `<button onclick="deleteBooking('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold text-[11px] hover:bg-red-100">حذف</button>` : ''}</div></td>
+          <td class="p-4"><div class="flex flex-wrap items-center gap-1.5"><button onclick="openAdminEditBookingModal('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 font-bold text-[11px] hover:bg-amber-200">✏️ تعديل</button><button onclick="printBookingInvoice('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-navy-900 text-white font-bold text-[11px] hover:bg-navy-800">فاتورة</button><a href="https://wa.me/${guestPhoneClean}?text=${waConfirm}" target="_blank" class="px-2.5 py-1.5 rounded-lg bg-green-600 text-white font-bold text-[11px] hover:bg-green-700">واتساب</a>${staffProfile.isSuper ? `<button onclick="deleteBooking('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold text-[11px] hover:bg-red-100">حذف</button>` : ''}</div></td>
         </tr>`;
       }).join('') : `<tr><td colspan="7" class="p-8 text-center text-gray-400">لا توجد حجوزات مطابقة</td></tr>`;
     }
 
+    function openAdminEditBookingModal(id) {
+   const b = bookingsState.find(x => x.id === id);
+   if (!b) return;
+   document.getElementById('admEditId').value = b.id;
+   document.getElementById('admEditIdLbl').textContent = b.id;
+   document.getElementById('admEditName').value = b.name || '';
+   document.getElementById('admEditPhone').value = b.phone || '';
+   const brSel = document.getElementById('admEditBranch');
+   brSel.innerHTML = BRANCHES.map(br => `<option value="${br.id}">${esc(br.name)}</option>`).join('');
+   brSel.value = b.branchId;
+   brSel.disabled = !staffProfile.isSuper;
+   syncAdminEditRooms(b.roomId);
+   document.getElementById('admEditIn').value = b.checkIn;
+   document.getElementById('admEditOut').value = b.checkOut;
+   document.getElementById('admEditAdults').value = b.adults || 2;
+   document.getElementById('admEditChildren').value = b.children || 0;
+   document.getElementById('admEditTotal').value = Number(b.total || 0).toFixed(2);
+   document.getElementById('admEditNotes').value = b.notes || '';
+   document.getElementById('adminEditBookingModal').classList.remove('hidden');
+ }
+ function closeAdminEditBookingModal() { document.getElementById('adminEditBookingModal').classList.add('hidden'); }
+ function syncAdminEditRooms(preferredId = null) {
+   const brId = document.getElementById('admEditBranch').value;
+   const rmSel = document.getElementById('admEditRoom');
+   const list = roomsState.filter(r => r.branchId === brId);
+   rmSel.innerHTML = list.map(r => `<option value="${r.id}">${esc(r.title)}</option>`).join('');
+   if (preferredId && list.some(r => r.id === preferredId)) rmSel.value = preferredId;
+ }
+ function recalcAdminEditTotal() {
+   const brId = document.getElementById('admEditBranch').value, rmId = document.getElementById('admEditRoom').value;
+   const cIn = document.getElementById('admEditIn').value, cOut = document.getElementById('admEditOut').value;
+   const room = roomsState.find(r => r.id === rmId); if (!room || !cIn || !cOut) return;
+   const nights = Math.max(1, Math.ceil((new Date(cOut + 'T00:00:00') - new Date(cIn + 'T00:00:00')) / 86400000) || 1);
+   const qty = isMonthlyBranch(brId) ? Math.max(1, Math.round(nights / 30)) : nights;
+   const sub = getRoomTotalPriceForRange(room, cIn, cOut, qty);
+   const tot = taxConfig.enabled ? sub * 1.175 : sub;
+   document.getElementById('admEditTotal').value = tot.toFixed(2);
+ }
+ async function saveAdminBookingEdit(e) {
+   e.preventDefault();
+   const id = document.getElementById('admEditId').value, btn = document.getElementById('admEditSaveBtn');
+   const brId = document.getElementById('admEditBranch').value, rmId = document.getElementById('admEditRoom').value;
+   const cIn = document.getElementById('admEditIn').value, cOut = document.getElementById('admEditOut').value;
+   if (cOut <= cIn) { showToast('تاريخ الخروج يجب أن يكون بعد الدخول', true); return; }
+   const nights = Math.max(1, Math.ceil((new Date(cOut + 'T00:00:00') - new Date(cIn + 'T00:00:00')) / 86400000));
+   const room = roomsState.find(r => r.id === rmId);
+   const payload = {
+     name: document.getElementById('admEditName').value.trim(),
+     phone: document.getElementById('admEditPhone').value.trim(),
+     branch_id: brId, room_id: rmId, room_title: room?.title || '',
+     check_in: cIn, check_out: cOut, nights,
+     adults: Number(document.getElementById('admEditAdults').value || 2),
+     children: Number(document.getElementById('admEditChildren').value || 0),
+     total: Number(document.getElementById('admEditTotal').value || 0),
+     notes: document.getElementById('admEditNotes').value.trim()
+   };
+   btn.disabled = true;
+   const { error } = await sb.from('bookings').update(payload).eq('id', id);
+   btn.disabled = false;
+   if (error) { showToast(error.message, true); return; }
+   closeAdminEditBookingModal();
+   await loadBookingsFromDB();
+   await logAudit('تعديل حجز إداري', `${id} | ${payload.name} | ${cIn} → ${cOut}`);
+   showToast('تم حفظ تعديلات الحجز ✓');
+ }
     async function exportBookingsCSV() {
       const list = getFilteredBookings();
       if (!list.length) { showToast('لا توجد حجوزات لتصديرها', true); return; }
@@ -2995,6 +3101,7 @@
 
         document.getElementById('chatModalTitle').textContent = role === 'admin' ? `محادثة الضيف (${senderName || bookingId})` : 'محادثة مكان الإقامة';
         document.getElementById('chatModalSub').textContent = `Ref: ${bookingId}`;
+        document.getElementById('adminChatQuickReplies')?.classList.toggle('hidden', role !== 'admin');
         chatModal.classList.remove('hidden');
         syncFloatingWa();
 
@@ -3002,6 +3109,29 @@
         subscribeToBookingChat(bookingId);
       };
 
+      window.insertAdminQuickReply = function(type) {
+     const input = document.getElementById('chatInputText');
+     if (!input) return;
+     const bk = (typeof bookingsState !== 'undefined') ? bookingsState.find(x => x.id === currentChatBookingId) : null;
+     const branch = bk ? BRANCHES.find(b => b.id === bk.branchId) : null;
+     const maps = {
+       paris: 'https://maps.app.goo.gl/yZhUiKA8z6bzeRCx8',
+       andalus: 'https://maps.app.goo.gl/cB3ViH3T4VHms4Mv5',
+       milano: 'https://maps.app.goo.gl/zxK6HZsJrcyXyutg9',
+       marsilia: 'https://maps.app.goo.gl/jj9Ue7ash6XkRHoi9',
+       valencia: 'https://maps.app.goo.gl/5fA7Wt6eaGsEXoDc7',
+       cityzone: 'https://maps.app.goo.gl/UZWyUkvr1w9wYjRZ7',
+       istanbul: 'https://maps.app.goo.gl/NtvWieQGL1DmHZrv8'
+     };
+     const replies = {
+       location: `موقع ${branch ? branch.name : 'الفندق'} على خرائط قوقل: ${maps[bk?.branchId] || maps.paris}`,
+       confirm: `مرحباً ${bk?.name || 'ضيفنا العزيز'}، تم تأكيد حجزكم رقم ${currentChatBookingId} في فنادق بيست تريب ونتشرف باستقبالكم! يرجى إبراز أصل الهوية عند الوصول.`,
+       checkin: 'يبدأ تسجيل الوصول من الساعة 03:00 مساءً وتسجيل المغادرة حتى 12:00 ظهراً، ومكتب الاستقبال يعمل 24 ساعة في خدمتكم.',
+       parking: 'تتوفر مواقف مجانية خاصة بالنزلاء في الفرع، مع واي فاي فائق السرعة ودخول ذكي.'
+     };
+     input.value = replies[type] || '';
+     input.focus();
+   };
       window.closeBookingChat = function() {
         const chatModal = document.getElementById('bookingChatModal');
         if (chatModal) chatModal.classList.add('hidden');
