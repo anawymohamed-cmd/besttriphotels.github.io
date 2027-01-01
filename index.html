@@ -2049,7 +2049,7 @@ async function renderBookingStyleCalendar(forcedBranchId = null) {
       const units = rec ? Number(rec.units_count) : defaultUnits;
       const cellBg = units === 0 ? 'bg-red-50 text-red-700' : 'bg-white text-navy-900';
       html += `<td class="p-1 border-l border-gray-200 ${cellBg}">
-        <input type="number" min="0" value="${units}" onchange="updateSingleCell('${room.id}', '${d.dateStr}', this.value, null)" class="w-12 text-center font-extrabold border border-gray-300 rounded py-1 focus:border-[#0071c2] outline-none ${cellBg}" />
+        <input type="text" inputmode="numeric" dir="ltr" lang="en" value="${units}" onchange="updateSingleCell('${room.id}', '${d.dateStr}', this.value, null)" class="w-12 text-center font-extrabold border border-gray-300 rounded py-1 focus:border-[#0071c2] outline-none ${cellBg}" />
       </td>`;
     });
     html += `</tr>`;
@@ -2078,7 +2078,7 @@ async function renderBookingStyleCalendar(forcedBranchId = null) {
       const cellBg = units === 0 ? 'bg-red-50/70 text-red-700' : 'bg-white text-navy-900';
       html += `<td class="p-1 border-l border-gray-200 ${cellBg}">
         <div class="text-[9px] text-gray-400">SAR</div>
-        <input type="number" min="1" step="0.5" value="${price}" onchange="updateSingleCell('${room.id}', '${d.dateStr}', null, this.value)" class="w-14 text-center font-bold border border-gray-200 rounded py-0.5 text-xs focus:border-[#0071c2] outline-none ${cellBg}" />
+        <input type="text" inputmode="decimal" dir="ltr" lang="en" value="${price}" onchange="updateSingleCell('${room.id}', '${d.dateStr}', null, this.value)" class="w-14 text-center font-bold border border-gray-200 rounded py-0.5 text-xs focus:border-[#0071c2] outline-none ${cellBg}" />
       </td>`;
     });
     html += `</tr>`;
