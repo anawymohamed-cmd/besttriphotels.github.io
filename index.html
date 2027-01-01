@@ -4621,18 +4621,19 @@ async function deleteReview(id) {
 })();
     // إضافة روابط مشاركة Google Maps المباشرة لكل فرع من الفروع الـ 7
 (function injectHotelLocationOnly() {
+  const base = 'https://goo.gl';
   const branchMaps = {
-    paris: 'https://goo.gl',
-    andalus: 'https://goo.gl',
-    milano: 'https://goo.gl',
-    marseille: 'https://goo.gl',
-    valencia: 'https://goo.gl',
-    cityzone: 'https://goo.gl',
-    istanbul: 'https://goo.gl'
+    paris: base + 'yZhUiKA8z6bzeRCx8',
+    andalus: base + 'cB3ViH3T4VHms4Mv5',
+    milano: base + 'zxK6HZsJrcyXyutg9',
+    marseille: base + 'jj9Ue7ash6XkRHoi9',
+    valencia: base + '5fA7Wt6eaGsEXoDc7',
+    cityzone: base + 'UZWyUkvr1w9wYjRZ7',
+    istanbul: base + 'NtvWieQGL1DmHZrv8'
   };
 
   function getBranchMapUrl(branchId) {
-    return branchMaps[branchId] || 'https://goo.gl';
+    return branchMaps[branchId] || (base + 'yZhUiKA8z6bzeRCx8');
   }
 
   // 1. زر اللوكيشن داخل نافذة الحجز تحت اختيار الفرع
@@ -4656,7 +4657,6 @@ async function deleteReview(id) {
   function injectMapButtons() {
     if (!Array.isArray(BRANCHES)) return;
 
-    // في شاشة تأكيد الحجز
     const successBox = document.getElementById('bookingSuccess') || document.getElementById('bookingModal');
     if (successBox && !successBox.classList.contains('hidden')) {
       const brId = document.getElementById('bkBranch')?.value;
@@ -4675,7 +4675,6 @@ async function deleteReview(id) {
       }
     }
 
-    // في بطاقات الفروع بالصفحة الرئيسية
     document.querySelectorAll('[data-branch-card], article, .rounded-2xl').forEach(card => {
       if (card.dataset.mapInjected) return;
       const heading = card.querySelector('h3, h4');
