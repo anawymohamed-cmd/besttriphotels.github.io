@@ -4619,6 +4619,90 @@ async function deleteReview(id) {
     }).observe(modal, { attributes: true, attributeFilter: ['class'] });
   }
 })();
+    // إضافة روابط مشاركة Google Maps المباشرة لكل فرع من الفروع الـ 7
+(function injectHotelLocationOnly() {
+  const branchMaps = {
+    paris: 'https://goo.gl',
+    andalus: 'https://goo.gl',
+    milano: 'https://goo.gl',
+    marseille: 'https://goo.gl',
+    valencia: 'https://goo.gl',
+    cityzone: 'https://goo.gl',
+    istanbul: 'https://goo.gl'
+  };
+
+  function getBranchMapUrl(branchId) {
+    return branchMaps[branchId] || 'https://goo.gl';
+  }
+
+  // 1. زر اللوكيشن داخل نافذة الحجز تحت اختيار الفرع
+  function updateBookingModalMapLink() {
+    const brSel = document.getElementById('bkBranch');
+    if (!brSel || !brSel.parentElement) return;
+    let linkEl = document.getElementById('bkBranchMapOnlyLink');
+    if (!linkEl) {
+      linkEl = document.createElement('a');
+      linkEl.id = 'bkBranchMapOnlyLink';
+      linkEl.target = '_blank';
+      linkEl.rel = 'noopener';
+      linkEl.className = 'inline-flex items-center gap-1 mt-1.5 text-xs font-extrabold text-[#0071c2] hover:underline';
+      brSel.parentElement.appendChild(linkEl);
+    }
+    linkEl.href = getBranchMapUrl(brSel.value);
+    linkEl.textContent = '📍 لوكيشن الفندق على خرائط قوقل ↗';
+  }
+
+  // 2. زر اللوكيشن في بطاقات الفروع وشاشة تأكيد الحجز
+  function injectMapButtons() {
+    if (!Array.isArray(BRANCHES)) return;
+
+    // في شاشة تأكيد الحجز
+    const successBox = document.getElementById('bookingSuccess') || document.getElementById('bookingModal');
+    if (successBox && !successBox.classList.contains('hidden')) {
+      const brId = document.getElementById('bkBranch')?.value;
+      if (brId && !document.getElementById('successMapBtn')) {
+        const waBtn = Array.from(successBox.querySelectorAll('a')).find(a => a.href && a.href.includes('wa.me'));
+        if (waBtn && waBtn.parentElement) {
+          const mapBtn = document.createElement('a');
+          mapBtn.id = 'successMapBtn';
+          mapBtn.href = getBranchMapUrl(brId);
+          mapBtn.target = '_blank';
+          mapBtn.rel = 'noopener';
+          mapBtn.className = 'inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0071c2] hover:bg-[#005999] text-white text-xs font-extrabold shadow-sm';
+          mapBtn.textContent = '📍 لوكيشن الفندق';
+          waBtn.parentElement.insertBefore(mapBtn, waBtn);
+        }
+      }
+    }
+
+    // في بطاقات الفروع بالصفحة الرئيسية
+    document.querySelectorAll('[data-branch-card], article, .rounded-2xl').forEach(card => {
+      if (card.dataset.mapInjected) return;
+      const heading = card.querySelector('h3, h4');
+      if (!heading) return;
+      const matchedBr = BRANCHES.find(b => heading.textContent.trim() === b.name);
+      if (matchedBr) {
+        card.dataset.mapInjected = '1';
+        const btn = document.createElement('a');
+        btn.href = getBranchMapUrl(matchedBr.id);
+        btn.target = '_blank';
+        btn.rel = 'noopener';
+        btn.className = 'inline-flex items-center gap-1 mt-2 px-3 py-1 rounded-lg bg-blue-50 text-[#0071c2] hover:bg-blue-100 text-xs font-extrabold';
+        btn.textContent = '📍 لوكيشن الفندق ↗';
+        heading.parentElement.appendChild(btn);
+      }
+    });
+  }
+
+  document.addEventListener('change', e => {
+    if (e.target?.id === 'bkBranch') updateBookingModalMapLink();
+  });
+
+  setInterval(() => {
+    updateBookingModalMapLink();
+    injectMapButtons();
+  }, 800);
+})();
 
 </script>
 </body>
